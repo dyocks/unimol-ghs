@@ -21,13 +21,13 @@
     .master-grid { display: grid; grid-template-columns: 2.3fr 3.7fr 1.2fr; gap: 14px; align-items: end; }
     .field-box { display: flex; flex-direction: column; gap: 5px; }
     .field-box label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
-    
+
     /* Input Seletor com botão "Produto" */
     .sb1-picker-group { display: flex; align-items: stretch; gap: 6px; }
     .sb1-input { flex: 1; height: 42px; padding: 0 12px; font-size: 0.95rem; font-weight: 800; font-family: ui-monospace, monospace; color: #0f172a; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; transition: all 0.15s; }
     .sb1-input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.2); }
     .sb1-desc-readonly { height: 42px; padding: 0 14px; font-size: 0.95rem; font-weight: 700; color: #0f172a; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    
+
     .btn-lupa { height: 42px; padding: 0 14px; background: #0072B2; color: #ffffff; border: none; border-radius: 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(0, 114, 178, 0.25); transition: transform 0.1s; white-space: nowrap; }
     .btn-lupa:active { transform: scale(0.97); }
     .btn-lupa svg { width: 17px; height: 17px; }
@@ -47,7 +47,7 @@
     .etapas-scroll-wrapper { max-height: 56vh; overflow-y: auto; overflow-x: auto; }
     .etapas-table { width: 100%; border-collapse: collapse; }
     .etapas-table thead th { position: sticky; top: 0; z-index: 5; background: #f1f5f9; color: #334155; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 10px; border-bottom: 2px solid #cbd5e1; text-align: left; white-space: nowrap; }
-    
+
     /* Espaçamento aumentado entre as linhas e alinhamento em linha reta (middle) */
     .etapas-table tbody td { padding: 16px 10px; border-bottom: 1.5px solid #e2e8f0; vertical-align: middle; }
     .etapa-tr { transition: background 0.15s; }
@@ -181,11 +181,11 @@
     </header>
 
     <main class="content-scroll">
-      <!-- CARD MESTRE: SELEÇÃO DO PRODUTO (PA, PI OU BN) E FERRAMENTAS -->
+      <!-- CARD MESTRE: SELEÇÃO DO PRODUTO (PA, PI, BN OU PD) E FERRAMENTAS -->
       <div class="master-card">
         <div class="master-top-bar">
           <div class="master-title-group">
-            <span style="font-weight: 800; font-size: 0.95rem; color: #0f172a;">PRODUTO DA RECEITA (PA / PI / BN)</span>
+            <span style="font-weight: 800; font-size: 0.95rem; color: #0f172a;">PRODUTO DA RECEITA (PA / PI / BN / PD)</span>
             <span class="mode-badge mode-new" id="badgeModoOperacao">NOVO / CONSULTA</span>
           </div>
 
@@ -219,7 +219,7 @@
 
           <div class="field-box">
             <label>Descrição do Produto</label>
-            <div class="sb1-desc-readonly" id="prodMestreDesc">Selecione um produto (PA, PI ou BN) no botão Produto...</div>
+            <div class="sb1-desc-readonly" id="prodMestreDesc">Selecione um produto (PA, PI, BN ou PD) no botão Produto...</div>
           </div>
 
           <div class="field-box">
@@ -278,7 +278,7 @@
   </div>
 
   <!-- ====================================================================== -->
-  <!-- MODAL 1: SELETOR DE PRODUTOS (PA/PI/BN NA SB1 OU ESTRUTURA SG1)        -->
+  <!-- MODAL 1: SELETOR DE PRODUTOS (PA/PI/BN/PD NA SB1 OU ESTRUTURA SG1)     -->
   <!-- z-index 9800 para abrir SEMPRE NA FRENTE de qualquer outro modal       -->
   <!-- ====================================================================== -->
   <div class="modal-overlay modal-overlay-top" id="modalSeletorSB1">
@@ -335,7 +335,7 @@
       </div>
       <div class="modal-body">
         <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; font-size:0.84rem; color:#0369a1; font-weight:600;">
-          Copia todas as etapas, EPIs, percentuais, componentes e alertas de um produto que já possui receita (SZ7) para outro produto (PA, PI ou BN).
+          Copia todas as etapas, EPIs, percentuais, componentes e alertas de um produto que já possui receita (SZ7) para outro produto (PA, PI, BN ou PD).
         </div>
 
         <div class="field-box">
@@ -348,7 +348,7 @@
         </div>
 
         <div class="field-box" style="margin-top: 6px;">
-          <label>2. Produto de Destino (Colar em — Produtos PA, PI ou BN na SB1) *</label>
+          <label>2. Produto de Destino (Colar em — Produtos PA, PI, BN ou PD na SB1) *</label>
           <div class="sb1-picker-group">
             <input type="text" id="dupProdDestinoCod" class="sb1-input" placeholder="Selecione o produto de destino..." readonly style="cursor:pointer;" onclick="abrirSeletorSB1('DUP_DESTINO')">
             <button class="btn-lupa" onclick="abrirSeletorSB1('DUP_DESTINO')">🔍 Produto</button>
@@ -412,18 +412,18 @@
     // ========================================================================
     // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (URL -> sessionStorage)
     // ========================================================================
-    const urlParams   = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
-    const paramUser   = (urlParams.get('user')   || '').trim();
-    const paramNome   = (urlParams.get('nome')   || '').trim();
-    const paramAuth   = (urlParams.get('auth')   || '').trim();
+    const paramUser = (urlParams.get('user') || '').trim();
+    const paramNome = (urlParams.get('nome') || '').trim();
+    const paramAuth = (urlParams.get('auth') || '').trim();
 
-    const paramApi    = (urlParams.get('api')    || '').trim();
+    const paramApi = (urlParams.get('api') || '').trim();
 
     if (paramIdUser || paramUser || paramNome) {
       sessionStorage.setItem('pcp_iduser', paramIdUser);
-      sessionStorage.setItem('pcp_user',   paramUser);
-      sessionStorage.setItem('pcp_nome',   paramNome);
+      sessionStorage.setItem('pcp_user', paramUser);
+      sessionStorage.setItem('pcp_nome', paramNome);
     }
     if (paramAuth) {
       sessionStorage.setItem('pcp_auth', paramAuth);
@@ -436,11 +436,11 @@
       sessionStorage.setItem('pcp_api', paramApi.replace(/\/+$/, ''));
     }
 
-    const API_BASE       = (sessionStorage.getItem('pcp_api')    || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
+    const API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
     const SESSAO_ID_USER = (sessionStorage.getItem('pcp_iduser') || '').trim();
-    const SESSAO_LOGIN   = (sessionStorage.getItem('pcp_user')   || '').trim();
-    const SESSAO_NOME    = (sessionStorage.getItem('pcp_nome')   || '').trim();
-    const SESSAO_AUTH    = (sessionStorage.getItem('pcp_auth')   || '').trim();
+    const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
+    const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
+    const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
 
     const authHeader = SESSAO_AUTH;
 
@@ -479,10 +479,10 @@
     // Ícones SVG dos 5 EPIs
     const SVG_EPIS = [
       { id: 'ep1', nome: 'Capacete', svg: '<svg viewBox="0 0 24 24"><path d="M3 13a9 9 0 0 1 18 0v2H3v-2z"/><path d="M2 17h20v2H2z"/></svg>' },
-      { id: 'ep2', nome: 'Óculos',   svg: '<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/></svg>' },
-      { id: 'ep3', nome: 'Luvas',    svg: '<svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 10a2 2 0 0 1 2 2v5a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2h1"/></svg>' },
-      { id: 'ep4', nome: 'Botas',    svg: '<svg viewBox="0 0 24 24"><path d="M4 18h16a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-6l-3-4H4v10z"/></svg>' },
-      { id: 'ep5', nome: 'Máscara',  svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 15h6"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>' }
+      { id: 'ep2', nome: 'Óculos', svg: '<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/></svg>' },
+      { id: 'ep3', nome: 'Luvas', svg: '<svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 10a2 2 0 0 1 2 2v5a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-3a2 2 0 0 1 2-2h1"/></svg>' },
+      { id: 'ep4', nome: 'Botas', svg: '<svg viewBox="0 0 24 24"><path d="M4 18h16a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-6l-3-4H4v10z"/></svg>' },
+      { id: 'ep5', nome: 'Máscara', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 15h6"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>' }
     ];
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -563,8 +563,8 @@
       const btn99 = document.getElementById('btnInserir99Modal');
 
       const nomesCampo = {
-        desc:  'Etapa / Operação (Z7_DESC)',
-        aten:  'Instrução / Atenção Detalhada (Z7_ATEN)',
+        desc: 'Etapa / Operação (Z7_DESC)',
+        aten: 'Instrução / Atenção Detalhada (Z7_ATEN)',
         alert: 'Alerta Crítico Popup (Z7_ALERT)'
       };
 
@@ -616,7 +616,7 @@
     }
 
     // ========================================================================
-    // SELETOR INTELIGENTE DE PRODUTOS (PA/PI/BN NA SB1 OU COMPONENTES NA SG1)
+    // SELETOR INTELIGENTE DE PRODUTOS (PA/PI/BN/PD NA SB1 OU COMPONENTES NA SG1)
     // ========================================================================
     function abrirSeletorSB1(contexto) {
       const prodMestre = document.getElementById('prodMestreCod').value.trim();
@@ -633,9 +633,9 @@
       const inp = document.getElementById('inputBuscaSB1');
 
       if (contexto === 'MESTRE') {
-        titulo.textContent = '🔍 Selecionar Produto da Receita (PA, PI ou BN na SB1)';
+        titulo.textContent = '🔍 Selecionar Produto da Receita (PA, PI, BN ou PD na SB1)';
       } else if (contexto === 'DUP_DESTINO') {
-        titulo.textContent = '🔍 Selecionar Produto de Destino (PA, PI ou BN na SB1)';
+        titulo.textContent = '🔍 Selecionar Produto de Destino (PA, PI, BN ou PD na SB1)';
       } else {
         titulo.textContent = `🔍 Selecionar Matéria-Prima da Etapa ${ETAPAS_Z7[contexto.index]?.seq || ''} (Estrutura SG1 de ${prodMestre})`;
       }
@@ -661,9 +661,9 @@
       const prodMestre = document.getElementById('prodMestreCod').value.trim();
 
       const isSG1 = (CONTEXTO_SELETOR_SB1 && CONTEXTO_SELETOR_SB1.tipo === 'COMPONENTE');
-      const modo = isSG1 ? 'SG1' : 'PA_PI_BN';
+      const modo = isSG1 ? 'SG1' : 'PA_PI_BN_PD';
 
-      container.innerHTML = `<div style="padding: 18px; text-align: center; color: #64748b;">A consultar ${isSG1 ? 'estrutura SG1' : 'produtos PA/PI/BN na SB1'}...</div>`;
+      container.innerHTML = `<div style="padding: 18px; text-align: center; color: #64748b;">A consultar ${isSG1 ? 'estrutura SG1' : 'produtos PA/PI/BN/PD na SB1'}...</div>`;
 
       try {
         const query = `busca=${encodeURIComponent(termo)}&modo=${encodeURIComponent(modo)}&pai=${encodeURIComponent(prodMestre)}`;
@@ -689,7 +689,7 @@
         } else {
           const msgVazio = isSG1
             ? `Nenhum componente encontrado na estrutura SG1 do produto ${prodMestre}.`
-            : `Nenhum produto (PA, PI ou BN) encontrado na SB1 para "${termo}".`;
+            : `Nenhum produto (PA, PI, BN ou PD) encontrado na SB1 para "${termo}".`;
           container.innerHTML = `<div style="padding: 18px; text-align: center; color: #D55E00; font-weight:700;">${msgVazio}</div>`;
         }
       } catch (e) {
@@ -734,7 +734,7 @@
         return;
       }
       try {
-        const resp = await fetch(`${API_BASE}/sb1?busca=${encodeURIComponent(codigo)}&modo=PA_PI_BN`, { headers: reqHeaders });
+        const resp = await fetch(`${API_BASE}/sb1?busca=${encodeURIComponent(codigo)}&modo=PA_PI_BN_PD`, { headers: reqHeaders });
         const data = await resp.json();
         if (resp.ok && data.produtos) {
           const exato = data.produtos.find(p => p.codigo.trim() === codigo.trim());
@@ -773,19 +773,19 @@
 
         if (resp.ok && data.status === 'OK' && data.receita && data.receita.length > 0) {
           ETAPAS_Z7 = data.receita.map(item => ({
-            seq:      item.seq || '1000',
-            desc:     item.desc || '',
-            aten:     item.atenOrig || item.aten || '',
-            tipo:     item.tipo === 'M' ? 'M' : 'A',
-            comp:     item.comp || '',
+            seq: item.seq || '1000',
+            desc: item.desc || '',
+            aten: item.atenOrig || item.aten || '',
+            tipo: item.tipo === 'M' ? 'M' : 'A',
+            comp: item.comp || '',
             compDesc: DESCRICOES_SB1_CACHE[item.comp] || '',
-            perc:     item.perc || '',
-            ep1:      !!item.ep1,
-            ep2:      !!item.ep2,
-            ep3:      !!item.ep3,
-            ep4:      !!item.ep4,
-            ep5:      !!item.ep5,
-            alert:    item.alert || ''
+            perc: item.perc || '',
+            ep1: !!item.ep1,
+            ep2: !!item.ep2,
+            ep3: !!item.ep3,
+            ep4: !!item.ep4,
+            ep5: !!item.ep5,
+            alert: item.alert || ''
           }));
 
           badge.className = 'mode-badge mode-edit';
@@ -972,7 +972,7 @@
     function limparFormularioReceita() {
       window.history.replaceState({}, '', window.location.pathname);
       document.getElementById('prodMestreCod').value = '';
-      document.getElementById('prodMestreDesc').textContent = 'Selecione um produto (PA, PI ou BN) no botão Produto...';
+      document.getElementById('prodMestreDesc').textContent = 'Selecione um produto (PA, PI, BN ou PD) no botão Produto...';
       document.getElementById('badgeModoOperacao').className = 'mode-badge mode-new';
       document.getElementById('badgeModoOperacao').textContent = 'NOVO / CONSULTA';
       document.getElementById('btnExcluirReceita').style.display = 'none';
@@ -1175,7 +1175,7 @@
       document.getElementById('dupProdOrigemCod').value = prodAtual || '';
       document.getElementById('dupProdOrigemDesc').textContent = prodAtual ? descAtual : 'Clique no botão Produto para escolher uma receita da SZ7...';
       document.getElementById('dupProdDestinoCod').value = '';
-      document.getElementById('dupProdDestinoDesc').textContent = 'Clique no botão Produto para escolher o destino (PA, PI ou BN)...';
+      document.getElementById('dupProdDestinoDesc').textContent = 'Clique no botão Produto para escolher o destino (PA, PI, BN ou PD)...';
 
       document.getElementById('modalDuplicarSZ7').style.display = 'flex';
     }
@@ -1189,7 +1189,7 @@
       const destino = document.getElementById('dupProdDestinoCod').value.trim();
 
       if (!origem || !destino) {
-        mostrarAlerta("Selecione o Produto de Origem (SZ7) e o Produto de Destino (PA, PI ou BN) usando os botões Produto.", "error", "⚠️ Dados Incompletos");
+        mostrarAlerta("Selecione o Produto de Origem (SZ7) e o Produto de Destino (PA, PI, BN ou PD) usando os botões Produto.", "error", "⚠️ Dados Incompletos");
         return;
       }
 
