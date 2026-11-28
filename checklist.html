@@ -328,8 +328,8 @@
       </div>
       <div class="modal-body">
         <span id="subtituloModalTexto" style="font-size:0.82rem; font-weight:800; color:#0072B2;"></span>
-        <textarea id="textareaModalCompleto" class="fulltext-area" maxlength="200" oninput="atualizarContadorTexto()"></textarea>
-        <div style="text-align:right; font-size:0.75rem; font-weight:700; color:#64748b;" id="contadorModalTexto">0 / 200 caracteres</div>
+        <textarea id="textareaModalCompleto" class="fulltext-area" maxlength="500" oninput="atualizarContadorTexto()"></textarea>
+        <div style="text-align:right; font-size:0.75rem; font-weight:700; color:#64748b;" id="contadorModalTexto">0 / 500 caracteres</div>
       </div>
       <div class="modal-foot">
         <button class="btn-tool" onclick="fecharEditorTexto()">Cancelar</button>
@@ -356,17 +356,17 @@
     // ========================================================================
     // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (MESMO PADRÃO DOS DEMAIS HTMLs)
     // ========================================================================
-    const urlParams   = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
-    const paramUser   = (urlParams.get('user')   || '').trim();
-    const paramNome   = (urlParams.get('nome')   || '').trim();
-    const paramAuth   = (urlParams.get('auth')   || '').trim();
-    const paramApi    = (urlParams.get('api')    || '').trim();
+    const paramUser = (urlParams.get('user') || '').trim();
+    const paramNome = (urlParams.get('nome') || '').trim();
+    const paramAuth = (urlParams.get('auth') || '').trim();
+    const paramApi = (urlParams.get('api') || '').trim();
 
     if (paramIdUser || paramUser || paramNome) {
       sessionStorage.setItem('pcp_iduser', paramIdUser);
-      sessionStorage.setItem('pcp_user',   paramUser);
-      sessionStorage.setItem('pcp_nome',   paramNome);
+      sessionStorage.setItem('pcp_user', paramUser);
+      sessionStorage.setItem('pcp_nome', paramNome);
     }
     if (paramAuth) {
       sessionStorage.setItem('pcp_auth', paramAuth);
@@ -379,14 +379,14 @@
       sessionStorage.setItem('pcp_api', paramApi.replace(/\/+$/, ''));
     }
 
-    const PCP_API_BASE   = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
+    const PCP_API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
     // Deriva automaticamente o endpoint /rest/WSCHKREAT mantendo o mesmo host/porta (homolog ou prd)
-    const API_CHK        = PCP_API_BASE.replace(/\/WSPCPQUIM$/i, '/WSCHKREAT').replace(/\/WSCHKREAT$/i, '/WSCHKREAT');
+    const API_CHK = PCP_API_BASE.replace(/\/WSPCPQUIM$/i, '/WSCHKREAT').replace(/\/WSCHKREAT$/i, '/WSCHKREAT');
     const SESSAO_ID_USER = (sessionStorage.getItem('pcp_iduser') || '').trim();
-    const SESSAO_LOGIN   = (sessionStorage.getItem('pcp_user')   || '').trim();
-    const SESSAO_NOME    = (sessionStorage.getItem('pcp_nome')   || '').trim();
-    const SESSAO_AUTH    = (sessionStorage.getItem('pcp_auth')   || '').trim();
-    const authHeader     = SESSAO_AUTH;
+    const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
+    const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
+    const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
+    const authHeader = SESSAO_AUTH;
 
     function exigirAutenticacaoProtheus() {
       if (authHeader) return true;
@@ -410,14 +410,14 @@
       'tenantId': '01,0101'
     };
 
-    let ITENS_Z3           = [];
-    let REATORES_CACHE     = [];
-    let CATALOGO_SZ3       = [];
-    let DESC_REATOR_MAP    = {};
-    let CONTEXTO_REATOR    = 'MESTRE';
-    let CONTEXTO_CATALOGO  = 'MESTRE';
-    let IDX_EDITOR_TEXTO   = null;
-    let ACAO_APOS_CIENTE   = null;
+    let ITENS_Z3 = [];
+    let REATORES_CACHE = [];
+    let CATALOGO_SZ3 = [];
+    let DESC_REATOR_MAP = {};
+    let CONTEXTO_REATOR = 'MESTRE';
+    let CONTEXTO_CATALOGO = 'MESTRE';
+    let IDX_EDITOR_TEXTO = null;
+    let ACAO_APOS_CIENTE = null;
 
     window.addEventListener('DOMContentLoaded', async () => {
       if (!exigirAutenticacaoProtheus()) return;
@@ -445,11 +445,11 @@
     // ALERTAS E CONFIRMAÇÕES
     // ========================================================================
     function mostrarAlerta(mensagem, tipo = 'error', titulo = '', callbackConfirm = null, exibirCancelar = false) {
-      const modal     = document.getElementById('customAlertModal');
-      const card      = document.getElementById('customAlertCard');
-      const header    = document.getElementById('customAlertHeader');
-      const msg       = document.getElementById('customAlertMessage');
-      const btnOk     = document.getElementById('btnCienteModal');
+      const modal = document.getElementById('customAlertModal');
+      const card = document.getElementById('customAlertCard');
+      const header = document.getElementById('customAlertHeader');
+      const msg = document.getElementById('customAlertMessage');
+      const btnOk = document.getElementById('btnCienteModal');
       const btnCancel = document.getElementById('btnCancelarModal');
 
       ACAO_APOS_CIENTE = callbackConfirm;
@@ -582,12 +582,12 @@
         const resp = await fetch(`${API_CHK}/checklist?reator=${encodeURIComponent(cod)}`, { headers: reqHeaders });
         const data = await resp.json();
 
-        const badge  = document.getElementById('badgeModoOperacao');
+        const badge = document.getElementById('badgeModoOperacao');
         const btnDel = document.getElementById('btnExcluirChecklist');
 
         if (resp.ok && data.status === 'OK' && data.itens && data.itens.length > 0) {
           ITENS_Z3 = data.itens.map(item => ({
-            seq:  item.seq || '001',
+            seq: item.seq || '001',
             acao: item.acao || ''
           }));
           badge.className = 'mode-badge mode-edit';
@@ -626,7 +626,7 @@
           </td>
           <td>
             <div class="acao-row">
-              <input type="text" maxlength="200" class="z3-inp" placeholder="Digite a pergunta ou verificação do checklist..." value="${escaparAttr(item.acao)}" oninput="ITENS_Z3[${idx}].acao = this.value">
+              <input type="text" maxlength="500" class="z3-inp" placeholder="Digite a pergunta ou verificação do checklist..." value="${escaparAttr(item.acao)}" oninput="ITENS_Z3[${idx}].acao = this.value">
               <button type="button" class="btn-expand" title="Abrir editor ampliado" onclick="abrirEditorTexto(${idx})">✏️ Ampliar</button>
             </div>
           </td>
@@ -701,7 +701,7 @@
 
     function atualizarContadorTexto() {
       const v = document.getElementById('textareaModalCompleto').value;
-      document.getElementById('contadorModalTexto').textContent = `${v.length} / 200 caracteres`;
+      document.getElementById('contadorModalTexto').textContent = `${v.length} / 500 caracteres`;
     }
 
     function confirmarEditorTexto() {
@@ -729,7 +729,7 @@
 
       const seqVistas = new Set();
       for (let i = 0; i < ITENS_Z3.length; i++) {
-        const seq  = (ITENS_Z3[i].seq  || '').trim();
+        const seq = (ITENS_Z3[i].seq || '').trim();
         const acao = (ITENS_Z3[i].acao || '').trim();
         if (!seq || !acao) {
           mostrarAlerta(`Preencha a Sequência e a Descrição na linha ${i + 1}.`, 'error', '⚠️ Campos Obrigatórios');
@@ -857,7 +857,7 @@
     }
 
     function abrirModalDuplicar() {
-      const codAtu  = document.getElementById('reatorCod').value.trim().toUpperCase();
+      const codAtu = document.getElementById('reatorCod').value.trim().toUpperCase();
       const descAtu = document.getElementById('reatorDesc').textContent;
       document.getElementById('dupOrigemCod').value = codAtu || '';
       document.getElementById('dupOrigemDesc').textContent = codAtu ? descAtu : 'Selecione um reator já cadastrado na SZ3...';
@@ -871,7 +871,7 @@
     }
 
     async function executarDuplicacao(sobrescrever = false) {
-      const origem  = document.getElementById('dupOrigemCod').value.trim().toUpperCase();
+      const origem = document.getElementById('dupOrigemCod').value.trim().toUpperCase();
       const destino = document.getElementById('dupDestinoCod').value.trim().toUpperCase();
 
       if (!origem || !destino) {

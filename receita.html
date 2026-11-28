@@ -379,8 +379,8 @@
             + Inserir [99] KG Proporcional
           </button>
         </div>
-        <textarea id="textareaModalCompleto" class="fulltext-area" maxlength="200" oninput="atualizarContadorTextoModal()"></textarea>
-        <div style="text-align:right; font-size:0.75rem; font-weight:700; color:#64748b;" id="contadorModalTexto">0 / 200 caracteres</div>
+        <textarea id="textareaModalCompleto" class="fulltext-area" maxlength="500" oninput="atualizarContadorTextoModal()"></textarea>
+        <div style="text-align:right; font-size:0.75rem; font-weight:700; color:#64748b;" id="contadorModalTexto">0 / 500 caracteres</div>
       </div>
       <div class="modal-foot">
         <button class="btn-tool" onclick="fecharEditorTextoCompleto()">Cancelar</button>
@@ -582,7 +582,7 @@
       const txt = document.getElementById('textareaModalCompleto');
       const cont = document.getElementById('contadorModalTexto');
       if (txt && cont) {
-        cont.textContent = `${txt.value.length} / 200 caracteres`;
+        cont.textContent = `${txt.value.length} / 500 caracteres`;
       }
     }
 
