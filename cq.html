@@ -1,4 +1,945 @@
-throw new Error(res.mensagem || 'Falha ao enviar ajuste.');
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PCP Químico - Painel Controle de Qualidade (Módulo 25 / SZ9)</title>
+  <link rel="stylesheet" href="style-base.css">
+  <style>
+    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .content-scroll { flex: 1; overflow-y: auto; padding: 18px 24px 40px 24px; }
+
+    /* KPIs clicáveis */
+    .kpi-card { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.08); }
+    .kpi-card.ativo { border: 2px solid #7c3aed; background: #f5f3ff; }
+
+    /* Aviso de integração Módulo 25 */
+    .info-m25-strip {
+      background: linear-gradient(135deg, #f5f3ff, #eff6ff);
+      border: 1.5px solid #c4b5fd;
+      border-left: 6px solid #7c3aed;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: #3b0764;
+      font-weight: 600;
+    }
+
+    /* Barra de ferramentas */
+    .cq-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .modo-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+    .btn-modo {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-modo.active {
+      background: #ffffff;
+      color: #5b21b6;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    .btn-tool {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      transition: all 0.15s;
+    }
+    .btn-tool:hover { border-color: #7c3aed; color: #5b21b6; background: #f5f3ff; }
+
+    /* Cards da Fila CQ */
+    .cq-list { display: flex; flex-direction: column; gap: 14px; }
+    .cq-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-left: 6px solid #7c3aed;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .cq-card.st-ajuste { border-left-color: #D55E00; }
+    .cq-card.st-liberado { border-left-color: #16a34a; }
+    .cq-card.st-reprovado { border-left-color: #dc2626; }
+
+    .cq-card-head {
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cq-card-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .etapa-pill {
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1.5px solid #c4b5fd;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-weight: 900;
+      font-size: 0.90rem;
+    }
+    .op-pill {
+      font-family: ui-monospace, monospace;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .st-badge-aguardando { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+    .st-badge-ajuste { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+    .st-badge-liberado { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .st-badge-reprovado { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    .cq-card-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .cq-meta-grid {
+      display: grid;
+      grid-template-columns: 2.5fr 1.2fr 1fr 1fr 1.2fr;
+      gap: 10px;
+    }
+    .meta-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .meta-box small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .meta-box span {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .ajuste-ativo-strip {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: #7c2d12;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Timeline Histórico SZ9 */
+    .hist-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .hist-header {
+      background: #f1f5f9;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hist-table { width: 100%; border-collapse: collapse; font-size: 0.80rem; }
+    .hist-table th { background: #f8fafc; color: #475569; font-weight: 800; padding: 7px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .hist-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; color: #1e293b; font-weight: 600; }
+
+    .cq-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-solicitar-ajuste {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #D55E00, #b45309);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(213, 94, 0, 0.25);
+    }
+    .btn-solicitar-ajuste:hover { opacity: 0.94; }
+    .btn-ver-op {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ver-op:hover { border-color: #0072B2; color: #0072B2; background: #f0f9ff; }
+
+    /* Modal Solicitar Ajuste */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9500;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.35);
+      border: 2.5px solid #D55E00;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.02rem; font-weight: 800; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-foot { padding: 12px 20px; background: #f8fafc; border-top: 1.5px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px; }
+
+    .field-box { display: flex; flex-direction: column; gap: 5px; }
+    .field-box label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #475569; }
+    .inp-cq {
+      height: 42px;
+      padding: 0 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .inp-cq:focus { border-color: #D55E00; box-shadow: 0 0 0 3px rgba(213, 94, 0, 0.18); }
+    .txt-cq {
+      min-height: 90px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      resize: vertical;
+      font-family: inherit;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .txt-cq:focus { border-color: #D55E00; }
+
+    .mp-detail-pill {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    /* Modal Alerta Okabe-Ito */
+    .alert-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .alert-card { background: #ffffff; border-radius: 14px; width: 100%; max-width: 520px; box-shadow: 0 24px 48px rgba(0,0,0,0.35); overflow: hidden; display: flex; flex-direction: column; border: 3px solid #0072B2; }
+    .alert-card.card-warning { border-color: #D55E00; }
+    .alert-header { padding: 15px 20px; font-weight: 800; font-size: 1rem; color: #ffffff; background: #0072B2; }
+    .alert-header.error { background: #D55E00; }
+    .alert-body { padding: 20px; font-size: 0.94rem; color: #0f172a; line-height: 1.5; font-weight: 600; white-space: pre-line; word-break: break-word; }
+    .alert-footer { padding: 12px 20px; background: #f8fafc; border-top: 1.5px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-ciente { height: 40px; padding: 0 20px; border-radius: 8px; font-size: 0.86rem; font-weight: 800; color: #ffffff; border: none; cursor: pointer; background: #005AB5; }
+    .btn-ciente.warn { background: #D55E00; }
+
+    .empty-state {
+      background: #ffffff;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 40px 24px;
+      text-align: center;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      .cq-meta-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LATERAL FIXA -->
+  <aside class="sidebar">
+    <div class="brand-icon">PCP</div>
+    <a href="index.html" class="nav-link" title="Ordens Abertas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Início</span>
+    </a>
+    <a href="comigo.html" class="nav-link" title="Minhas Ordens">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Comigo</span>
+    </a>
+    <a href="historico.html" class="nav-link" title="Ordens Encerradas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Histórico</span>
+    </a>
+    <a href="receita.html" class="nav-link" title="Gestão de Receitas (SZ7)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/>
+        <path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>
+      </svg>
+      <span>Receitas</span>
+    </a>
+    <a href="checklist.html" class="nav-link" title="Checklist de Reatores (SZ3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <span>Checklist</span>
+    </a>
+    <a href="cq.html" class="nav-link active" title="Controle de Qualidade (Módulo 25 / Ajustes)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Qualidade</span>
+    </a>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="main-area">
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span class="app-title" style="font-size: 1rem;">CONTROLE DE QUALIDADE — COLETAS &amp; AJUSTES EM PROCESSO</span>
+        <span class="badge-online" id="statusBadgeCQ">ONLINE • PROTHEUS PROD</span>
+      </div>
+
+      <div class="user-pill">
+        <div class="user-avatar" id="avatarTop" style="background:#6d28d9; color:white;">CQ</div>
+        <div>
+          <div style="font-weight: 700; font-size: 0.82rem;" id="userNameLbl">Laboratório CQ</div>
+          <div style="font-size: 0.72rem; color: #64748b;" id="userLoginLbl">Módulo 25 / SZ9</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-scroll">
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi-card ativo" id="kpiCardTodos" onclick="filtrarPorStatus('TODOS')">
+          <span class="kpi-num" style="color: #5b21b6;" id="kpiTotal">0</span>
+          <span class="kpi-label">Total na Lista</span>
+        </div>
+        <div class="kpi-card" id="kpiCardAguardando" onclick="filtrarPorStatus('AGUARDANDO')">
+          <span class="kpi-num" style="color: #7c3aed;" id="kpiAguardando">0</span>
+          <span class="kpi-label">Aguardando Coleta / Análise</span>
+        </div>
+        <div class="kpi-card" id="kpiCardAjuste" onclick="filtrarPorStatus('AJUSTE')">
+          <span class="kpi-num" style="color: #D55E00;" id="kpiAjuste">0</span>
+          <span class="kpi-label">Ajuste em Execução (PCP)</span>
+        </div>
+        <div class="kpi-card" id="kpiCardFinalizados" onclick="filtrarPorStatus('FINALIZADOS')">
+          <span class="kpi-num" style="color: #16a34a;" id="kpiFinalizados">0</span>
+          <span class="kpi-label">Liberados / Reprovados</span>
+        </div>
+      </div>
+
+      <!-- Aviso fluxo integrado Módulo 25 -->
+      <div class="info-m25-strip">
+        <div>
+          🛡️ <strong>Integração Módulo 25 (SIGAQIP) + Tablet Produção:</strong>
+          Solicite <strong>Ajustes de MP</strong> por aqui (ou pelo botão <em>Ajuste PCP</em> na <code>QIPA215</code>) — o tablet da Produção e o Teams são notificados automaticamente. A <strong>liberação final da etapa</strong> ocorre ao aprovar o Laudo da Operação (<code>QPM</code>) no Módulo 25.
+        </div>
+        <span style="font-size: 0.76rem; color: #5b21b6; background: #ffffff; padding: 4px 10px; border-radius: 12px; border: 1px solid #ddd6fe;" id="lblUltAtualizacao">
+          Atualização automática: 30s
+        </span>
+      </div>
+
+      <!-- Barra de controles -->
+      <div class="cq-toolbar">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div class="modo-toggle">
+            <button type="button" class="btn-modo active" id="btnModoAbertas" onclick="alternarModoFila('ABERTAS')">🔔 Pendências Ativas</button>
+            <button type="button" class="btn-modo" id="btnModoHist" onclick="alternarModoFila('HIST')">📚 Histórico Completo</button>
+          </div>
+
+          <div class="search-box" style="min-width: 280px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="inputFiltroCQ" placeholder="Filtrar por OP, Produto, Lote PA, Reator ou Etapa..." oninput="renderizarListaCQ()">
+          </div>
+        </div>
+
+        <button type="button" class="btn-tool" onclick="carregarFilaCQ(true)">🔄 Atualizar Fila Agora</button>
+      </div>
+
+      <!-- Lista de Cards -->
+      <div class="cq-list" id="listaFilaCQ">
+        <div class="empty-state">Consultando fila de coletas e ajustes no Protheus (SZ9 / QPM)...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: SOLICITAR AJUSTE DE MATÉRIA-PRIMA -->
+  <div class="modal-overlay" id="modalSolicitarAjuste">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>⚗️ Solicitar Ajuste de Matéria-Prima para a Produção</h3>
+        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalAjuste()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:10px 14px; font-size:0.84rem; color:#9a3412; font-weight:700;" id="lblResumoOpAjuste">
+          OP: ---
+        </div>
+
+        <div class="field-box">
+          <label>Matéria-Prima disponível no Armazém da Produção (Empenhada na OP - SZ5) *</label>
+          <select id="selMpAjuste" class="inp-cq" onchange="atualizarDetalheMpSelecionada()"></select>
+        </div>
+
+        <div class="mp-detail-pill" id="lblDetalheMpAjuste">
+          Selecione uma matéria-prima para visualizar Lote, Armazém e Endereço WMS.
+        </div>
+
+        <div class="field-box">
+          <label>Quantidade para Ajuste (KG) *</label>
+          <input type="number" step="0.001" min="0.001" id="inpQtdSolAjuste" class="inp-cq" style="text-align:right;" placeholder="Ex: 2.500">
+        </div>
+
+        <div class="field-box">
+          <label>Observação / Instrução Técnica para o Químico</label>
+          <textarea id="txtObsAjuste" class="txt-cq" maxlength="500" placeholder="Ex: Corrigir viscosidade / ajustar pH para faixa 7,0 - 7,5 e homogeneizar por 15 minutos antes de nova coleta."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-tool" onclick="fecharModalAjuste()">Cancelar</button>
+        <button type="button" class="btn-solicitar-ajuste" id="btnEnviarAjusteModal" onclick="enviarSolicitacaoAjuste()">
+          ⚗️ Enviar Ajuste (Tablet + Teams)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALERTA OKABE-ITO -->
+  <div class="alert-overlay" id="customAlertModal">
+    <div class="alert-card" id="customAlertCard">
+      <div class="alert-header" id="customAlertHeader">✓ Confirmação</div>
+      <div class="alert-body" id="customAlertMessage"></div>
+      <div class="alert-footer">
+        <button class="btn-ciente" id="btnCienteModal" onclick="fecharAlerta()">✓ ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================================
+    // SESSÃO PROTHEUS (PRODUÇÃO)
+    // ========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramIdUser = (urlParams.get('iduser') || '').trim();
+    const paramUser = (urlParams.get('user') || '').trim();
+    const paramNome = (urlParams.get('nome') || '').trim();
+    const paramAuth = (urlParams.get('auth') || '').trim();
+    const paramApi = (urlParams.get('api') || '').trim();
+
+    if (paramIdUser || paramUser || paramNome) {
+      sessionStorage.setItem('pcp_iduser', paramIdUser);
+      sessionStorage.setItem('pcp_user', paramUser);
+      sessionStorage.setItem('pcp_nome', paramNome);
+    }
+    if (paramAuth) {
+      sessionStorage.setItem('pcp_auth', paramAuth);
+      const cleanParams = new URLSearchParams(window.location.search);
+      cleanParams.delete('auth');
+      const qs = cleanParams.toString();
+      window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+    if (paramApi) {
+      sessionStorage.setItem('pcp_api', paramApi.replace(/\/+$/, ''));
+    }
+
+    const API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
+    const SESSAO_ID_USER = (sessionStorage.getItem('pcp_iduser') || '').trim();
+    const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
+    const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
+    const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
+    const USUARIO_LOGADO = SESSAO_LOGIN || SESSAO_ID_USER || '';
+
+    function exigirAutenticacaoProtheus() {
+      if (SESSAO_AUTH) return true;
+      document.body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100vw;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;padding:24px;box-sizing:border-box;">
+          <div style="max-width:480px;background:#1e293b;border:2px solid #D55E00;border-radius:14px;padding:28px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+            <div style="font-size:2.2rem;margin-bottom:10px;">🔒</div>
+            <h2 style="margin:0 0 10px;font-size:1.2rem;color:#ffffff;">Acesso Restrito ao Protheus</h2>
+            <p style="margin:0;font-size:0.92rem;color:#cbd5e1;line-height:1.5;">
+              Sessão não autenticada. Feche esta janela e abra o portal diretamente pelo menu do <strong>TOTVS Protheus</strong>.
+            </p>
+          </div>
+        </div>
+      `;
+      return false;
+    }
+
+    const reqHeaders = {
+      'Content-Type': 'application/json',
+      'Authorization': SESSAO_AUTH,
+      'tenantId': '01,0101'
+    };
+
+    function decodificarBuffer(buffer) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      } catch (e) {
+        return new TextDecoder('windows-1252').decode(buffer);
+      }
+    }
+
+    async function fetchJsonProtheus(url, opts = {}) {
+      const resp = await fetch(url, opts);
+      const buffer = await resp.arrayBuffer();
+      const text = decodificarBuffer(buffer);
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        throw new Error(`HTTP ${resp.status} (resposta não-JSON): ${text.substring(0, 220)}`);
+      }
+      return { resp, data };
+    }
+
+    function escaparHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNumBR(num, dec = 3) {
+      const n = parseFloat(num);
+      if (isNaN(n)) return '0,000';
+      return n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    // Estado Global
+    let MODO_FILA = 'ABERTAS';
+    let FILTRO_KPI = 'TODOS';
+    let LISTA_CQ_GLOBAL = [];
+    let ITEM_AJUSTE_ATUAL = null;
+    let TIMER_REFRESH = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!exigirAutenticacaoProtheus()) return;
+      if (SESSAO_NOME || SESSAO_LOGIN) {
+        const nomeExibir = SESSAO_NOME || SESSAO_LOGIN;
+        document.getElementById('userNameLbl').textContent = nomeExibir;
+        if (SESSAO_LOGIN) document.getElementById('userLoginLbl').textContent = SESSAO_LOGIN.toLowerCase();
+        const partes = nomeExibir.trim().split(/\s+/).filter(n => n.length > 0);
+        const iniciais = partes.length > 1 ? (partes[0][0] + partes[partes.length - 1][0]) : (partes[0] ? partes[0].substring(0, 2) : 'CQ');
+        document.getElementById('avatarTop').textContent = iniciais.toUpperCase();
+      }
+      carregarFilaCQ(false);
+      TIMER_REFRESH = setInterval(() => carregarFilaCQ(false), 30000);
+    });
+
+    function mostrarAlerta(mensagem, tipo = 'success', titulo = '') {
+      const modal = document.getElementById('customAlertModal');
+      const card = document.getElementById('customAlertCard');
+      const header = document.getElementById('customAlertHeader');
+      const msg = document.getElementById('customAlertMessage');
+      const btn = document.getElementById('btnCienteModal');
+
+      msg.textContent = mensagem;
+      if (tipo === 'error') {
+        card.className = 'alert-card card-warning';
+        header.className = 'alert-header error';
+        header.textContent = titulo || '⚠️ Atenção';
+        btn.className = 'btn-ciente warn';
+      } else {
+        card.className = 'alert-card';
+        header.className = 'alert-header';
+        header.textContent = titulo || '✓ Sucesso';
+        btn.className = 'btn-ciente';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function fecharAlerta() {
+      document.getElementById('customAlertModal').style.display = 'none';
+    }
+
+    function alternarModoFila(novoModo) {
+      MODO_FILA = novoModo;
+      document.getElementById('btnModoAbertas').classList.toggle('active', novoModo === 'ABERTAS');
+      document.getElementById('btnModoHist').classList.toggle('active', novoModo === 'HIST');
+      carregarFilaCQ(false);
+    }
+
+    function filtrarPorStatus(status) {
+      FILTRO_KPI = status;
+      document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('ativo'));
+      if (status === 'TODOS') document.getElementById('kpiCardTodos').classList.add('ativo');
+      if (status === 'AGUARDANDO') document.getElementById('kpiCardAguardando').classList.add('ativo');
+      if (status === 'AJUSTE') document.getElementById('kpiCardAjuste').classList.add('ativo');
+      if (status === 'FINALIZADOS') document.getElementById('kpiCardFinalizados').classList.add('ativo');
+      renderizarListaCQ();
+    }
+
+    async function carregarFilaCQ(mostrarLoad = true) {
+      const container = document.getElementById('listaFilaCQ');
+      if (mostrarLoad && container) {
+        container.innerHTML = `<div class="empty-state">Atualizando fila de Qualidade no Protheus...</div>`;
+      }
+
+      try {
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/cq_fila?modo=${encodeURIComponent(MODO_FILA)}`, { headers: reqHeaders });
+        if (!resp.ok || data.status !== 'OK') {
+          const detalhe = data.detalhe ? ` — ${data.detalhe}` : '';
+          throw new Error((data.mensagem || `Erro HTTP ${resp.status}`) + detalhe);
+        }
+
+        LISTA_CQ_GLOBAL = Array.isArray(data.itens) ? data.itens : [];
+        atualizarKPIsCQ();
+        renderizarListaCQ();
+
+        const agora = new Date().toLocaleTimeString('pt-BR');
+        document.getElementById('lblUltAtualizacao').textContent = `Atualizado às ${agora} (auto 30s)`;
+        document.getElementById('statusBadgeCQ').textContent = 'ONLINE • PROTHEUS PROD';
+      } catch (e) {
+        console.error('Erro ao carregar /cq_fila:', e);
+        document.getElementById('statusBadgeCQ').textContent = 'OFFLINE • ERRO';
+        if (container) {
+          container.innerHTML = `<div class="empty-state" style="color:#D55E00;">Falha ao consultar fila de Qualidade: ${escaparHtml(e.message)}</div>`;
+        }
+      }
+    }
+
+    function atualizarKPIsCQ() {
+      let aguard = 0, ajuste = 0, fin = 0;
+      LISTA_CQ_GLOBAL.forEach(item => {
+        const st = (item.statusCQ || 'AGUARDANDO').toUpperCase();
+        if (st === 'AJUSTE') ajuste++;
+        else if (st === 'LIBERADO' || st === 'REPROVADO') fin++;
+        else aguard++;
+      });
+
+      document.getElementById('kpiTotal').textContent = LISTA_CQ_GLOBAL.length;
+      document.getElementById('kpiAguardando').textContent = aguard;
+      document.getElementById('kpiAjuste').textContent = ajuste;
+      document.getElementById('kpiFinalizados').textContent = fin;
+    }
+
+    function renderizarListaCQ() {
+      const container = document.getElementById('listaFilaCQ');
+      const termo = (document.getElementById('inputFiltroCQ').value || '').trim().toUpperCase();
+
+      const filtrados = LISTA_CQ_GLOBAL.filter(item => {
+        const st = (item.statusCQ || 'AGUARDANDO').toUpperCase();
+        if (FILTRO_KPI === 'AGUARDANDO' && st !== 'AGUARDANDO' && st !== 'PENDENTE') return false;
+        if (FILTRO_KPI === 'AJUSTE' && st !== 'AJUSTE') return false;
+        if (FILTRO_KPI === 'FINALIZADOS' && st !== 'LIBERADO' && st !== 'REPROVADO') return false;
+
+        if (termo) {
+          const texto = `${item.op} ${item.seq} ${item.produto} ${item.descProduto} ${item.lotePA} ${item.reator}`.toUpperCase();
+          if (!texto.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            Nenhuma solicitação de coleta ou análise encontrada para este filtro.<br>
+            <small style="font-weight:600;">Quando a Produção finalizar a etapa anterior a uma parada CQ (1Q, 2Q...), a OP aparece aqui automaticamente.</small>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+
+      filtrados.forEach((item, idx) => {
+        const st = (item.statusCQ || 'AGUARDANDO').toUpperCase();
+        const cardCls = st === 'AJUSTE' ? 'st-ajuste' : (st === 'LIBERADO' ? 'st-liberado' : (st === 'REPROVADO' ? 'st-reprovado' : ''));
+        const badgeCls = st === 'AJUSTE' ? 'st-badge-ajuste' : (st === 'LIBERADO' ? 'st-badge-liberado' : (st === 'REPROVADO' ? 'st-badge-reprovado' : 'st-badge-aguardando'));
+        const badgeLabel = st === 'AJUSTE'
+          ? '⚗️ Ajuste Solicitado (Aguardando Produção)'
+          : (st === 'LIBERADO' ? '✓ Liberado Módulo 25' : (st === 'REPROVADO' ? '⛔ Reprovado Módulo 25' : '🔔 Aguardando Coleta / Análise'));
+
+        let ajusteStrip = '';
+        if (st === 'AJUSTE' && item.ajusteAtivo) {
+          const aj = item.ajusteAtivo;
+          ajusteStrip = `
+            <div class="ajuste-ativo-strip">
+              <strong>Ajuste em andamento na Produção (Rodada ${escaparHtml(aj.rodada)}):</strong>
+              MP <code>${escaparHtml(aj.produtoMp)}</code> — ${escaparHtml(aj.nomeMp || '')}
+              | Lote: <strong>${escaparHtml(aj.lote || '-')}</strong>
+              | Qtd. Solicitada: <strong>${formatNumBR(aj.qtdSolicitada, 3)} KG</strong>
+              ${aj.obs ? `<br>Obs.: ${escaparHtml(aj.obs)}` : ''}
+            </div>
+          `;
+        }
+
+        const hist = Array.isArray(item.historico) ? item.historico : [];
+        const stMap = { A: 'Coleta / Análise', J: 'Ajuste Solicitado', E: 'Ajuste Aplicado (SD3)', L: 'Liberado (Mód. 25)', R: 'Reprovado (Mód. 25)' };
+        const histRows = hist.map(h => `
+          <tr>
+            <td><strong>${escaparHtml(h.rodada)}</strong></td>
+            <td>${escaparHtml(stMap[h.status] || h.status)}</td>
+            <td>${h.produtoMp ? `<code>${escaparHtml(h.produtoMp)}</code> ${escaparHtml(h.nomeMp || '')}` : '—'}</td>
+            <td>${escaparHtml(h.lote || '—')}</td>
+            <td style="text-align:right;">${h.qtdSolicitada > 0 ? formatNumBR(h.qtdSolicitada, 3) + ' KG' : '—'}</td>
+            <td style="text-align:right;">${h.qtdAplicada > 0 ? formatNumBR(h.qtdAplicada, 3) + ' KG' : '—'}</td>
+            <td>${h.docSD3 ? `<code>${escaparHtml(h.docSD3)}</code>` : (h.laudo ? `<strong>${escaparHtml(h.laudo)}</strong>` : '—')}</td>
+            <td>${escaparHtml(h.obs || '—')}</td>
+            <td>${escaparHtml(h.dataHoraProd || h.dataHoraCQ || '—')}</td>
+          </tr>
+        `).join('');
+
+        const btnAjusteHtml = !item.liberado
+          ? `<button type="button" class="btn-solicitar-ajuste" onclick="abrirModalAjuste('${escaparHtml(item.op)}', '${escaparHtml(item.seq)}')">⚗️ Solicitar Ajuste de MP</button>`
+          : '';
+
+        const linkPa1 = `pa1.html?op=${encodeURIComponent(item.op)}&produto=${encodeURIComponent(item.produto)}&reator=${encodeURIComponent(item.reator || '')}`;
+
+        const cardHtml = `
+          <div class="cq-card ${cardCls}">
+            <div class="cq-card-head">
+              <div class="cq-card-title">
+                <span class="etapa-pill">${escaparHtml(item.seq)}</span>
+                <span class="op-pill">OP ${escaparHtml(item.op)}</span>
+                <span style="font-size:0.80rem; font-weight:800; color:#64748b;">Rodada ${escaparHtml(item.rodada || '001')}</span>
+              </div>
+              <span class="status-badge ${badgeCls}">${badgeLabel}</span>
+            </div>
+
+            <div class="cq-card-body">
+              <div class="cq-meta-grid">
+                <div class="meta-box"><small>Produto Acabado</small><span><code>${escaparHtml(item.produto)}</code> — ${escaparHtml(item.descProduto || '')}</span></div>
+                <div class="meta-box"><small>Lote PA</small><span style="color:#b45309;">${escaparHtml(item.lotePA || 'S/ Lote')}</span></div>
+                <div class="meta-box"><small>Reator</small><span>${escaparHtml(item.reator || '—')}</span></div>
+                <div class="meta-box"><small>Laudo Módulo 25</small><span>${escaparHtml(item.laudo || 'Pendente')}</span></div>
+                <div class="meta-box"><small>MPs Empenhadas (SZ5)</small><span>${(item.mps || []).length} item(ns)</span></div>
+              </div>
+
+              ${ajusteStrip}
+
+              <div class="hist-box">
+                <div class="hist-header" onclick="toggleHistoricoCard('histBody_${idx}')">
+                  <span>📜 Histórico de Análises e Correções (${hist.length} registro(s))</span>
+                  <span>▾ expandir / recolher</span>
+                </div>
+                <div id="histBody_${idx}" style="overflow-x:auto;">
+                  <table class="hist-table">
+                    <thead>
+                      <tr>
+                        <th>Rod.</th>
+                        <th>Evento</th>
+                        <th>MP Ajuste</th>
+                        <th>Lote MP</th>
+                        <th style="text-align:right;">Qtd. Sol.</th>
+                        <th style="text-align:right;">Qtd. Aplic.</th>
+                        <th>Doc SD3 / Laudo</th>
+                        <th>Observação</th>
+                        <th>Data/Hora</th>
+                      </tr>
+                    </thead>
+                    <tbody>${histRows || '<tr><td colspan="9" style="text-align:center; color:#94a3b8;">Sem registros.</td></tr>'}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="cq-card-actions">
+                <a href="${linkPa1}" class="btn-ver-op">📄 Abrir Folha da OP</a>
+                ${btnAjusteHtml}
+              </div>
+            </div>
+          </div>
+        `;
+        container.insertAdjacentHTML('beforeend', cardHtml);
+      });
+    }
+
+    function toggleHistoricoCard(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+    }
+
+    // ========================================================================
+    // MODAL: SOLICITAR AJUSTE DE MP
+    // ========================================================================
+    function abrirModalAjuste(op, seq) {
+      const item = LISTA_CQ_GLOBAL.find(i => i.op === op && i.seq === seq);
+      if (!item) return;
+
+      if (!item.mps || item.mps.length === 0) {
+        mostrarAlerta(
+          `Nenhuma matéria-prima empenhada encontrada na SZ5 para a OP ${op}.\nInclua a MP de ajuste via Empenho Múltiplo (MATA381) no Protheus primeiro.`,
+          'error',
+          '⚠️ Sem MPs Empenhadas na OP'
+        );
+        return;
+      }
+
+      ITEM_AJUSTE_ATUAL = item;
+      document.getElementById('lblResumoOpAjuste').textContent =
+        `OP ${item.op} • Etapa CQ: ${item.seq} • Produto: ${item.produto} (${item.descProduto || ''}) • Reator: ${item.reator || '-'}`;
+
+      const sel = document.getElementById('selMpAjuste');
+      sel.innerHTML = '';
+      item.mps.forEach((mp, i) => {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `${mp.produto} | Lote: ${mp.lote || 'S/ Lote'} | Arm. ${mp.local || '-'} | ${mp.nome}`;
+        sel.appendChild(opt);
+      });
+
+      document.getElementById('inpQtdSolAjuste').value = '';
+      document.getElementById('txtObsAjuste').value = '';
+      atualizarDetalheMpSelecionada();
+      document.getElementById('modalSolicitarAjuste').style.display = 'flex';
+      setTimeout(() => document.getElementById('inpQtdSolAjuste').focus(), 50);
+    }
+
+    function atualizarDetalheMpSelecionada() {
+      if (!ITEM_AJUSTE_ATUAL) return;
+      const idx = parseInt(document.getElementById('selMpAjuste').value || '0', 10);
+      const mp = ITEM_AJUSTE_ATUAL.mps[idx];
+      if (!mp) return;
+
+      const stEmp = mp.atendido ? '✓ Empenhado 100% no destino' : '⚠️ Empenho com pendência na SZ5';
+      document.getElementById('lblDetalheMpAjuste').innerHTML =
+        `<strong>Lote Rastreável:</strong> ${escaparHtml(mp.lote || 'Sem lote')} &nbsp;|&nbsp; ` +
+        `<strong>Armazém:</strong> ${escaparHtml(mp.local || '-')} &nbsp;|&nbsp; ` +
+        `<strong>Endereço WMS:</strong> ${escaparHtml(mp.ender || '-')} &nbsp;|&nbsp; ` +
+        `<strong>Status:</strong> ${stEmp}`;
+    }
+
+    function fecharModalAjuste() {
+      ITEM_AJUSTE_ATUAL = null;
+      document.getElementById('modalSolicitarAjuste').style.display = 'none';
+    }
+
+    async function enviarSolicitacaoAjuste() {
+      if (!ITEM_AJUSTE_ATUAL) return;
+      const idx = parseInt(document.getElementById('selMpAjuste').value || '0', 10);
+      const mp = ITEM_AJUSTE_ATUAL.mps[idx];
+      const qtd = parseFloat(String(document.getElementById('inpQtdSolAjuste').value || '').replace(',', '.'));
+      const obs = (document.getElementById('txtObsAjuste').value || '').trim();
+
+      if (!mp) {
+        mostrarAlerta('Selecione uma Matéria-Prima válida.', 'error');
+        return;
+      }
+      if (isNaN(qtd) || qtd <= 0) {
+        mostrarAlerta('Informe a Quantidade para Ajuste (KG) maior que zero.', 'error', '⚠️ Quantidade Obrigatória');
+        return;
+      }
+
+      const btn = document.getElementById('btnEnviarAjusteModal');
+      const txtOrig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Enviando para Produção...';
+
+      try {
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/cq_solicitar_ajuste`, {
+          method: 'POST',
+          headers: reqHeaders,
+          body: JSON.stringify({
+            op: ITEM_AJUSTE_ATUAL.op,
+            seq: ITEM_AJUSTE_ATUAL.seq,
+            produtoMp: mp.produto,
+            local: mp.local || '',
+            lote: mp.lote || '',
+            ender: mp.ender || '',
+            qtdSolicitada: qtd,
+            obs: obs,
+            operador: USUARIO_LOGADO
+          })
+        });
+
+        btn.disabled = false;
+        btn.innerHTML = txtOrig;
+
+        if (res.status !== 'OK') {
+          const detalhe = res.detalhe ? `\n\nDetalhe Protheus:\n${res.detalhe}` : '';
+          throw new Error((res.mensagem || 'Falha ao enviar ajuste.') + detalhe);
         }
 
         fecharModalAjuste();
@@ -16,4 +957,4 @@ throw new Error(res.mensagem || 'Falha ao enviar ajuste.');
     }
   </script>
 </body>
-</html>
+</html> 
