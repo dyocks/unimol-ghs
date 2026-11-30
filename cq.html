@@ -1,0 +1,19 @@
+throw new Error(res.mensagem || 'Falha ao enviar ajuste.');
+        }
+
+        fecharModalAjuste();
+        await carregarFilaCQ(false);
+        mostrarAlerta(
+          res.mensagem + '\n\nO cartão de ajuste já apareceu na folha da Produção e o alerta foi disparado no Teams.',
+          'success',
+          '✓ Ajuste Enviado à Produção'
+        );
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerHTML = txtOrig;
+        mostrarAlerta('Erro ao registrar solicitação de ajuste: ' + e.message, 'error', '⚠️ Erro');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -40,48 +40,62 @@
     .btn-tool-primary:hover { background: #005AB5; color: #ffffff; }
     .btn-tool-danger { background: #fff7ed; color: #D55E00; border-color: #fdba74; }
     .btn-tool-danger:hover { background: #D55E00; color: #ffffff; border-color: #D55E00; }
+    .btn-tool-cq { background: #f5f3ff; color: #6d28d9; border-color: #c4b5fd; }
+    .btn-tool-cq:hover { background: #6d28d9; color: #ffffff; border-color: #6d28d9; }
 
-    /* Tabela de Etapas da Receita (SZ7) com Barra de Rolagem Vertical e Horizontal */
+    /* Tabela de Etapas da Receita (SZ7) */
     .grid-header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
     .etapas-card { background: var(--surface); border-radius: 12px; border: 1.5px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,0.04); overflow: hidden; }
     .etapas-scroll-wrapper { max-height: 56vh; overflow-y: auto; overflow-x: auto; }
     .etapas-table { width: 100%; border-collapse: collapse; }
     .etapas-table thead th { position: sticky; top: 0; z-index: 5; background: #f1f5f9; color: #334155; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 10px; border-bottom: 2px solid #cbd5e1; text-align: left; white-space: nowrap; }
 
-    /* Espaçamento aumentado entre as linhas e alinhamento em linha reta (middle) */
-    .etapas-table tbody td { padding: 16px 10px; border-bottom: 1.5px solid #e2e8f0; vertical-align: middle; }
+    .etapas-table tbody td { padding: 14px 8px; border-bottom: 1.5px solid #e2e8f0; vertical-align: middle; }
     .etapa-tr { transition: background 0.15s; }
     .etapa-tr:hover { background: #f8fafc; }
     .etapa-tr.tr-material { background: #f0f9ff; }
+    .etapa-tr.tr-qualidade { background: #f5f3ff; border-left: 5px solid #7c3aed; }
     .etapa-tr.tr-alerta { border-left: 4px solid #D55E00; }
+    .etapa-tr.tr-qualidade.tr-alerta { border-left: 5px solid #7c3aed; }
 
-    /* Inputs Internos da Grade SZ7 - Todos com exatamente 40px de altura para ficarem na mesma reta */
+    /* Inputs Internos da Grade SZ7 (40px) */
     .z7-inp { height: 40px; padding: 0 10px; font-size: 0.86rem; font-weight: 700; color: #0f172a; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; outline: none; width: 100%; box-sizing: border-box; }
     .z7-inp:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.18); }
+    .z7-inp:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
     .z7-inp-clickable { cursor: pointer; background-image: linear-gradient(to right, transparent 88%, #f1f5f9 100%); padding-right: 26px; text-overflow: ellipsis; }
     .z7-inp-clickable:hover { border-color: #0072B2; background-color: #f8fafc; }
+    .z7-ordem { width: 64px; text-align: center; font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.86rem; background: #f8fafc; color: #0072B2; border-color: #93c5fd; }
     .z7-seq { width: 68px; text-align: center; font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.92rem; }
-    .z7-select { height: 40px; padding: 0 8px; font-size: 0.84rem; font-weight: 800; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #0f172a; cursor: pointer; width: 124px; box-sizing: border-box; }
-    .z7-perc { width: 82px; text-align: right; font-variant-numeric: tabular-nums; }
-    .z7-perc:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+    .z7-seq.seq-cq { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+    .z7-select { height: 40px; padding: 0 8px; font-size: 0.82rem; font-weight: 800; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #0f172a; cursor: pointer; width: 138px; box-sizing: border-box; }
+    .z7-select.sel-cq { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+    .z7-perc { width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* Seletor Alinhado de Matéria-Prima (Z7_COMP) na mesma reta (40px) */
-    .comp-input-row { display: flex; gap: 6px; align-items: center; min-width: 240px; }
+    /* Seletor Alinhado de Matéria-Prima (Z7_COMP) */
+    .comp-input-row { display: flex; gap: 6px; align-items: center; min-width: 225px; }
     .comp-code-inp { flex: 1; height: 40px; padding: 0 10px; font-size: 0.80rem; font-weight: 800; font-family: ui-monospace, monospace; border: 1.5px solid #cbd5e1; border-radius: 6px; color: #0f172a; background: #ffffff; box-sizing: border-box; }
     .comp-code-inp:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
     .btn-mini-prod { height: 40px; padding: 0 10px; border-radius: 6px; border: none; background: #0072B2; color: #ffffff; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap; }
     .btn-mini-prod:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
-    /* Campo de Instrução alinhado na mesma reta */
-    .aten-inline-row { display: flex; align-items: center; gap: 6px; min-width: 250px; }
+    /* Coluna Preparação (Z7_PREP) + Botão Config Vazão */
+    .prep-inline-row { display: flex; gap: 6px; align-items: center; min-width: 215px; }
+    .prep-inp { flex: 1; height: 40px; padding: 0 10px; font-size: 0.84rem; font-weight: 700; color: #0f172a; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; outline: none; box-sizing: border-box; }
+    .prep-inp:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.18); }
+    .prep-inp:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+    .btn-cfg-vazao { height: 40px; padding: 0 9px; border-radius: 6px; border: 1.5px solid #0284c7; background: #e0f2fe; color: #0369a1; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
+    .btn-cfg-vazao:hover { background: #0284c7; color: #ffffff; }
+    .btn-cfg-vazao:disabled { border-color: #cbd5e1; background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
 
-    /* Botões Toggle de EPIs na Linha (Z7_EP1 a Z7_EP5) */
+    .aten-inline-row { display: flex; align-items: center; gap: 6px; min-width: 230px; }
+
+    /* EPIs */
     .epi-row-toggles { display: flex; gap: 5px; align-items: center; justify-content: center; height: 40px; }
     .epi-btn-mini { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #f1f5f9; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; padding: 0; }
     .epi-btn-mini svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
     .epi-btn-mini.active { background: #0072B2; border-color: #005AB5; color: #ffffff; box-shadow: 0 2px 6px rgba(0, 114, 178, 0.35); transform: scale(1.06); }
 
-    /* Ações da Linha (Subir, Descer, Remover) */
+    /* Ações da Linha */
     .row-actions { display: flex; gap: 4px; align-items: center; justify-content: center; height: 40px; }
     .btn-row-act { width: 34px; height: 34px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
     .btn-row-act:hover { background: #f1f5f9; color: #0f172a; }
@@ -92,12 +106,12 @@
     .bottom-action-bar { position: fixed; bottom: 0; left: 80px; right: 0; height: 68px; background: #ffffff; border-top: 1.5px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); z-index: 10; }
     .btn-action-tablet { height: 44px; padding: 0 20px; border-radius: 8px; font-size: 0.90rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none; text-decoration: none; }
 
-    /* Modais com Hierarquia Z-Index Corrigida (Seletor abre sempre NA FRENTE do Duplicador) */
+    /* Modais */
     .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9100; padding: 16px; }
     .modal-overlay-top { z-index: 9800 !important; }
     .modal-box { background: #ffffff; border-radius: 14px; width: 100%; max-width: 780px; max-height: 86vh; box-shadow: 0 24px 48px rgba(0,0,0,0.35); display: flex; flex-direction: column; overflow: hidden; border: 2px solid #0072B2; }
     .modal-head { background: #0f172a; color: #ffffff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
-    .modal-head h3 { font-size: 1rem; font-weight: 800; }
+    .modal-head h3 { font-size: 1rem; font-weight: 800; margin: 0; }
     .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .modal-foot { padding: 12px 20px; background: #f8fafc; border-top: 1.5px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px; }
 
@@ -112,11 +126,12 @@
     .picker-desc { font-weight: 700; color: #1e293b; font-size: 0.88rem; }
     .picker-meta { font-size: 0.74rem; font-weight: 800; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
 
-    /* Textarea do Popup Editor de Texto Completo */
     .fulltext-area { width: 100%; min-height: 150px; padding: 12px 14px; font-size: 1rem; font-weight: 700; color: #0f172a; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; resize: vertical; line-height: 1.45; font-family: inherit; box-sizing: border-box; }
     .fulltext-area:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.2); }
 
-    /* Modal de Alerta Okabe-Ito (Daltónicos) */
+    .vazao-cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Modal de Alerta Okabe-Ito */
     .alert-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
     .alert-card { background: #ffffff; border-radius: 14px; width: 100%; max-width: 500px; box-shadow: 0 24px 48px rgba(0,0,0,0.35); overflow: hidden; display: flex; flex-direction: column; border: 3px solid #0072B2; }
     .alert-card.card-warning { border-color: #D55E00; }
@@ -133,7 +148,7 @@
 </head>
 <body>
 
-  <!-- LATERAL FIXA COM O BOTÃO DE RECEITAS ABAIXO DO HISTÓRICO -->
+  <!-- LATERAL FIXA -->
   <aside class="sidebar">
     <div class="brand-icon">PCP</div>
     <a href="index.html" class="nav-link" title="Ordens Abertas">
@@ -161,14 +176,21 @@
       </svg>
       <span>Checklist</span>
     </a>
+    <a href="cq.html" class="nav-link" title="Controle de Qualidade (Módulo 25 / Ajustes)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Qualidade</span>
+    </a>
   </aside>
 
   <!-- ÁREA PRINCIPAL -->
   <div class="main-area">
     <header class="topbar">
       <div style="display: flex; align-items: center; gap: 14px;">
-        <span class="app-title" style="font-size: 1rem;">ENGENHARIA & MANUTENÇÃO DE RECEITAS (SZ7)</span>
-        <span class="badge-online">ONLINE • PROTHEUS TCLOUD</span>
+        <span class="app-title" style="font-size: 1rem;">ENGENHARIA &amp; MANUTENÇÃO DE RECEITAS (SZ7)</span>
+        <span class="badge-online">ONLINE • PROTHEUS PROD</span>
       </div>
 
       <div class="user-pill">
@@ -181,7 +203,7 @@
     </header>
 
     <main class="content-scroll">
-      <!-- CARD MESTRE: SELEÇÃO DO PRODUTO (PA, PI, BN OU PD) E FERRAMENTAS -->
+      <!-- CARD MESTRE -->
       <div class="master-card">
         <div class="master-top-bar">
           <div class="master-title-group">
@@ -229,37 +251,39 @@
         </div>
       </div>
 
-      <!-- BARRA DE AÇÕES DA GRADE DE ETAPAS -->
+      <!-- BARRA DE AÇÕES DA GRADE -->
       <div class="grid-header-bar">
-        <div style="font-size: 0.82rem; color: #475569; font-weight: 600;">
-          💡 <strong>Dica:</strong> Toque em qualquer campo de <strong>Etapa</strong>, <strong>Instrução</strong> ou <strong>Alerta</strong> para abrir o editor em tela cheia e visualizar/alterar o texto completo.
+        <div style="font-size: 0.80rem; color: #475569; font-weight: 600;">
+          💡 <strong>Ordenação:</strong> A sequência segue <strong>Ordem (Z7_ORDEM)</strong>. Etapas com <strong>Q</strong> (<code>1Q</code>, <code>2Q</code>) travam a folha até o CQ liberar. Preencha <strong>Preparação</strong> nos produtos (<code>M</code>) para gerar a aba <strong>Controle de Vazões</strong>.
         </div>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn-tool" onclick="renumerarSequencias()">🔢 Renumerar Seq. (1000, 1001...)</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-tool" onclick="recalcularOrdensVisual(true)">↕ Recalcular Ordem</button>
+          <button class="btn-tool" onclick="renumerarSequencias()">🔢 Renumerar Seq. (1001...)</button>
+          <button class="btn-tool btn-tool-cq" onclick="adicionarLinhaQualidade()">🛡️ + Parada CQ (1Q/2Q)</button>
           <button class="btn-tool btn-tool-primary" onclick="adicionarLinhaEtapa()">+ Adicionar Etapa</button>
         </div>
       </div>
 
-      <!-- TABELA EDITÁVEL DE ETAPAS DA RECEITA (SZ7) COM ROLAGEM COMPLETA -->
+      <!-- TABELA EDITÁVEL DE ETAPAS (SZ7) -->
       <div class="etapas-card">
         <div class="etapas-scroll-wrapper">
           <table class="etapas-table">
             <thead>
               <tr>
-                <th style="width: 72px; text-align: center;">Seq.<br><small>(Z7_SEQ)</small></th>
-                <th style="min-width: 195px;">Etapa / Operação<br><small>(Z7_DESC)</small></th>
-                <th style="width: 130px;">Tipo<br><small>(Z7_TIPO)</small></th>
-                <th style="min-width: 245px;">Matéria-Prima (SG1)<br><small>(Z7_COMP)</small></th>
-                <th style="width: 88px; text-align: right;">Fator / %<br><small>(Z7_PERC)</small></th>
-                <th style="min-width: 265px;">Instrução / Atenção Detalhada<br><small>(Z7_ATEN)</small></th>
-                <th style="width: 195px; text-align: center;">EPIs Obrigatórios<br><small>(Z7_EP1 a Z7_EP5)</small></th>
-                <th style="min-width: 195px;">Alerta Crítico Popup<br><small>(Z7_ALERT)</small></th>
-                <th style="width: 110px; text-align: center;">Ações</th>
+                <th style="width: 72px; text-align: center;">Ordem<br><small>(Z7_ORDEM)</small></th>
+                <th style="width: 74px; text-align: center;">Etapa<br><small>(Z7_SEQ)</small></th>
+                <th style="min-width: 195px;">Operação / Descrição<br><small>(Z7_DESC)</small></th>
+                <th style="width: 144px;">Tipo<br><small>(Z7_TIPO)</small></th>
+                <th style="min-width: 230px;">Matéria-Prima (SG1)<br><small>(Z7_COMP)</small></th>
+                <th style="width: 84px; text-align: right;">Fator / %<br><small>(Z7_PERC)</small></th>
+                <th style="min-width: 225px;">Preparação (Vazões)<br><small>(Z7_PREP - Somente M)</small></th>
+                <th style="min-width: 240px;">Instrução / Atenção<br><small>(Z7_ATEN)</small></th>
+                <th style="width: 192px; text-align: center;">EPIs Obrigatórios<br><small>(Z7_EP1 a Z7_EP5)</small></th>
+                <th style="min-width: 185px;">Alerta Crítico Popup<br><small>(Z7_ALERT)</small></th>
+                <th style="width: 112px; text-align: center;">Ações</th>
               </tr>
             </thead>
-            <tbody id="tbodyEtapasZ7">
-              <!-- Linhas geradas dinamicamente via JS -->
-            </tbody>
+            <tbody id="tbodyEtapasZ7"></tbody>
           </table>
         </div>
       </div>
@@ -277,10 +301,7 @@
     </footer>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- MODAL 1: SELETOR DE PRODUTOS (PA/PI/BN/PD NA SB1 OU ESTRUTURA SG1)     -->
-  <!-- z-index 9800 para abrir SEMPRE NA FRENTE de qualquer outro modal       -->
-  <!-- ====================================================================== -->
+  <!-- MODAL 1: SELETOR DE PRODUTOS (SB1 OU SG1) -->
   <div class="modal-overlay modal-overlay-top" id="modalSeletorSB1">
     <div class="modal-box">
       <div class="modal-head">
@@ -293,7 +314,7 @@
           <button class="btn-lupa" onclick="executarBuscaSB1()">Pesquisar</button>
         </div>
         <div class="picker-list" id="listaResultadosSB1">
-          <div style="padding: 20px; text-align: center; color: #64748b;">A consultar produtos...</div>
+          <div style="padding: 20px; text-align: center; color: #64748b;">Consultando produtos...</div>
         </div>
       </div>
       <div class="modal-foot">
@@ -302,10 +323,7 @@
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- MODAL 2: CATÁLOGO DE PRODUTOS COM RECEITA JÁ CADASTRADA NA SZ7         -->
-  <!-- z-index 9800 para também abrir na frente quando chamado do Duplicador  -->
-  <!-- ====================================================================== -->
+  <!-- MODAL 2: CATÁLOGO DE RECEITAS SZ7 -->
   <div class="modal-overlay modal-overlay-top" id="modalCatalogoSZ7">
     <div class="modal-box">
       <div class="modal-head">
@@ -324,9 +342,7 @@
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- MODAL 3: DUPLICAR / CLONAR RECEITA DE UM PRODUTO PARA OUTRO            -->
-  <!-- ====================================================================== -->
+  <!-- MODAL 3: DUPLICAR / CLONAR RECEITA -->
   <div class="modal-overlay" id="modalDuplicarSZ7">
     <div class="modal-box" style="max-width: 640px;">
       <div class="modal-head">
@@ -335,7 +351,7 @@
       </div>
       <div class="modal-body">
         <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; font-size:0.84rem; color:#0369a1; font-weight:600;">
-          Copia todas as etapas, EPIs, percentuais, componentes e alertas de um produto que já possui receita (SZ7) para outro produto (PA, PI, BN ou PD).
+          Copia todas as etapas (preservando Z7_ORDEM, paradas CQ, Preparação e parâmetros de Controle de Vazões) para outro produto (PA, PI, BN ou PD).
         </div>
 
         <div class="field-box">
@@ -363,9 +379,7 @@
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- MODAL 4: POPUP EDITOR DE TEXTO COMPLETO (ETAPA, INSTRUÇÃO E ALERTA)    -->
-  <!-- ====================================================================== -->
+  <!-- MODAL 4: POPUP EDITOR DE TEXTO COMPLETO -->
   <div class="modal-overlay modal-overlay-top" id="modalTextoCompleto">
     <div class="modal-box" style="max-width: 660px;">
       <div class="modal-head">
@@ -389,9 +403,54 @@
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- MODAL 5: ALERTA / CONFIRMAÇÃO ACESSÍVEL PARA DALTÓNICOS (OKABE-ITO)    -->
-  <!-- ====================================================================== -->
+  <!-- MODAL 5: CONFIGURAÇÃO AUTOMÁTICA DO BLOCO DE CONTROLE DE VAZÕES -->
+  <div class="modal-overlay modal-overlay-top" id="modalConfigVazao">
+    <div class="modal-box" style="max-width: 560px;">
+      <div class="modal-head">
+        <h3>⚙️ Parâmetros Automáticos — Controle de Vazões</h3>
+        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharConfigVazao()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; font-size:0.84rem; color:#0369a1; font-weight:700;">
+          Bloco / Preparação: <strong id="lblVazaoPrepNome">---</strong><br>
+          <span style="font-weight:600; font-size:0.78rem;">Ao salvar, estes parâmetros são aplicados automaticamente a todas as MPs da receita com a mesma Preparação.</span>
+        </div>
+
+        <div class="vazao-cfg-grid">
+          <div class="field-box">
+            <label>Tempo Total de Dosagem (min.)</label>
+            <input type="number" id="cfgVzTempo" class="z7-inp" min="10" max="600" step="10" placeholder="Ex: 80, 90, 120">
+          </div>
+          <div class="field-box">
+            <label>Unidade de Medida</label>
+            <select id="cfgVzUnid" class="z7-inp">
+              <option value="kg">kg</option>
+              <option value="Litros">Litros</option>
+              <option value="L">L</option>
+            </select>
+          </div>
+          <div class="field-box">
+            <label>4ª Coluna (Parâmetro de Controle)</label>
+            <select id="cfgVzCol4" class="z7-inp">
+              <option value="Visor">Visor</option>
+              <option value="Hz">Hz</option>
+              <option value="L/min.">L/min.</option>
+            </select>
+          </div>
+          <div class="field-box">
+            <label>Setpoint Inicial (1ª Linha)</label>
+            <input type="text" id="cfgVzSetpoint" class="z7-inp" maxlength="15" placeholder="Ex: 28,00 ou 5,4">
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-tool" onclick="fecharConfigVazao()">Cancelar</button>
+        <button class="btn-tool btn-tool-primary" onclick="salvarConfigVazao()">✓ Aplicar ao Bloco</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ALERTA / CONFIRMAÇÃO ACESSÍVEL (OKABE-ITO) -->
   <div class="alert-overlay" id="customAlertModal">
     <div class="alert-card card-success" id="customAlertCard">
       <div class="alert-header success" id="customAlertHeader">✓ Confirmação</div>
@@ -407,17 +466,13 @@
 
   <script>
     // ========================================================================
-    // CONFIGURAÇÃO DE CONEXÃO COM O PROTHEUS REST
-    // ========================================================================
-    // ========================================================================
-    // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (URL -> sessionStorage)
+    // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (PRODUÇÃO)
     // ========================================================================
     const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
     const paramUser = (urlParams.get('user') || '').trim();
     const paramNome = (urlParams.get('nome') || '').trim();
     const paramAuth = (urlParams.get('auth') || '').trim();
-
     const paramApi = (urlParams.get('api') || '').trim();
 
     if (paramIdUser || paramUser || paramNome) {
@@ -466,17 +521,33 @@
       'tenantId': '01,0101'
     };
 
-    // Estado Global do Editor de Receita
+    function decodificarBuffer(buffer) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      } catch (e) {
+        return new TextDecoder('windows-1252').decode(buffer);
+      }
+    }
+
+    async function fetchJsonProtheus(url, opts = {}) {
+      const resp = await fetch(url, opts);
+      const buffer = await resp.arrayBuffer();
+      const text = decodificarBuffer(buffer);
+      const data = JSON.parse(text);
+      return { resp, data };
+    }
+
+    // Estado Global
     let ETAPAS_Z7 = [];
     let CATALOGO_RECEITAS = [];
-    let CONTEXTO_SELETOR_SB1 = null; // 'MESTRE' | 'DUP_DESTINO' | { tipo: 'COMPONENTE', index: 0 }
-    let CONTEXTO_CATALOGO_SZ7 = 'MESTRE'; // 'MESTRE' | 'DUP_ORIGEM'
-    let CONTEXTO_EDITOR_TEXTO = null; // { index: 0, campo: 'desc' | 'aten' | 'alert' }
+    let CONTEXTO_SELETOR_SB1 = null;
+    let CONTEXTO_CATALOGO_SZ7 = 'MESTRE';
+    let CONTEXTO_EDITOR_TEXTO = null;
+    let IDX_VAZAO_CFG = null;
     let TIMER_BUSCA_SB1 = null;
     let ACAO_APOS_CIENTE = null;
     let DESCRICOES_SB1_CACHE = {};
 
-    // Ícones SVG dos 5 EPIs
     const SVG_EPIS = [
       { id: 'ep1', nome: 'Capacete', svg: '<svg viewBox="0 0 24 24"><path d="M3 13a9 9 0 0 1 18 0v2H3v-2z"/><path d="M2 17h20v2H2z"/></svg>' },
       { id: 'ep2', nome: 'Óculos', svg: '<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/></svg>' },
@@ -504,7 +575,7 @@
     });
 
     // ========================================================================
-    // MODAL DE ALERTA E CONFIRMAÇÃO (PALETA ACESSÍVEL DALTÓNICOS)
+    // MODAL DE ALERTA E CONFIRMAÇÃO (OKABE-ITO)
     // ========================================================================
     function mostrarAlerta(mensagem, tipo = 'error', titulo = '', callbackConfirm = null, exibirCancelar = false) {
       const modal = document.getElementById('customAlertModal');
@@ -549,7 +620,7 @@
     }
 
     // ========================================================================
-    // POPUP EDITOR DE TEXTO COMPLETO (ETAPA, INSTRUÇÃO E ALERTA)
+    // POPUP EDITOR DE TEXTO COMPLETO
     // ========================================================================
     function abrirEditorTextoCompleto(index, campo) {
       const etapa = ETAPAS_Z7[index];
@@ -563,13 +634,13 @@
       const btn99 = document.getElementById('btnInserir99Modal');
 
       const nomesCampo = {
-        desc: 'Etapa / Operação (Z7_DESC)',
+        desc: 'Operação / Descrição (Z7_DESC)',
         aten: 'Instrução / Atenção Detalhada (Z7_ATEN)',
         alert: 'Alerta Crítico Popup (Z7_ALERT)'
       };
 
       titulo.textContent = `✏️ ${nomesCampo[campo] || 'Editar Texto'}`;
-      sub.textContent = `Sequência da Receita: ${etapa.seq || '---'}`;
+      sub.textContent = `Ordem ${etapa.ordem || '---'} • Etapa: ${etapa.seq || '---'}`;
       txt.value = etapa[campo] || '';
       btn99.style.display = (campo === 'aten' && etapa.tipo === 'M') ? 'inline-flex' : 'none';
 
@@ -616,12 +687,55 @@
     }
 
     // ========================================================================
-    // SELETOR INTELIGENTE DE PRODUTOS (PA/PI/BN/PD NA SB1 OU COMPONENTES NA SG1)
+    // MODAL CONFIGURAÇÃO DE VAZÕES DO BLOCO DE PREPARAÇÃO
+    // ========================================================================
+    function abrirConfigVazao(idx) {
+      const et = ETAPAS_Z7[idx];
+      if (!et || et.tipo !== 'M' || !et.preparacao || !et.preparacao.trim()) {
+        mostrarAlerta("Digite primeiro o nome da Preparação (ex: Prep 1, Prep 2 ou MPU 0015) para configurar o Controle de Vazões.", "error");
+        return;
+      }
+      IDX_VAZAO_CFG = idx;
+      document.getElementById('lblVazaoPrepNome').textContent = et.preparacao.trim();
+      document.getElementById('cfgVzTempo').value = et.vzTempo || '80';
+      document.getElementById('cfgVzUnid').value = et.vzUnid || 'kg';
+      document.getElementById('cfgVzCol4').value = et.vzCol4 || 'Hz';
+      document.getElementById('cfgVzSetpoint').value = et.vzSetpoint || '';
+      document.getElementById('modalConfigVazao').style.display = 'flex';
+    }
+
+    function fecharConfigVazao() {
+      IDX_VAZAO_CFG = null;
+      document.getElementById('modalConfigVazao').style.display = 'none';
+    }
+
+    function salvarConfigVazao() {
+      if (IDX_VAZAO_CFG === null || !ETAPAS_Z7[IDX_VAZAO_CFG]) return;
+      const prepAlvo = (ETAPAS_Z7[IDX_VAZAO_CFG].preparacao || '').trim().toUpperCase();
+      const tempo = String(Math.max(10, parseInt(document.getElementById('cfgVzTempo').value || '80', 10)));
+      const unid = document.getElementById('cfgVzUnid').value || 'kg';
+      const col4 = document.getElementById('cfgVzCol4').value || 'Hz';
+      const setpoint = (document.getElementById('cfgVzSetpoint').value || '').trim();
+
+      ETAPAS_Z7.forEach(et => {
+        if (et.tipo === 'M' && (et.preparacao || '').trim().toUpperCase() === prepAlvo) {
+          et.vzTempo = tempo;
+          et.vzUnid = unid;
+          et.vzCol4 = col4;
+          et.vzSetpoint = setpoint;
+        }
+      });
+
+      fecharConfigVazao();
+      renderizarGradeEtapas();
+    }
+
+    // ========================================================================
+    // SELETOR INTELIGENTE DE PRODUTOS (SB1 / SG1)
     // ========================================================================
     function abrirSeletorSB1(contexto) {
       const prodMestre = document.getElementById('prodMestreCod').value.trim();
 
-      // Se for seleção de Matéria-Prima da etapa, exige que o Produto da Receita já esteja selecionado para consultar a SG1
       if (contexto && contexto.tipo === 'COMPONENTE' && !prodMestre) {
         mostrarAlerta("Selecione primeiro o Produto da Receita (Z7_PROD) no topo para listar os componentes cadastrados na estrutura SG1 dele.", "error", "⚠️ Produto Pai Obrigatório");
         return;
@@ -663,12 +777,11 @@
       const isSG1 = (CONTEXTO_SELETOR_SB1 && CONTEXTO_SELETOR_SB1.tipo === 'COMPONENTE');
       const modo = isSG1 ? 'SG1' : 'PA_PI_BN_PD';
 
-      container.innerHTML = `<div style="padding: 18px; text-align: center; color: #64748b;">A consultar ${isSG1 ? 'estrutura SG1' : 'produtos PA/PI/BN/PD na SB1'}...</div>`;
+      container.innerHTML = `<div style="padding: 18px; text-align: center; color: #64748b;">Consultando ${isSG1 ? 'estrutura SG1' : 'produtos PA/PI/BN/PD na SB1'}...</div>`;
 
       try {
         const query = `busca=${encodeURIComponent(termo)}&modo=${encodeURIComponent(modo)}&pai=${encodeURIComponent(prodMestre)}`;
-        const resp = await fetch(`${API_BASE}/sb1?${query}`, { headers: reqHeaders });
-        const data = await resp.json();
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?${query}`, { headers: reqHeaders });
 
         if (resp.ok && data.status === 'OK' && data.produtos && data.produtos.length > 0) {
           container.innerHTML = '';
@@ -694,7 +807,7 @@
         }
       } catch (e) {
         console.error("Erro ao consultar rota /sb1:", e);
-        container.innerHTML = `<div style="padding: 18px; text-align: center; color: #D55E00;">Falha de comunicação com o Protheus REST (/sb1). Verifique se o fonte WSPCPQUIM foi compilado.</div>`;
+        container.innerHTML = `<div style="padding: 18px; text-align: center; color: #D55E00;">Falha de comunicação com o Protheus REST (/sb1).</div>`;
       }
     }
 
@@ -718,7 +831,7 @@
     }
 
     // ========================================================================
-    // CARREGAMENTO DA RECEITA DO PRODUTO MESTRE (SZ7)
+    // CARREGAMENTO DA RECEITA DO PRODUTO MESTRE (SZ7 - ORDENADO POR Z7_ORDEM)
     // ========================================================================
     async function aoAlterarProdutoMestreManual() {
       const cod = document.getElementById('prodMestreCod').value.trim();
@@ -734,8 +847,7 @@
         return;
       }
       try {
-        const resp = await fetch(`${API_BASE}/sb1?busca=${encodeURIComponent(codigo)}&modo=PA_PI_BN_PD`, { headers: reqHeaders });
-        const data = await resp.json();
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(codigo)}&modo=PA_PI_BN_PD`, { headers: reqHeaders });
         if (resp.ok && data.produtos) {
           const exato = data.produtos.find(p => p.codigo.trim() === codigo.trim());
           if (exato) {
@@ -748,13 +860,24 @@
       callback("Produto selecionado");
     }
 
+    function formatarOrdem4(n) {
+      return String(Math.max(1, n)).padStart(4, '0');
+    }
+
+    function recalcularOrdensVisual(renderizar = false) {
+      const passo = ETAPAS_Z7.length <= 990 ? 10 : 1;
+      ETAPAS_Z7.forEach((et, i) => {
+        et.ordem = formatarOrdem4((i + 1) * passo);
+      });
+      if (renderizar) renderizarGradeEtapas();
+    }
+
     async function selecionarProdutoMestre(codigo, descricao) {
-      // Atualiza a URL sem recarregar para que o Refresh mantenha o produto aberto
       const novaUrl = `${window.location.pathname}?produto=${encodeURIComponent(codigo)}`;
       window.history.replaceState({}, '', novaUrl);
 
       document.getElementById('prodMestreCod').value = codigo;
-      document.getElementById('prodMestreDesc').textContent = descricao || 'A consultar descrição...';
+      document.getElementById('prodMestreDesc').textContent = descricao || 'Consultando descrição...';
 
       if (!descricao) {
         buscarDescricaoSB1Isolada(codigo, (d) => {
@@ -762,45 +885,61 @@
         });
       }
 
-      document.getElementById('statusRodape').textContent = `A carregar etapas da SZ7 para ${codigo}...`;
+      document.getElementById('statusRodape').textContent = `Carregando etapas da SZ7 para ${codigo}...`;
 
       try {
-        const resp = await fetch(`${API_BASE}/receita?produto=${encodeURIComponent(codigo)}`, { headers: reqHeaders });
-        const data = await resp.json();
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/receita?produto=${encodeURIComponent(codigo)}`, { headers: reqHeaders });
 
         const badge = document.getElementById('badgeModoOperacao');
         const btnDel = document.getElementById('btnExcluirReceita');
 
         if (resp.ok && data.status === 'OK' && data.receita && data.receita.length > 0) {
-          ETAPAS_Z7 = data.receita.map(item => ({
-            seq: item.seq || '1000',
-            desc: item.desc || '',
-            aten: item.atenOrig || item.aten || '',
-            tipo: item.tipo === 'M' ? 'M' : 'A',
-            comp: item.comp || '',
-            compDesc: DESCRICOES_SB1_CACHE[item.comp] || '',
-            perc: item.perc || '',
-            ep1: !!item.ep1,
-            ep2: !!item.ep2,
-            ep3: !!item.ep3,
-            ep4: !!item.ep4,
-            ep5: !!item.ep5,
-            alert: item.alert || ''
-          }));
+          ETAPAS_Z7 = data.receita.map((item, i) => {
+            const seqNorm = (item.seq || '1000').trim().toUpperCase();
+            const isCQ = seqNorm.includes('Q') || item.tipo === 'Q';
+            const tipoNorm = isCQ ? 'Q' : (item.tipo === 'M' ? 'M' : 'A');
+            return {
+              ordem: (item.ordem && item.ordem.trim()) ? item.ordem.trim() : formatarOrdem4((i + 1) * 10),
+              seq: seqNorm,
+              desc: item.desc || '',
+              aten: item.atenOrig || item.aten || '',
+              tipo: tipoNorm,
+              comp: tipoNorm === 'M' ? (item.comp || '') : '',
+              compDesc: tipoNorm === 'M' ? (DESCRICOES_SB1_CACHE[item.comp] || '') : '',
+              perc: tipoNorm === 'M' ? (item.perc || '') : '',
+              preparacao: tipoNorm === 'M' ? (item.preparacao || '') : '',
+              vzTempo: item.vzTempo || '80',
+              vzUnid: item.vzUnid || 'kg',
+              vzCol4: item.vzCol4 || 'Hz',
+              vzSetpoint: item.vzSetpoint || '',
+              ep1: !!item.ep1,
+              ep2: !!item.ep2,
+              ep3: !!item.ep3,
+              ep4: !!item.ep4,
+              ep5: !!item.ep5,
+              alert: item.alert || ''
+            };
+          });
 
           badge.className = 'mode-badge mode-edit';
           badge.textContent = 'MODO ALTERAÇÃO (SZ7 EXISTENTE)';
           btnDel.style.display = 'inline-flex';
-          document.getElementById('statusRodape').textContent = `Receita carregada (${ETAPAS_Z7.length} etapas). Role a tabela para visualizar todas.`;
+          document.getElementById('statusRodape').textContent = `Receita carregada (${ETAPAS_Z7.length} etapas ordenadas por Z7_ORDEM).`;
         } else {
           ETAPAS_Z7 = [{
-            seq: '1000',
-            desc: 'GARANTIR A APLICAÇÃO DO CHECK LIST',
+            ordem: '0010',
+            seq: '1001',
+            desc: 'INICIO DA RECEITA',
             aten: 'VALIDAR PRODUTO E EMBALAGENS A UTILIZAR.',
             tipo: 'A',
             comp: '',
             compDesc: '',
             perc: '',
+            preparacao: '',
+            vzTempo: '80',
+            vzUnid: 'kg',
+            vzCol4: 'Hz',
+            vzSetpoint: '',
             ep1: false, ep2: false, ep3: false, ep4: false, ep5: false,
             alert: ''
           }];
@@ -818,7 +957,7 @@
     }
 
     // ========================================================================
-    // RENDERIZAÇÃO DA GRADE DE ETAPAS (ORDEM: SEQ, ETAPA, TIPO, MP, %, INSTRUÇÃO, EPIS, ALERTA)
+    // RENDERIZAÇÃO DA GRADE DE ETAPAS (COM Z7_ORDEM, TIPO Q E PREPARAÇÃO)
     // ========================================================================
     function renderizarGradeEtapas() {
       const tbody = document.getElementById('tbodyEtapasZ7');
@@ -827,39 +966,51 @@
       document.getElementById('lblTotalEtapas').textContent = `${ETAPAS_Z7.length} Etapa(s)`;
 
       ETAPAS_Z7.forEach((etapa, idx) => {
-        const isMat = (etapa.tipo === 'M');
+        const isCQ = (etapa.tipo === 'Q' || (etapa.seq || '').toUpperCase().includes('Q'));
+        const isMat = (!isCQ && etapa.tipo === 'M');
         const temAlert = (etapa.alert && etapa.alert.trim() !== '');
+        const temPrep = (isMat && etapa.preparacao && etapa.preparacao.trim() !== '');
 
         const botoesEPI = SVG_EPIS.map(epi => {
           const ativo = etapa[epi.id] ? 'active' : '';
           return `<button type="button" class="epi-btn-mini ${ativo}" title="${epi.nome}" onclick="alternarEpiLinha(${idx}, '${epi.id}')">${epi.svg}</button>`;
         }).join('');
 
+        const resumoVaz = temPrep
+          ? `⚙️ ${etapa.vzTempo || '80'}m`
+          : `⚙️ Vazão`;
+
         const tr = document.createElement('tr');
-        tr.className = `etapa-tr ${isMat ? 'tr-material' : ''} ${temAlert ? 'tr-alerta' : ''}`;
+        tr.className = `etapa-tr ${isCQ ? 'tr-qualidade' : (isMat ? 'tr-material' : '')} ${temAlert ? 'tr-alerta' : ''}`;
         tr.innerHTML = `
-          <!-- 1. SEQUÊNCIA -->
+          <!-- 0. ORDEM (Z7_ORDEM) -->
           <td style="text-align:center;">
-            <input type="text" maxlength="4" class="z7-inp z7-seq" value="${escaparAttr(etapa.seq)}" oninput="ETAPAS_Z7[${idx}].seq = this.value.toUpperCase()">
+            <input type="text" maxlength="4" class="z7-inp z7-ordem" value="${escaparAttr(etapa.ordem)}" title="Ordem de execução (Z7_ORDEM) - digite e saia do campo para reposicionar" onchange="aoAlterarOrdemManual(${idx}, this.value)">
           </td>
 
-          <!-- 2. ETAPA / OPERAÇÃO (CLICÁVEL PARA ABRIR POPUP DE TEXTO COMPLETO) -->
+          <!-- 1. ETAPA / SEQUÊNCIA (Z7_SEQ) -->
+          <td style="text-align:center;">
+            <input type="text" maxlength="4" class="z7-inp z7-seq ${isCQ ? 'seq-cq' : ''}" value="${escaparAttr(etapa.seq)}" oninput="aoAlterarSeqEtapa(${idx}, this.value)">
+          </td>
+
+          <!-- 2. OPERAÇÃO / DESCRIÇÃO -->
           <td>
             <input type="text" readonly class="z7-inp z7-inp-clickable" placeholder="Clique para digitar a etapa..." title="${escaparAttr(etapa.desc)}" value="${escaparAttr(etapa.desc)}" onclick="abrirEditorTextoCompleto(${idx}, 'desc')">
           </td>
 
-          <!-- 3. TIPO (ANTES DA INSTRUÇÃO) -->
+          <!-- 3. TIPO (A / M / Q) -->
           <td>
-            <select class="z7-select" onchange="alterarTipoEtapa(${idx}, this.value)">
-              <option value="A" ${!isMat ? 'selected' : ''}>A - Ação</option>
-              <option value="M" ${isMat ? 'selected' : ''}>M - Material</option>
+            <select class="z7-select ${isCQ ? 'sel-cq' : ''}" onchange="alterarTipoEtapa(${idx}, this.value)">
+              <option value="A" ${etapa.tipo === 'A' ? 'selected' : ''}>A - Ação</option>
+              <option value="M" ${etapa.tipo === 'M' ? 'selected' : ''}>M - Material</option>
+              <option value="Q" ${isCQ ? 'selected' : ''}>Q - Qualidade</option>
             </select>
           </td>
 
-          <!-- 4. MATÉRIA-PRIMA (APÓS O TIPO - CONSULTA ESTRUTURA SG1) -->
+          <!-- 4. MATÉRIA-PRIMA (SG1) -->
           <td>
             <div class="comp-input-row">
-              <input type="text" readonly class="comp-code-inp" placeholder="${isMat ? 'Selecione em Produto...' : 'N/A (Ação)'}" title="${escaparAttr(etapa.compDesc || etapa.comp)}" value="${escaparAttr(etapa.comp)}" ${!isMat ? 'disabled' : ''} onclick="${isMat ? `abrirSeletorSB1({ tipo: 'COMPONENTE', index: ${idx} })` : ''}">
+              <input type="text" readonly class="comp-code-inp" placeholder="${isMat ? 'Selecione em Produto...' : (isCQ ? 'Trava CQ (Mód. 25)' : 'N/A (Ação)')}" title="${escaparAttr(etapa.compDesc || etapa.comp)}" value="${escaparAttr(etapa.comp)}" ${!isMat ? 'disabled' : ''} onclick="${isMat ? `abrirSeletorSB1({ tipo: 'COMPONENTE', index: ${idx} })` : ''}">
               <button type="button" class="btn-mini-prod" ${!isMat ? 'disabled' : ''} onclick="abrirSeletorSB1({ tipo: 'COMPONENTE', index: ${idx} })" title="Selecionar Matéria-Prima da Estrutura SG1">🔍 Produto</button>
             </div>
           </td>
@@ -869,24 +1020,32 @@
             <input type="text" maxlength="10" class="z7-inp z7-perc" placeholder="${isMat ? '0,40' : '-'}" value="${escaparAttr(etapa.perc)}" ${!isMat ? 'disabled' : ''} oninput="ETAPAS_Z7[${idx}].perc = this.value">
           </td>
 
-          <!-- 6. INSTRUÇÃO / ATENÇÃO DETALHADA (CLICÁVEL PARA ABRIR POPUP DE TEXTO COMPLETO) -->
+          <!-- 6. PREPARAÇÃO (LIVRE DIGITAÇÃO SOMENTE PARA PRODUTOS M) + CONFIG VAZÃO -->
+          <td>
+            <div class="prep-inline-row">
+              <input type="text" maxlength="30" class="prep-inp" placeholder="${isMat ? 'Ex: Prep 1 ou MPU 0015' : 'Somente Material (M)'}" value="${escaparAttr(etapa.preparacao)}" ${!isMat ? 'disabled' : ''} oninput="aoDigitarPreparacao(${idx}, this.value)">
+              <button type="button" class="btn-cfg-vazao" id="btnVazao_${idx}" ${!temPrep ? 'disabled' : ''} title="Configurar tempo total, unidade, coluna (Visor/Hz/L/min.) e setpoint do Controle de Vazões" onclick="abrirConfigVazao(${idx})">${resumoVaz}</button>
+            </div>
+          </td>
+
+          <!-- 7. INSTRUÇÃO / ATENÇÃO -->
           <td>
             <div class="aten-inline-row">
               <input type="text" readonly class="z7-inp z7-inp-clickable" placeholder="Clique para digitar a instrução..." title="${escaparAttr(etapa.aten)}" value="${escaparAttr(etapa.aten)}" onclick="abrirEditorTextoCompleto(${idx}, 'aten')">
             </div>
           </td>
 
-          <!-- 7. EPIS OBRIGATÓRIOS -->
+          <!-- 8. EPIS -->
           <td>
             <div class="epi-row-toggles">${botoesEPI}</div>
           </td>
 
-          <!-- 8. ALERTA CRÍTICO POPUP (CLICÁVEL PARA ABRIR POPUP DE TEXTO COMPLETO) -->
+          <!-- 9. ALERTA CRÍTICO -->
           <td>
             <input type="text" readonly class="z7-inp z7-inp-clickable" style="${temAlert ? 'border-color:#D55E00; background-color:#fff7ed;' : ''}" placeholder="Opcional (Clique p/ editar)" title="${escaparAttr(etapa.alert)}" value="${escaparAttr(etapa.alert)}" onclick="abrirEditorTextoCompleto(${idx}, 'alert')">
           </td>
 
-          <!-- 9. AÇÕES DA LINHA -->
+          <!-- 10. AÇÕES DA LINHA -->
           <td>
             <div class="row-actions">
               <button type="button" class="btn-row-act" title="Subir Etapa" onclick="moverEtapa(${idx}, -1)">▲</button>
@@ -903,14 +1062,78 @@
       return String(str || '').replace(/"/g, '&quot;');
     }
 
+    function aoAlterarOrdemManual(idx, valor) {
+      const limpo = valor.replace(/\D/g, '');
+      if (!limpo) {
+        recalcularOrdensVisual(true);
+        return;
+      }
+      ETAPAS_Z7[idx].ordem = formatarOrdem4(parseInt(limpo, 10));
+      ETAPAS_Z7.sort((a, b) => parseInt(a.ordem || '9999', 10) - parseInt(b.ordem || '9999', 10));
+      renderizarGradeEtapas();
+    }
+
+    function aoAlterarSeqEtapa(idx, valor) {
+      const seqUp = valor.toUpperCase();
+      ETAPAS_Z7[idx].seq = seqUp;
+      if (seqUp.includes('Q') && ETAPAS_Z7[idx].tipo !== 'Q') {
+        alterarTipoEtapa(idx, 'Q');
+      }
+    }
+
+    function aoDigitarPreparacao(idx, valor) {
+      ETAPAS_Z7[idx].preparacao = valor;
+      const btn = document.getElementById(`btnVazao_${idx}`);
+      if (btn) {
+        const tem = valor.trim() !== '';
+        btn.disabled = !tem;
+        if (tem) {
+          const igual = ETAPAS_Z7.find((e, i) => i !== idx && e.tipo === 'M' && (e.preparacao || '').trim().toUpperCase() === valor.trim().toUpperCase());
+          if (igual) {
+            ETAPAS_Z7[idx].vzTempo = igual.vzTempo;
+            ETAPAS_Z7[idx].vzUnid = igual.vzUnid;
+            ETAPAS_Z7[idx].vzCol4 = igual.vzCol4;
+            ETAPAS_Z7[idx].vzSetpoint = igual.vzSetpoint;
+          }
+          btn.textContent = `⚙️ ${ETAPAS_Z7[idx].vzTempo || '80'}m`;
+        } else {
+          btn.textContent = '⚙️ Vazão';
+        }
+      }
+    }
+
+    function proximoCodigoQualidade() {
+      let maxQ = 0;
+      ETAPAS_Z7.forEach(et => {
+        const m = String(et.seq || '').toUpperCase().match(/^(\d+)Q$/);
+        if (m) maxQ = Math.max(maxQ, parseInt(m[1], 10));
+      });
+      return `${maxQ + 1}Q`;
+    }
+
     function alterarTipoEtapa(idx, novoTipo) {
       ETAPAS_Z7[idx].tipo = novoTipo;
       if (novoTipo === 'A') {
         ETAPAS_Z7[idx].comp = '';
         ETAPAS_Z7[idx].compDesc = '';
         ETAPAS_Z7[idx].perc = '';
-      } else if (!ETAPAS_Z7[idx].perc) {
-        ETAPAS_Z7[idx].perc = '1';
+        ETAPAS_Z7[idx].preparacao = '';
+      } else if (novoTipo === 'Q') {
+        ETAPAS_Z7[idx].comp = '';
+        ETAPAS_Z7[idx].compDesc = '';
+        ETAPAS_Z7[idx].perc = '';
+        ETAPAS_Z7[idx].preparacao = '';
+        if (!String(ETAPAS_Z7[idx].seq || '').toUpperCase().includes('Q')) {
+          ETAPAS_Z7[idx].seq = proximoCodigoQualidade();
+        }
+        if (!ETAPAS_Z7[idx].desc.trim()) {
+          ETAPAS_Z7[idx].desc = 'CONTROLE DE QUALIDADE';
+        }
+        if (!ETAPAS_Z7[idx].aten.trim()) {
+          ETAPAS_Z7[idx].aten = 'AGUARDAR LIBERAÇÃO DA QUALIDADE (MÓDULO 25) PARA PROSSEGUIR.';
+        }
+      } else if (novoTipo === 'M') {
+        if (!ETAPAS_Z7[idx].perc) ETAPAS_Z7[idx].perc = '1';
       }
       renderizarGradeEtapas();
     }
@@ -921,13 +1144,16 @@
     }
 
     function adicionarLinhaEtapa() {
-      let proxSeq = '1000';
-      if (ETAPAS_Z7.length > 0) {
-        const ult = parseInt(ETAPAS_Z7[ETAPAS_Z7.length - 1].seq, 10);
-        proxSeq = !isNaN(ult) ? String(ult + 1) : String(1000 + ETAPAS_Z7.length);
+      let proxSeq = '1001';
+      for (let i = ETAPAS_Z7.length - 1; i >= 0; i--) {
+        if (/^\d+$/.test((ETAPAS_Z7[i].seq || '').trim())) {
+          proxSeq = String(parseInt(ETAPAS_Z7[i].seq, 10) + 1);
+          break;
+        }
       }
 
       ETAPAS_Z7.push({
+        ordem: formatarOrdem4((ETAPAS_Z7.length + 1) * 10),
         seq: proxSeq,
         desc: '',
         aten: '',
@@ -935,10 +1161,36 @@
         comp: '',
         compDesc: '',
         perc: '',
+        preparacao: '',
+        vzTempo: '80',
+        vzUnid: 'kg',
+        vzCol4: 'Hz',
+        vzSetpoint: '',
         ep1: false, ep2: false, ep3: false, ep4: false, ep5: false,
         alert: ''
       });
-      renderizarGradeEtapas();
+      recalcularOrdensVisual(true);
+    }
+
+    function adicionarLinhaQualidade() {
+      ETAPAS_Z7.push({
+        ordem: formatarOrdem4((ETAPAS_Z7.length + 1) * 10),
+        seq: proximoCodigoQualidade(),
+        desc: 'CONTROLE DE QUALIDADE',
+        aten: 'AGUARDAR LIBERAÇÃO DA QUALIDADE (MÓDULO 25) PARA PROSSEGUIR.',
+        tipo: 'Q',
+        comp: '',
+        compDesc: '',
+        perc: '',
+        preparacao: '',
+        vzTempo: '',
+        vzUnid: '',
+        vzCol4: '',
+        vzSetpoint: '',
+        ep1: false, ep2: false, ep3: false, ep4: false, ep5: false,
+        alert: ''
+      });
+      recalcularOrdensVisual(true);
     }
 
     function removerLinhaEtapa(idx) {
@@ -947,7 +1199,7 @@
         return;
       }
       ETAPAS_Z7.splice(idx, 1);
-      renderizarGradeEtapas();
+      recalcularOrdensVisual(true);
     }
 
     function moverEtapa(idx, direcao) {
@@ -956,13 +1208,13 @@
       const temp = ETAPAS_Z7[idx];
       ETAPAS_Z7[idx] = ETAPAS_Z7[novoIdx];
       ETAPAS_Z7[novoIdx] = temp;
-      renderizarGradeEtapas();
+      recalcularOrdensVisual(true);
     }
 
     function renumerarSequencias() {
-      let contador = 1000;
+      let contador = 1001;
       ETAPAS_Z7.forEach(et => {
-        if (/^\d+$/.test(et.seq.trim())) {
+        if (/^\d+$/.test((et.seq || '').trim())) {
           et.seq = String(contador++);
         }
       });
@@ -980,13 +1232,12 @@
       adicionarLinhaEtapa();
     }
 
-    // Refresh completo do formulário ao clicar em Descartar Alterações
     function descartarAlteracoesFormulario() {
       window.location.reload();
     }
 
     // ========================================================================
-    // GRAVAÇÃO COMPLETA + REFRESH AUTOMÁTICO NO FORMULÁRIO
+    // GRAVAÇÃO COMPLETA NA SZ7 (COM Z7_ORDEM, TIPO Q E PREPARAÇÃO/VAZÕES)
     // ========================================================================
     async function salvarReceitaSZ7() {
       const prodMestre = document.getElementById('prodMestreCod').value.trim();
@@ -1000,20 +1251,32 @@
         return;
       }
 
+      recalcularOrdensVisual(false);
+
       const seqVistas = new Set();
       for (let i = 0; i < ETAPAS_Z7.length; i++) {
         const et = ETAPAS_Z7[i];
-        const seqLimpa = (et.seq || '').trim();
+        const seqLimpa = (et.seq || '').trim().toUpperCase();
         const descLimpa = (et.desc || '').trim();
-        const atenLimpa = (et.aten || '').trim();
+        let atenLimpa = (et.aten || '').trim();
+
+        if (et.tipo === 'Q' && !seqLimpa.includes('Q')) {
+          mostrarAlerta(`A etapa da linha ${i + 1} está marcada como Qualidade (Q), portanto o código da Etapa (Z7_SEQ) deve conter a letra "Q" (Ex: 1Q, 2Q).`, "error", "⚠️ Código de Qualidade Inválido");
+          return;
+        }
+
+        if (et.tipo === 'Q' && !atenLimpa) {
+          et.aten = 'AGUARDAR LIBERAÇÃO DA QUALIDADE (MÓDULO 25) PARA PROSSEGUIR.';
+          atenLimpa = et.aten;
+        }
 
         if (!seqLimpa || !descLimpa || !atenLimpa) {
-          mostrarAlerta(`Preencha Sequência, Etapa e Instrução na linha ${i + 1} (Seq. ${seqLimpa || '?'}).`, "error", "⚠️ Campos Obrigatórios");
+          mostrarAlerta(`Preencha Etapa, Operação e Instrução na linha ${i + 1} (Ordem ${et.ordem}).`, "error", "⚠️ Campos Obrigatórios");
           return;
         }
 
         if (seqVistas.has(seqLimpa)) {
-          mostrarAlerta(`A sequência "${seqLimpa}" está duplicada na tabela. Cada etapa deve ter uma sequência única.`, "error", "⚠️ Sequência Duplicada");
+          mostrarAlerta(`A etapa "${seqLimpa}" está duplicada na tabela. Cada etapa deve ter um código único.`, "error", "⚠️ Etapa Duplicada");
           return;
         }
         seqVistas.add(seqLimpa);
@@ -1031,7 +1294,7 @@
       }
 
       try {
-        const resp = await fetch(`${API_BASE}/receita_manut`, {
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/receita_manut`, {
           method: 'POST',
           headers: reqHeaders,
           body: JSON.stringify({
@@ -1039,7 +1302,6 @@
             etapas: ETAPAS_Z7
           })
         });
-        const res = await resp.json();
 
         if (res.status !== 'OK') {
           throw new Error(res.mensagem || "Erro ao gravar na SZ7.");
@@ -1072,12 +1334,11 @@
         "⚠️ Confirmar Exclusão da Receita",
         async () => {
           try {
-            const resp = await fetch(`${API_BASE}/receita_del`, {
+            const { data: res } = await fetchJsonProtheus(`${API_BASE}/receita_del`, {
               method: 'POST',
               headers: reqHeaders,
               body: JSON.stringify({ produto: prodMestre })
             });
-            const res = await resp.json();
             if (res.status !== 'OK') throw new Error(res.mensagem);
 
             mostrarAlerta(res.mensagem, "success", "✓ Receita Excluída", () => {
@@ -1092,7 +1353,7 @@
     }
 
     // ========================================================================
-    // CATÁLOGO DE RECEITAS CADASTRADAS (SZ7) — USADO NO TOPO E NO CAMPO 1 DO DUPLICADOR
+    // CATÁLOGO DE RECEITAS CADASTRADAS (SZ7)
     // ========================================================================
     async function abrirModalCatalogoReceitas(contexto = 'MESTRE') {
       CONTEXTO_CATALOGO_SZ7 = contexto;
@@ -1106,11 +1367,10 @@
 
       document.getElementById('filtroCatalogoSZ7').value = '';
       modal.style.display = 'flex';
-      container.innerHTML = `<div style="padding:20px; text-align:center; color:#64748b;">A consultar receitas cadastradas na SZ7...</div>`;
+      container.innerHTML = `<div style="padding:20px; text-align:center; color:#64748b;">Consultando receitas cadastradas na SZ7...</div>`;
 
       try {
-        const resp = await fetch(`${API_BASE}/receitas_lista`, { headers: reqHeaders });
-        const data = await resp.json();
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/receitas_lista`, { headers: reqHeaders });
         if (resp.ok && data.status === 'OK' && data.receitas) {
           CATALOGO_RECEITAS = data.receitas;
           renderizarListaCatalogo(CATALOGO_RECEITAS);
@@ -1166,7 +1426,7 @@
     }
 
     // ========================================================================
-    // ROTINA DE DUPLICAÇÃO / CLONAGEM DE RECEITA ENTRE PRODUTOS
+    // DUPLICAÇÃO / CLONAGEM DE RECEITA
     // ========================================================================
     function abrirModalDuplicarReceita() {
       const prodAtual = document.getElementById('prodMestreCod').value.trim();
@@ -1199,7 +1459,7 @@
       }
 
       try {
-        const resp = await fetch(`${API_BASE}/receita_dup`, {
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/receita_dup`, {
           method: 'POST',
           headers: reqHeaders,
           body: JSON.stringify({
@@ -1208,7 +1468,6 @@
             sobrescrever: sobrescrever
           })
         });
-        const res = await resp.json();
 
         if (res.status === 'JA_EXISTE') {
           mostrarAlerta(

@@ -134,14 +134,21 @@
       </svg>
       <span>Checklist</span>
     </a>
+    <a href="cq.html" class="nav-link" title="Controle de Qualidade (Módulo 25 / Ajustes)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Qualidade</span>
+    </a>
   </aside>
 
   <!-- ÁREA PRINCIPAL -->
   <div class="main-area">
     <header class="topbar">
       <div style="display: flex; align-items: center; gap: 14px;">
-        <span class="app-title" style="font-size: 1rem;">CADASTRO & MANUTENÇÃO DE CHECKLIST POR REATOR (SZ3)</span>
-        <span class="badge-online">ONLINE • PROTHEUS TCLOUD</span>
+        <span class="app-title" style="font-size: 1rem;">CADASTRO &amp; MANUTENÇÃO DE CHECKLIST POR REATOR (SZ3)</span>
+        <span class="badge-online">ONLINE • PROTHEUS PROD</span>
       </div>
 
       <div class="user-pill">
@@ -254,7 +261,7 @@
           <input type="text" id="inputBuscaReator" placeholder="Filtrar por código ou descrição do reator..." oninput="filtrarReatoresLocal()">
         </div>
         <div class="picker-list" id="listaReatores">
-          <div style="padding: 20px; text-align: center; color: #64748b;">A consultar reatores no Protheus...</div>
+          <div style="padding: 20px; text-align: center; color: #64748b;">Consultando reatores no Protheus...</div>
         </div>
       </div>
       <div class="modal-foot">
@@ -354,7 +361,7 @@
 
   <script>
     // ========================================================================
-    // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (MESMO PADRÃO DOS DEMAIS HTMLs)
+    // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (PRODUÇÃO)
     // ========================================================================
     const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
@@ -380,7 +387,6 @@
     }
 
     const PCP_API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
-    // Deriva automaticamente o endpoint /rest/WSCHKREAT mantendo o mesmo host/porta (homolog ou prd)
     const API_CHK = PCP_API_BASE.replace(/\/WSPCPQUIM$/i, '/WSCHKREAT').replace(/\/WSCHKREAT$/i, '/WSCHKREAT');
     const SESSAO_ID_USER = (sessionStorage.getItem('pcp_iduser') || '').trim();
     const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
@@ -409,6 +415,21 @@
       'Authorization': authHeader,
       'tenantId': '01,0101'
     };
+
+    function decodificarBuffer(buffer) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      } catch (e) {
+        return new TextDecoder('windows-1252').decode(buffer);
+      }
+    }
+
+    async function fetchJsonProtheus(url, opts = {}) {
+      const resp = await fetch(url, opts);
+      const buffer = await resp.arrayBuffer();
+      const data = JSON.parse(decodificarBuffer(buffer));
+      return { resp, data };
+    }
 
     let ITENS_Z3 = [];
     let REATORES_CACHE = [];
@@ -491,8 +512,7 @@
     // ========================================================================
     async function carregarReatoresCache() {
       try {
-        const resp = await fetch(`${API_CHK}/reatores`, { headers: reqHeaders });
-        const data = await resp.json();
+        const { resp, data } = await fetchJsonProtheus(`${API_CHK}/reatores`, { headers: reqHeaders });
         if (resp.ok && data.status === 'OK' && Array.isArray(data.reatores)) {
           REATORES_CACHE = data.reatores;
           REATORES_CACHE.forEach(r => {
@@ -576,11 +596,10 @@
 
       document.getElementById('reatorCod').value = cod;
       document.getElementById('reatorDesc').textContent = descricao || DESC_REATOR_MAP[cod] || `Reator ${cod}`;
-      document.getElementById('statusRodape').textContent = `A carregar checklist da SZ3 para ${cod}...`;
+      document.getElementById('statusRodape').textContent = `Carregando checklist da SZ3 para ${cod}...`;
 
       try {
-        const resp = await fetch(`${API_CHK}/checklist?reator=${encodeURIComponent(cod)}`, { headers: reqHeaders });
-        const data = await resp.json();
+        const { resp, data } = await fetchJsonProtheus(`${API_CHK}/checklist?reator=${encodeURIComponent(cod)}`, { headers: reqHeaders });
 
         const badge = document.getElementById('badgeModoOperacao');
         const btnDel = document.getElementById('btnExcluirChecklist');
@@ -688,7 +707,6 @@
       adicionarItemChecklist();
     }
 
-    // Editor ampliado de texto
     function abrirEditorTexto(idx) {
       IDX_EDITOR_TEXTO = idx;
       const item = ITENS_Z3[idx];
@@ -743,12 +761,11 @@
       }
 
       try {
-        const resp = await fetch(`${API_CHK}/checklist_manut`, {
+        const { data: res } = await fetchJsonProtheus(`${API_CHK}/checklist_manut`, {
           method: 'POST',
           headers: reqHeaders,
           body: JSON.stringify({ reator, itens: ITENS_Z3 })
         });
-        const res = await resp.json();
         if (res.status !== 'OK') throw new Error(res.mensagem || 'Erro ao gravar na SZ3.');
 
         mostrarAlerta(
@@ -772,12 +789,11 @@
         '⚠️ Confirmar Exclusão',
         async () => {
           try {
-            const resp = await fetch(`${API_CHK}/checklist_del`, {
+            const { data: res } = await fetchJsonProtheus(`${API_CHK}/checklist_del`, {
               method: 'POST',
               headers: reqHeaders,
               body: JSON.stringify({ reator })
             });
-            const res = await resp.json();
             if (res.status !== 'OK') throw new Error(res.mensagem);
             mostrarAlerta(res.mensagem, 'success', '✓ Checklist Excluído', () => {
               window.location.href = window.location.pathname;
@@ -799,11 +815,10 @@
       document.getElementById('filtroCatalogoSZ3').value = '';
       document.getElementById('modalCatalogoSZ3').style.display = 'flex';
       const cont = document.getElementById('listaCatalogoSZ3');
-      cont.innerHTML = `<div style="padding:20px; text-align:center; color:#64748b;">A consultar checklists cadastrados na SZ3...</div>`;
+      cont.innerHTML = `<div style="padding:20px; text-align:center; color:#64748b;">Consultando checklists cadastrados na SZ3...</div>`;
 
       try {
-        const resp = await fetch(`${API_CHK}/checklists_lista`, { headers: reqHeaders });
-        const data = await resp.json();
+        const { resp, data } = await fetchJsonProtheus(`${API_CHK}/checklists_lista`, { headers: reqHeaders });
         if (resp.ok && data.status === 'OK') {
           CATALOGO_SZ3 = data.checklists || [];
           renderizarCatalogo(CATALOGO_SZ3);
@@ -884,12 +899,11 @@
       }
 
       try {
-        const resp = await fetch(`${API_CHK}/checklist_dup`, {
+        const { data: res } = await fetchJsonProtheus(`${API_CHK}/checklist_dup`, {
           method: 'POST',
           headers: reqHeaders,
           body: JSON.stringify({ reatorOrigem: origem, reatorDestino: destino, sobrescrever })
         });
-        const res = await resp.json();
 
         if (res.status === 'JA_EXISTE') {
           mostrarAlerta(

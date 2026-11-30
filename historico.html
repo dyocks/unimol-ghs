@@ -75,6 +75,13 @@
       </svg>
       <span>Checklist</span>
     </a>
+    <a href="cq.html" class="nav-link" title="Controle de Qualidade (Módulo 25 / Ajustes)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Qualidade</span>
+    </a>
   </aside>
 
   <!-- ÁREA PRINCIPAL -->
@@ -82,13 +89,13 @@
     <header class="topbar">
       <div style="display: flex; align-items: center; gap: 14px;">
         <span class="app-title" style="font-size: 1rem;">HISTÓRICO DE ORDENS CONCLUÍDAS</span>
-        <span class="badge-online" id="statusConexaoBadge">ONLINE • PROTHEUS TCLOUD</span>
+        <span class="badge-online" id="statusConexaoBadge">ONLINE • PROTHEUS PROD</span>
       </div>
 
       <div class="user-pill">
         <div class="user-avatar" id="avatarTop" style="background:#0072B2; color:white;">--</div>
         <div>
-          <div style="font-weight: 700; font-size: 0.82rem;" id="userNameLbl">A carregar...</div>
+          <div style="font-weight: 700; font-size: 0.82rem;" id="userNameLbl">Carregando...</div>
           <div style="font-size: 0.72rem; color: #64748b;" id="userLoginLbl">Produção</div>
         </div>
       </div>
@@ -127,7 +134,7 @@
             🔄 Atualizar
           </button>
           <span style="font-size: 0.82rem; font-weight: 800; color: #0072B2;" id="lblContadorRegistros">
-            A consultar SC2...
+            Consultando SC2...
           </span>
         </div>
       </div>
@@ -155,7 +162,7 @@
             <tbody id="tbodyHistorico">
               <tr>
                 <td colspan="12" style="text-align: center; padding: 28px; color: #64748b; font-weight: 700;">
-                  A carregar histórico de ordens encerradas no Protheus T-Cloud...
+                  Carregando histórico de ordens encerradas no Protheus Produção...
                 </td>
               </tr>
             </tbody>
@@ -167,23 +174,19 @@
 
   <script>
     // ========================================================================
-    // CONFIGURAÇÃO OFICIAL DA API PROTHEUS T-CLOUD (URL ABSOLUTA)
+    // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (PRODUÇÃO)
     // ========================================================================
-    // ========================================================================
-    // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (URL -> sessionStorage)
-    // ========================================================================
-    const urlParams   = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
-    const paramUser   = (urlParams.get('user')   || '').trim();
-    const paramNome   = (urlParams.get('nome')   || '').trim();
-    const paramAuth   = (urlParams.get('auth')   || '').trim();
-
-    const paramApi    = (urlParams.get('api')    || '').trim();
+    const paramUser = (urlParams.get('user') || '').trim();
+    const paramNome = (urlParams.get('nome') || '').trim();
+    const paramAuth = (urlParams.get('auth') || '').trim();
+    const paramApi = (urlParams.get('api') || '').trim();
 
     if (paramIdUser || paramUser || paramNome) {
       sessionStorage.setItem('pcp_iduser', paramIdUser);
-      sessionStorage.setItem('pcp_user',   paramUser);
-      sessionStorage.setItem('pcp_nome',   paramNome);
+      sessionStorage.setItem('pcp_user', paramUser);
+      sessionStorage.setItem('pcp_nome', paramNome);
     }
     if (paramAuth) {
       sessionStorage.setItem('pcp_auth', paramAuth);
@@ -196,11 +199,11 @@
       sessionStorage.setItem('pcp_api', paramApi.replace(/\/+$/, ''));
     }
 
-    const API_BASE       = (sessionStorage.getItem('pcp_api')    || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
+    const API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
     const SESSAO_ID_USER = (sessionStorage.getItem('pcp_iduser') || '').trim();
-    const SESSAO_LOGIN   = (sessionStorage.getItem('pcp_user')   || '').trim();
-    const SESSAO_NOME    = (sessionStorage.getItem('pcp_nome')   || '').trim();
-    const SESSAO_AUTH    = (sessionStorage.getItem('pcp_auth')   || '').trim();
+    const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
+    const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
+    const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
 
     const authHeader = SESSAO_AUTH;
 
@@ -226,6 +229,14 @@
       'tenantId': '01,0101'
     };
 
+    function decodificarBuffer(buffer) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      } catch (e) {
+        return new TextDecoder('windows-1252').decode(buffer);
+      }
+    }
+
     let LISTA_HISTORICO = [];
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -244,22 +255,22 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="12" style="text-align: center; padding: 28px; color: #64748b; font-weight: 700;">
-            ⏳ A consultar ordens encerradas (C2_DATRF) no Protheus...
+            ⏳ Consultando ordens encerradas (C2_DATRF) no Protheus...
           </td>
         </tr>
       `;
 
       try {
         const resp = await fetch(`${API_BASE}/historico`, { headers: reqHeaders });
-        const data = await resp.json();
+        const buffer = await resp.arrayBuffer();
+        const data = JSON.parse(decodificarBuffer(buffer));
 
         if (resp.ok && data.status === 'OK') {
           badgeStatus.className = 'badge-online';
-          badgeStatus.textContent = 'ONLINE • PROTHEUS TCLOUD';
+          badgeStatus.textContent = 'ONLINE • PROTHEUS PROD';
 
-          // Atualiza dados do utilizador logado no topo
-          const nomeExibir  = SESSAO_NOME  || data.nomeUsuarioLogado || '';
-          const loginExibir = SESSAO_LOGIN || data.usuarioLogado     || 'Produção';
+          const nomeExibir = SESSAO_NOME || data.nomeUsuarioLogado || '';
+          const loginExibir = SESSAO_LOGIN || data.usuarioLogado || 'Produção';
           if (nomeExibir) {
             document.getElementById('userNameLbl').textContent = nomeExibir;
             document.getElementById('userLoginLbl').textContent = loginExibir.toLowerCase();
@@ -290,9 +301,6 @@
       }
     }
 
-    // ========================================================================
-    // CÁLCULO DOS KPIS EM TEMPO REAL
-    // ========================================================================
     function atualizarKPIs(lista) {
       const totalOPs = lista.length;
       let volumeTotal = 0;
@@ -312,9 +320,6 @@
       document.getElementById('kpiConformidade').textContent = totalOPs > 0 ? '100%' : '---';
     }
 
-    // ========================================================================
-    // RENDERIZAÇÃO DA TABELA E FILTRO DE PESQUISA
-    // ========================================================================
     function renderizarTabelaHistorico(lista) {
       const tbody = document.getElementById('tbodyHistorico');
       tbody.innerHTML = '';
@@ -359,7 +364,7 @@
             <span class="badge-encerrada">✓ Encerrada</span>
           </td>
           <td style="text-align: center;">
-            <a href="${linkDetalhes}" class="btn-ver-op" title="Consultar Checklist, Pesagem e Receita desta OP">
+            <a href="${linkDetalhes}" class="btn-ver-op" title="Consultar Checklist, Pesagem, Receita e Vazões desta OP">
               👁️ Consultar
             </a>
           </td>

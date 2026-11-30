@@ -32,7 +32,7 @@
       cursor: not-allowed !important;
       box-shadow: none !important;
     }
-    
+
     .loading-row {
       text-align: center;
       padding: 30px;
@@ -204,6 +204,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span>Histórico</span>
     </a>
+
     <a href="receita.html" class="nav-link" title="Gestão de Receitas (SZ7)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/>
@@ -211,11 +212,20 @@
       </svg>
       <span>Receitas</span>
     </a>
+
     <a href="checklist.html" class="nav-link" title="Checklist de Reatores (SZ3)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
       </svg>
       <span>Checklist</span>
+    </a>
+
+    <a href="cq.html" class="nav-link" title="Controle de Qualidade (Módulo 25 / Ajustes)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Qualidade</span>
     </a>
   </aside>
 
@@ -266,7 +276,7 @@
               🔄 Atualizar
             </button>
             <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">
-              Origem: <code>SC2010</code> (Protheus)
+              Origem: <code>SC2010</code> (Protheus Produção)
             </div>
           </div>
         </div>
@@ -318,22 +328,20 @@
   <div class="toast-center" id="toastCenter"></div>
 
   <script>
-
     // ========================================================================
     // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (URL -> sessionStorage)
     // ========================================================================
-    const urlParams   = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
-    const paramUser   = (urlParams.get('user')   || '').trim();
-    const paramNome   = (urlParams.get('nome')   || '').trim();
-    const paramAuth   = (urlParams.get('auth')   || '').trim();
-
-    const paramApi    = (urlParams.get('api')    || '').trim();
+    const paramUser = (urlParams.get('user') || '').trim();
+    const paramNome = (urlParams.get('nome') || '').trim();
+    const paramAuth = (urlParams.get('auth') || '').trim();
+    const paramApi = (urlParams.get('api') || '').trim();
 
     if (paramIdUser || paramUser || paramNome) {
       sessionStorage.setItem('pcp_iduser', paramIdUser);
-      sessionStorage.setItem('pcp_user',   paramUser);
-      sessionStorage.setItem('pcp_nome',   paramNome);
+      sessionStorage.setItem('pcp_user', paramUser);
+      sessionStorage.setItem('pcp_nome', paramNome);
     }
     if (paramAuth) {
       sessionStorage.setItem('pcp_auth', paramAuth);
@@ -346,11 +354,11 @@
       sessionStorage.setItem('pcp_api', paramApi.replace(/\/+$/, ''));
     }
 
-    const API_BASE       = (sessionStorage.getItem('pcp_api')    || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
+    const API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
     const SESSAO_ID_USER = (sessionStorage.getItem('pcp_iduser') || '').trim();
-    const SESSAO_LOGIN   = (sessionStorage.getItem('pcp_user')   || '').trim();
-    const SESSAO_NOME    = (sessionStorage.getItem('pcp_nome')   || '').trim();
-    const SESSAO_AUTH    = (sessionStorage.getItem('pcp_auth')   || '').trim();
+    const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
+    const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
+    const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
 
     const authHeader = SESSAO_AUTH;
 
@@ -371,11 +379,10 @@
     }
 
     let USUARIO_LOGADO = '';
-    let ID_USUARIO_LOGADO = ''; 
+    let ID_USUARIO_LOGADO = '';
     let opPendente = null;
-    let listaOPsGlobal = []; 
+    let listaOPsGlobal = [];
 
-    // Decodificacao segura: prioriza UTF-8 real e so usa Windows-1252 se houver byte invalido
     function decodificarBuffer(buffer) {
       try {
         return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
@@ -425,10 +432,9 @@
           }
         });
 
-        // CORREÇÃO DE ENCODING (WINDOWS-1252 PARA UTF-8)
         const buffer = await resp.arrayBuffer();
         const text = decodificarBuffer(buffer);
-        
+
         let data;
         try {
           data = JSON.parse(text);
@@ -440,10 +446,10 @@
           throw new Error(data.mensagem || `Erro HTTP: ${resp.status}`);
         }
 
-        USUARIO_LOGADO    = SESSAO_LOGIN   || data.usuarioLogado   || '';
-        ID_USUARIO_LOGADO = SESSAO_ID_USER || data.idUsuarioLogado || ''; 
-        
-        const nomeCompleto = SESSAO_NOME   || data.nomeUsuarioLogado || USUARIO_LOGADO;
+        USUARIO_LOGADO = SESSAO_LOGIN || data.usuarioLogado || '';
+        ID_USUARIO_LOGADO = SESSAO_ID_USER || data.idUsuarioLogado || '';
+
+        const nomeCompleto = SESSAO_NOME || data.nomeUsuarioLogado || USUARIO_LOGADO;
 
         document.getElementById('loginOperadorLogado').textContent = USUARIO_LOGADO.toLowerCase();
         document.getElementById('nomeOperadorLogado').textContent = nomeCompleto;
@@ -455,7 +461,7 @@
         }
         document.getElementById('avatarUser').textContent = iniciais.toUpperCase();
 
-        document.getElementById("statusBadge").textContent = "ONLINE • PROTHEUS";
+        document.getElementById("statusBadge").textContent = "ONLINE • PROTHEUS PROD";
         document.getElementById("statusBadge").style.color = "#059669";
         document.getElementById("statusBadge").style.background = "#d1fae5";
 
@@ -470,7 +476,7 @@
         document.getElementById("statusBadge").style.background = "#fee2e2";
 
         tbody.innerHTML = `<tr><td colspan="11" class="loading-row" style="color: #dc2626;">Erro de comunicação: ${err.message}</td></tr>`;
-        
+
         document.getElementById("kpiTotal").textContent = 0;
         document.getElementById("kpiDisponiveis").textContent = 0;
         document.getElementById("kpiComigo").textContent = 0;
@@ -507,14 +513,14 @@
       if (tipo === 'criticas') document.getElementById('kpiCardCriticas').classList.add('ativo');
 
       let opsParaRenderizar = [];
-      
+
       if (tipo === 'todos') {
         opsParaRenderizar = listaOPsGlobal;
       } else if (tipo === 'disponiveis') {
         opsParaRenderizar = listaOPsGlobal.filter(op => !op.codOperador);
       } else if (tipo === 'comigo') {
         opsParaRenderizar = listaOPsGlobal.filter(op => op.codOperador && op.codOperador.trim() === ID_USUARIO_LOGADO.trim());
-      } else if (tipo === 'criticas') { 
+      } else if (tipo === 'criticas') {
         opsParaRenderizar = listaOPsGlobal.filter(op => op.codOperador);
       }
 
@@ -532,22 +538,22 @@
 
       ops.forEach(op => {
         const isMinha = (op.codOperador && op.codOperador.trim() === ID_USUARIO_LOGADO.trim());
-        
+
         const tr = document.createElement("tr");
         if (isMinha) tr.style.background = "#f0fdf4";
 
-        const badgeResp = op.nomeOperador ? 
-          `<span style="color:#0284c7; font-weight:700; font-size:0.82rem;">👤 ${op.nomeOperador}</span>` : 
-          `<span style="color:#94a3b8; font-size:0.82rem;">Disponível</span>`;
+        const badgeResp = op.nomeOperador
+          ? `<span style="color:#0284c7; font-weight:700; font-size:0.82rem;">👤 ${op.nomeOperador}</span>`
+          : `<span style="color:#94a3b8; font-size:0.82rem;">Disponível</span>`;
 
-        const botaoAssumir = op.codOperador 
+        const botaoAssumir = op.codOperador
           ? `<button class="btn-assumir btn-disabled" disabled title="Já atribuída">
-               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-               Assumida
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Assumida
              </button>`
           : `<button class="btn-assumir" onclick="abrirModal('${op.opCompleta}')">
-               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-               Assumir
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Assumir
              </button>`;
 
         tr.innerHTML = `
@@ -561,9 +567,7 @@
           <td style="text-align: center;">${op.tipo === 'F' ? 'Firme' : op.tipo}</td>
           <td>${op.lote || '—'}</td>
           <td>${badgeResp}</td>
-          <td style="text-align: center;">
-            ${botaoAssumir}
-          </td>
+          <td style="text-align: center;">${botaoAssumir}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -583,10 +587,9 @@
           body: JSON.stringify({ acao: 'assumir', op: op, novoOperador: USUARIO_LOGADO })
         });
 
-        // CORREÇÃO DE ENCODING (WINDOWS-1252 PARA UTF-8)
         const buffer = await resp.arrayBuffer();
         const text = decodificarBuffer(buffer);
-        
+
         let res;
         try {
           res = JSON.parse(text);
@@ -597,7 +600,7 @@
         if (resp.ok && res.status === 'OK') {
           showToast(`✓ OP ${op} assumida com sucesso! Atualizando...`, 'success', 1400);
           setTimeout(() => {
-            carregarOrdensAbertas(); 
+            carregarOrdensAbertas();
           }, 1400);
         } else {
           showToast(`Erro: ${res.mensagem || res.detalhe || 'Falha ao assumir OP'}`, 'error', 3500);

@@ -40,7 +40,7 @@
       cursor: not-allowed !important;
       box-shadow: none !important;
     }
-    
+
     .loading-row {
       text-align: center;
       padding: 30px;
@@ -193,7 +193,7 @@
       border-left: 6px solid #ef4444;
     }
 
-    /* LISTA DE USUARIOS - MODAL TRANSFERENCIA */
+    /* LISTA DE USUÁRIOS - MODAL TRANSFERÊNCIA */
     .user-list-container {
       max-height: 280px;
       overflow-y: auto;
@@ -287,6 +287,13 @@
       </svg>
       <span>Checklist</span>
     </a>
+    <a href="cq.html" class="nav-link" title="Controle de Qualidade (Módulo 25 / Ajustes)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Qualidade</span>
+    </a>
   </aside>
 
   <!-- ÁREA DE CONTEÚDO -->
@@ -370,10 +377,10 @@
       <div class="modal-desc" style="margin-bottom: 5px;">
         Selecione o operador do grupo <strong>PCP</strong> ou <strong>Administradores</strong>:
       </div>
-      
+
       <!-- Container dinâmico da lista de usuários -->
       <div class="user-list-container" id="listaUsuariosContainer">
-         <div class="loading-row">Carregando usuários...</div>
+        <div class="loading-row">Carregando usuários...</div>
       </div>
 
       <div class="modal-actions">
@@ -404,22 +411,20 @@
   <div class="toast-center" id="toastCenter"></div>
 
   <script>
-
     // ========================================================================
     // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (URL -> sessionStorage)
     // ========================================================================
-    const urlParams   = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
-    const paramUser   = (urlParams.get('user')   || '').trim();
-    const paramNome   = (urlParams.get('nome')   || '').trim();
-    const paramAuth   = (urlParams.get('auth')   || '').trim();
-
-    const paramApi    = (urlParams.get('api')    || '').trim();
+    const paramUser = (urlParams.get('user') || '').trim();
+    const paramNome = (urlParams.get('nome') || '').trim();
+    const paramAuth = (urlParams.get('auth') || '').trim();
+    const paramApi = (urlParams.get('api') || '').trim();
 
     if (paramIdUser || paramUser || paramNome) {
       sessionStorage.setItem('pcp_iduser', paramIdUser);
-      sessionStorage.setItem('pcp_user',   paramUser);
-      sessionStorage.setItem('pcp_nome',   paramNome);
+      sessionStorage.setItem('pcp_user', paramUser);
+      sessionStorage.setItem('pcp_nome', paramNome);
     }
     if (paramAuth) {
       sessionStorage.setItem('pcp_auth', paramAuth);
@@ -432,11 +437,11 @@
       sessionStorage.setItem('pcp_api', paramApi.replace(/\/+$/, ''));
     }
 
-    const API_BASE       = (sessionStorage.getItem('pcp_api')    || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
+    const API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
     const SESSAO_ID_USER = (sessionStorage.getItem('pcp_iduser') || '').trim();
-    const SESSAO_LOGIN   = (sessionStorage.getItem('pcp_user')   || '').trim();
-    const SESSAO_NOME    = (sessionStorage.getItem('pcp_nome')   || '').trim();
-    const SESSAO_AUTH    = (sessionStorage.getItem('pcp_auth')   || '').trim();
+    const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
+    const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
+    const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
 
     const authHeader = SESSAO_AUTH;
 
@@ -457,15 +462,15 @@
     }
 
     let USUARIO_LOGADO = '';
-    let ID_USUARIO_LOGADO = ''; 
-    let listaOPsGlobal = []; 
-    let listaUsuariosPCP = []; 
-    
+    let ID_USUARIO_LOGADO = '';
+    let listaOPsGlobal = [];
+    let listaUsuariosPCP = [];
+
     let opPendenteAssumir = null;
     let opAtualTransferencia = '';
     let usuarioSelecionadoTransf = '';
 
-   function decodificarBuffer(buffer) {
+    function decodificarBuffer(buffer) {
       try {
         return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
       } catch (e) {
@@ -489,12 +494,12 @@
           method: 'GET',
           headers: { 'Content-Type': 'application/json', 'tenantId': '01,0101', 'Authorization': authHeader }
         });
-        
-        // Utilizando o parse nativo do JSON (suporta UTF-8 por padrão)
-        const data = await resp.json(); // (ou const res = await resp.json(); dependendo da função)
+
+        const buffer = await resp.arrayBuffer();
+        const data = JSON.parse(decodificarBuffer(buffer));
 
         if (resp.ok && data.status === 'OK') {
-           listaUsuariosPCP = data.usuarios || [];
+          listaUsuariosPCP = data.usuarios || [];
         }
       } catch (e) {
         console.error("Falha ao buscar usuários do PCP:", e);
@@ -516,51 +521,50 @@
       fecharModalAssumir();
     });
 
-    // Função principal do Modal Transferir
     function abrirModalTransferir(op) {
       opAtualTransferencia = op;
       usuarioSelecionadoTransf = '';
       document.getElementById('transfNumOP').textContent = op;
       document.getElementById('btnConfirmarTransferencia').disabled = true;
-      
+
       const container = document.getElementById("listaUsuariosContainer");
       container.innerHTML = "";
 
-      if(listaUsuariosPCP.length === 0) {
-         container.innerHTML = `<div class="loading-row">Nenhum usuário localizado. Verifique se existem usuários nos grupos 000000 e 000004.</div>`;
+      if (listaUsuariosPCP.length === 0) {
+        container.innerHTML = `<div class="loading-row">Nenhum usuário localizado. Verifique se existem usuários nos grupos 000000 e 000004.</div>`;
       } else {
-         listaUsuariosPCP.forEach(u => {
-            if (u.id.trim() === ID_USUARIO_LOGADO.trim()) return;
+        listaUsuariosPCP.forEach(u => {
+          if (u.id.trim() === ID_USUARIO_LOGADO.trim()) return;
 
-            const partes = u.nome.trim().split(/\s+/);
-            const iniciais = (partes[0][0] + (partes.length > 1 ? partes[partes.length-1][0] : "")).toUpperCase();
+          const partes = u.nome.trim().split(/\s+/);
+          const iniciais = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
 
-            const card = document.createElement("div");
-            card.className = "user-card";
-            card.innerHTML = `
-              <div class="user-avatar-circle">${iniciais}</div>
-              <div class="user-card-info">
-                <div class="user-card-name">${u.nome}</div>
-                <div class="user-card-login">ID: ${u.login}</div>
-              </div>
-            `;
-            card.onclick = () => {
-              document.querySelectorAll('.user-card').forEach(c => c.classList.remove('selected'));
-              card.classList.add('selected');
-              usuarioSelecionadoTransf = u.id;
-              document.getElementById('btnConfirmarTransferencia').disabled = false;
-            };
-            container.appendChild(card);
-         });
-         
-         if(container.innerHTML === "") {
-             container.innerHTML = `<div class="loading-row">Você é o único usuário nos grupos PCP/Admin.</div>`;
-         }
+          const card = document.createElement("div");
+          card.className = "user-card";
+          card.innerHTML = `
+            <div class="user-avatar-circle">${iniciais}</div>
+            <div class="user-card-info">
+              <div class="user-card-name">${u.nome}</div>
+              <div class="user-card-login">ID: ${u.login}</div>
+            </div>
+          `;
+          card.onclick = () => {
+            document.querySelectorAll('.user-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            usuarioSelecionadoTransf = u.id;
+            document.getElementById('btnConfirmarTransferencia').disabled = false;
+          };
+          container.appendChild(card);
+        });
+
+        if (container.innerHTML === "") {
+          container.innerHTML = `<div class="loading-row">Você é o único usuário nos grupos PCP/Admin.</div>`;
+        }
       }
 
       document.getElementById('modalTransferir').classList.add("active");
     }
-    
+
     function fecharModalTransferir() {
       document.getElementById('modalTransferir').classList.remove("active");
     }
@@ -576,18 +580,17 @@
           headers: { 'Content-Type': 'application/json', 'tenantId': '01,0101', 'Authorization': authHeader }
         });
 
-        // CORREÇÃO DE ENCODING (WINDOWS-1252 PARA UTF-8)
         const buffer = await resp.arrayBuffer();
         const text = decodificarBuffer(buffer);
-        let data = JSON.parse(text);
+        const data = JSON.parse(text);
 
         if (!resp.ok || data.status === 'ERRO' || data.status === 'ERRO_INTERNO') {
           throw new Error(data.mensagem || `Erro HTTP: ${resp.status}`);
         }
 
-        USUARIO_LOGADO    = SESSAO_LOGIN   || data.usuarioLogado   || '';
-        ID_USUARIO_LOGADO = SESSAO_ID_USER || data.idUsuarioLogado || ''; 
-        const nomeCompleto = SESSAO_NOME   || data.nomeUsuarioLogado || USUARIO_LOGADO;
+        USUARIO_LOGADO = SESSAO_LOGIN || data.usuarioLogado || '';
+        ID_USUARIO_LOGADO = SESSAO_ID_USER || data.idUsuarioLogado || '';
+        const nomeCompleto = SESSAO_NOME || data.nomeUsuarioLogado || USUARIO_LOGADO;
 
         document.getElementById('loginOperadorLogado').textContent = USUARIO_LOGADO.toLowerCase();
         document.getElementById('nomeOperadorLogado').textContent = nomeCompleto;
@@ -597,7 +600,7 @@
         if (partesNome.length > 1) iniciais += partesNome[partesNome.length - 1][0];
         document.getElementById('avatarUser').textContent = iniciais.toUpperCase();
 
-        document.getElementById("statusBadge").textContent = "ONLINE • PROTHEUS";
+        document.getElementById("statusBadge").textContent = "ONLINE • PROTHEUS PROD";
         document.getElementById("statusBadge").style.color = "#059669";
         document.getElementById("statusBadge").style.background = "#d1fae5";
 
@@ -644,7 +647,7 @@
         opsParaRenderizar = listaOPsGlobal.filter(op => !op.codOperador);
       } else if (tipo === 'comigo') {
         opsParaRenderizar = listaOPsGlobal.filter(op => op.codOperador && op.codOperador.trim() === ID_USUARIO_LOGADO.trim());
-      } else if (tipo === 'criticas') { 
+      } else if (tipo === 'criticas') {
         opsParaRenderizar = listaOPsGlobal.filter(op => op.codOperador);
       }
       renderizarTabela(opsParaRenderizar);
@@ -664,9 +667,11 @@
         const tr = document.createElement("tr");
         if (isMinha) tr.style.background = "#f0fdf4";
 
-        const badgeResp = op.nomeOperador ? 
-          `<span style="color:#0284c7; font-weight:700; font-size:0.82rem;">👤 ${op.nomeOperador}</span>` : 
-          `<span style="color:#94a3b8; font-size:0.82rem;">Disponível</span>`;
+        const badgeResp = op.nomeOperador
+          ? `<span style="color:#0284c7; font-weight:700; font-size:0.82rem;">👤 ${op.nomeOperador}</span>`
+          : `<span style="color:#94a3b8; font-size:0.82rem;">Disponível</span>`;
+
+        const linkApontar = `pa1.html?op=${encodeURIComponent(op.opCompleta)}&produto=${encodeURIComponent(op.produto || '')}&reator=${encodeURIComponent(op.reator || '')}`;
 
         let botaoAcao = "";
         if (isMinha) {
@@ -676,7 +681,7 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 3v4"/><path d="M21 7h-4"/><path d="M3 13h4"/><path d="M7 17v-4"/><path d="M14 14.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"/><path d="M21 21v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/></svg>
                 Transferir
               </button>
-              <button class="btn-assumir btn-apontar" onclick="window.location.href='pa1.html?op=${op.opCompleta}&produto=${op.produto}'" title="Abrir Tela de Apontamento">
+              <button class="btn-assumir btn-apontar" onclick="window.location.href='${linkApontar}'" title="Abrir Tela de Apontamento">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 Apontar
               </button>
@@ -698,9 +703,7 @@
           <td style="text-align: center;">${op.armazem}</td>
           <td>${op.lote || '—'}</td>
           <td>${badgeResp}</td>
-          <td style="text-align: center;">
-            ${botaoAcao}
-          </td>
+          <td style="text-align: center;">${botaoAcao}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -715,12 +718,10 @@
           headers: { 'Content-Type': 'application/json', 'tenantId': '01,0101', 'Authorization': authHeader },
           body: JSON.stringify({ acao: 'assumir', op: op, novoOperador: USUARIO_LOGADO })
         });
-        
-        // CORREÇÃO DE ENCODING
+
         const buffer = await resp.arrayBuffer();
-        const text = decodificarBuffer(buffer);
-        const res = JSON.parse(text);
-        
+        const res = JSON.parse(decodificarBuffer(buffer));
+
         if (resp.ok && res.status === 'OK') {
           showToast(`✓ OP ${op} assumida com sucesso!`, 'success');
           carregarOrdensAbertas();
@@ -741,18 +742,16 @@
         const resp = await fetch(`${API_BASE}/assumir`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'tenantId': '01,0101', 'Authorization': authHeader },
-          body: JSON.stringify({ 
-            acao: 'assumir', 
-            op: opAtualTransferencia, 
-            novoOperador: usuarioSelecionadoTransf 
+          body: JSON.stringify({
+            acao: 'assumir',
+            op: opAtualTransferencia,
+            novoOperador: usuarioSelecionadoTransf
           })
         });
-        
-        // CORREÇÃO DE ENCODING
+
         const buffer = await resp.arrayBuffer();
-        const text = decodificarBuffer(buffer);
-        const res = JSON.parse(text);
-        
+        const res = JSON.parse(decodificarBuffer(buffer));
+
         if (resp.ok && res.status === 'OK') {
           showToast(`✓ OP transferida com sucesso!`, 'success');
           carregarOrdensAbertas();
@@ -773,11 +772,10 @@
       }
     }
 
-    // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
-       if (!exigirAutenticacaoProtheus()) return;
-       carregarUsuariosPCP();
-       carregarOrdensAbertas();
+      if (!exigirAutenticacaoProtheus()) return;
+      carregarUsuariosPCP();
+      carregarOrdensAbertas();
     });
   </script>
 </body>
