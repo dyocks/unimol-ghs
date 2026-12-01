@@ -62,6 +62,11 @@
     .emp-status-bar { border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border: 1.5px solid #cbd5e1; background: #f8fafc; }
     .emp-status-bar.emp-ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
     .emp-status-bar.emp-pend { background: #fff7ed; border-color: #fdba74; border-left: 6px solid #D55E00; color: #9a3412; }
+    .emp-status-bar.emp-info { background: #f0f9ff; border-color: #7dd3fc; border-left: 6px solid #0072B2; color: #075985; }
+    .emp-status-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .trava-emp-toggle { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 800; cursor: pointer; user-select: none; white-space: nowrap; }
+    .trava-emp-toggle input[type="checkbox"] { width: 17px; height: 17px; accent-color: #D55E00; cursor: pointer; margin: 0; }
+    .trava-emp-toggle.ativo { border-color: #D55E00; background: #fff7ed; color: #9a3412; }
 
     /* Tabelas e Inputs de Pesagem */
     .wms-address { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #1d4ed8; font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.82rem; padding: 4px 8px; border-radius: 6px; border: 1px solid #bfdbfe; }
@@ -380,9 +385,15 @@
         <div id="aba-materias" class="tab-content" style="margin-top: 14px;">
           <div class="emp-status-bar" id="empStatusBanner">
             <div id="empStatusTexto" style="font-weight: 800; font-size: 0.90rem;">Verificando sincronização SD4 → SZ5 e empenhos WMS/Estoque...</div>
-            <button type="button" class="btn-mini-cq" style="border-color:#0072B2; color:#0072B2;" onclick="carregarPesagemProtheus(currentOP, true)">
-              🔄 Sincronizar Empenho / WMS
-            </button>
+            <div class="emp-status-actions">
+              <label class="trava-emp-toggle" id="lblTravaEmpenho" title="Opcional (padrão desligado): quando marcado, exige 100% dos empenhos atendidos no WMS/Estoque para liberar a pesagem">
+                <input type="checkbox" id="chkTravaEmpenho" onchange="alternarTravaEmpenho(this.checked)">
+                <span id="txtTravaEmpenho">Trava Empenho 100%: OFF</span>
+              </label>
+              <button type="button" class="btn-mini-cq" style="border-color:#0072B2; color:#0072B2;" onclick="carregarPesagemProtheus(currentOP, true)">
+                🔄 Sincronizar Empenho / WMS
+              </button>
+            </div>
           </div>
 
           <div class="table-card" style="overflow-x: auto;">
@@ -692,7 +703,9 @@
     let LISTA_MPS_PESAGEM = [];
     let PESOS_SEPARADOS_Z6 = {};
     let EMPENHO_100_OK = false;
-    let TRAVA_EMPENHO_ATIVA = false;       // Sincronizada com MV_XTRVEMP do Protheus
+    let TRAVA_EMPENHO_PROTHEUS = false;    // Valor do parametro MV_XTRVEMP no Protheus (padrao false)
+    let TRAVA_EMPENHO_ATIVA = false;       // Opcional, padrao sempre false
+    let QTD_PENDENCIAS_EMPENHO = 0;
     const EXIGIR_CONFIRMACAO_LOTE = false; // Temporariamente opcional
     let PESAGEM_JA_SALVA = false;
     let EXIGE_VAZOES = false;
@@ -1029,78 +1042,122 @@
         const qs = `op=${encodeURIComponent(op)}${forcarSync ? '&sync=S' : ''}`;
         const { resp, data } = await fetchJsonProtheus(`${API_BASE}/pesagem?${qs}`, { headers: reqHeaders });
 
-        if (resp.ok && data.status === 'OK' && data.pesagem && data.pesagem.length > 0) {
-          LISTA_MPS_PESAGEM = data.pesagem;
+        if (resp.ok && data.status === 'OK') {
+          const itensPesagem = Array.isArray(data.pesagem) ? data.pesagem : [];
+          LISTA_MPS_PESAGEM = itensPesagem;
           EMPENHO_100_OK = !!data.empenho100Ok;
-          TRAVA_EMPENHO_ATIVA = (data.travaEmpenho === true);
+          TRAVA_EMPENHO_PROTHEUS = (data.travaEmpenho === true);
+          TRAVA_EMPENHO_ATIVA = TRAVA_EMPENHO_PROTHEUS;
+          QTD_PENDENCIAS_EMPENHO = data.pendenciasEmpenho || 0;
           PESAGEM_JA_SALVA = !!data.jaRealizado;
 
-          atualizarBannerEmpenhoWMS(EMPENHO_100_OK, data.pendenciasEmpenho || 0, data.pesagem.length);
+          sincronizarControleTravaEmpenho();
+          atualizarBannerEmpenhoWMS(EMPENHO_100_OK, QTD_PENDENCIAS_EMPENHO, itensPesagem.length);
 
-          tbody.innerHTML = "";
-          data.pesagem.forEach(item => {
-            const pesoSalvo = (item.kgcont !== undefined && item.kgcont !== "") ? item.kgcont : "";
-            const loteSalvo = (item.loteConf !== undefined && item.loteConf !== "") ? item.loteConf : "";
-            const jaPesado = data.jaRealizado && pesoSalvo !== "";
-            const isAtendido = !!item.atendido;
+          if (itensPesagem.length > 0) {
+            tbody.innerHTML = "";
+            itensPesagem.forEach(item => {
+              const pesoSalvo = (item.kgcont !== undefined && item.kgcont !== "") ? item.kgcont : "";
+              const loteSalvo = (item.loteConf !== undefined && item.loteConf !== "") ? item.loteConf : "";
+              const jaPesado = data.jaRealizado && pesoSalvo !== "";
+              const isAtendido = !!item.atendido;
 
-            const prodKey = (item.produto || "").trim();
-            const kgRef = parseNumBR(pesoSalvo !== "" ? pesoSalvo : (item.kgprev || "0"));
-            if (prodKey && !isNaN(kgRef)) PESOS_SEPARADOS_Z6[prodKey] = kgRef;
+              const prodKey = (item.produto || "").trim();
+              const kgRef = parseNumBR(pesoSalvo !== "" ? pesoSalvo : (item.kgprev || "0"));
+              if (prodKey && !isNaN(kgRef)) PESOS_SEPARADOS_Z6[prodKey] = kgRef;
 
-            let badgeClass = "badge-wait";
-            let badgeText = "Pendente";
+              let badgeClass = "badge-wait";
+              let badgeText = "Pendente";
 
-            if (jaPesado) {
-              const kgPrevNum = parseNumBR(item.kgprev || "0");
-              const kgContNum = parseNumBR(pesoSalvo || "0");
-              const lotePrevTxt = (item.lote || "").trim();
-              const loteContTxt = (loteSalvo || "").trim();
-              const pesoDivergente = (Math.abs(kgPrevNum - kgContNum) > 0.001);
-              const loteDivergente = EXIGIR_CONFIRMACAO_LOTE
-                ? (lotePrevTxt !== "" && loteContTxt !== lotePrevTxt)
-                : (lotePrevTxt !== "" && loteContTxt !== "" && loteContTxt !== lotePrevTxt);
-              const divergente = pesoDivergente || loteDivergente;
-              badgeClass = divergente ? "badge-high" : "badge-ok";
-              badgeText = divergente ? "⚠ Divergente" : "✓ Pesado";
-            }
+              if (jaPesado) {
+                const kgPrevNum = parseNumBR(item.kgprev || "0");
+                const kgContNum = parseNumBR(pesoSalvo || "0");
+                const lotePrevTxt = (item.lote || "").trim();
+                const loteContTxt = (loteSalvo || "").trim();
+                const pesoDivergente = (Math.abs(kgPrevNum - kgContNum) > 0.001);
+                const loteDivergente = EXIGIR_CONFIRMACAO_LOTE
+                  ? (lotePrevTxt !== "" && loteContTxt !== lotePrevTxt)
+                  : (lotePrevTxt !== "" && loteContTxt !== "" && loteContTxt !== lotePrevTxt);
+                const divergente = pesoDivergente || loteDivergente;
+                badgeClass = divergente ? "badge-high" : "badge-ok";
+                badgeText = divergente ? "⚠ Divergente" : "✓ Pesado";
+              }
 
-            const empBadgeHTML = isAtendido
-              ? `<span class="badge-status badge-green" style="cursor:default;">✓ Empenhado</span>`
-              : `<span class="badge-status badge-high" style="cursor:default;">⛔ Pendente</span><div style="font-size:0.72rem; color:#9a3412; font-weight:700; margin-top:3px; max-width:210px;">${escaparHtml(item.motivo || 'Aguardando empenho/WMS')}</div>`;
+              const empBadgeHTML = isAtendido
+                ? `<span class="badge-status badge-green" style="cursor:default;">✓ Empenhado</span>`
+                : `<span class="badge-status badge-high" style="cursor:default;">⛔ Pendente</span><div style="font-size:0.72rem; color:#9a3412; font-weight:700; margin-top:3px; max-width:210px;">${escaparHtml(item.motivo || 'Aguardando empenho/WMS')}</div>`;
 
-            const tr = `
-              <tr style="${!isAtendido ? 'background:#fff7ed;' : ''}" data-prod="${escaparHtml(item.produto)}" data-item="${escaparHtml(item.item)}" data-nome="${escaparHtml(item.nome)}" data-ender="${escaparHtml(item.ender)}" data-local="${escaparHtml(item.local || '')}" data-perc="${escaparHtml(item.perc)}" data-kgprev="${escaparHtml(item.kgprev)}" data-lote="${escaparHtml(item.lote)}" data-atendido="${isAtendido ? 'S' : 'N'}">
-                <td><code>${escaparHtml(item.produto)}</code><br><small style="font-weight:600; color:#334155;">${escaparHtml(item.nome)}</small></td>
-                <td>
-                  <span class="wms-address">📍 ${escaparHtml(item.ender || 'S/ End.')}</span>
-                  ${item.local ? `<div style="font-size:0.72rem; color:#475569; font-weight:700; margin-top:3px;">Armazém: ${escaparHtml(item.local)}</div>` : ''}
-                </td>
-                <td style="text-align: center;">${empBadgeHTML}</td>
-                <td style="text-align: right; font-weight: 700;">${escaparHtml(item.kgprev)} KG</td>
-                <td style="text-align: center;"><input type="number" step="0.01" class="tablet-input inp-peso" placeholder="0.00" value="${escaparHtml(pesoSalvo)}" oninput="verificarStatusPesagem(this)" onblur="formatarDecimalCampo(this, 2)"></td>
-                <td style="text-align: center; font-weight: 700; color: #b45309;">${escaparHtml(item.lote || '-')}</td>
-                <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="${EXIGIR_CONFIRMACAO_LOTE ? 'Nº Lote' : 'Opcional'}" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
-                <td style="text-align: center;">
-                  <span class="badge-status ${badgeClass} badge-dinamico">${badgeText}</span>
-                </td>
-              </tr>
-            `;
-            tbody.insertAdjacentHTML('beforeend', tr);
-          });
+              const tr = `
+                <tr style="${!isAtendido ? 'background:#fff7ed;' : ''}" data-prod="${escaparHtml(item.produto)}" data-item="${escaparHtml(item.item)}" data-nome="${escaparHtml(item.nome)}" data-ender="${escaparHtml(item.ender)}" data-local="${escaparHtml(item.local || '')}" data-perc="${escaparHtml(item.perc)}" data-kgprev="${escaparHtml(item.kgprev)}" data-lote="${escaparHtml(item.lote)}" data-atendido="${isAtendido ? 'S' : 'N'}">
+                  <td><code>${escaparHtml(item.produto)}</code><br><small style="font-weight:600; color:#334155;">${escaparHtml(item.nome)}</small></td>
+                  <td>
+                    <span class="wms-address">📍 ${escaparHtml(item.ender || 'S/ End.')}</span>
+                    ${item.local ? `<div style="font-size:0.72rem; color:#475569; font-weight:700; margin-top:3px;">Armazém: ${escaparHtml(item.local)}</div>` : ''}
+                  </td>
+                  <td style="text-align: center;">${empBadgeHTML}</td>
+                  <td style="text-align: right; font-weight: 700;">${escaparHtml(item.kgprev)} KG</td>
+                  <td style="text-align: center;"><input type="number" step="0.01" class="tablet-input inp-peso" placeholder="0.00" value="${escaparHtml(pesoSalvo)}" oninput="verificarStatusPesagem(this)" onblur="formatarDecimalCampo(this, 2)"></td>
+                  <td style="text-align: center; font-weight: 700; color: #b45309;">${escaparHtml(item.lote || '-')}</td>
+                  <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="${EXIGIR_CONFIRMACAO_LOTE ? 'Nº Lote' : 'Opcional'}" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
+                  <td style="text-align: center;">
+                    <span class="badge-status ${badgeClass} badge-dinamico">${badgeText}</span>
+                  </td>
+                </tr>
+              `;
+              tbody.insertAdjacentHTML('beforeend', tr);
+            });
+          } else {
+            const corMsg = TRAVA_EMPENHO_ATIVA ? '#D55E00' : '#0369a1';
+            const txtMsg = TRAVA_EMPENHO_ATIVA
+              ? 'Nenhuma matéria-prima sincronizada na SZ5 para esta OP. Verifique os empenhos na MATA381.'
+              : 'Nenhuma matéria-prima sincronizada na SZ5 para esta OP. Como a trava de empenho está desativada, clique em "Avançar sem Empenho (Liberar Receita)" abaixo.';
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:${corMsg}; font-weight:700; padding:18px;">${txtMsg}</td></tr>`;
+          }
 
           if (data.jaRealizado) {
             aplicarBloqueioVisualPesagem(data.operadorNome, data.dataHora, false);
           }
         } else {
           EMPENHO_100_OK = false;
-          atualizarBannerEmpenhoWMS(false, 1, 0);
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#D55E00; font-weight:700;">Nenhuma matéria-prima sincronizada na SZ5 para esta OP. Verifique os empenhos na MATA381.</td></tr>`;
+          QTD_PENDENCIAS_EMPENHO = 0;
+          LISTA_MPS_PESAGEM = [];
+          sincronizarControleTravaEmpenho();
+          atualizarBannerEmpenhoWMS(false, 0, 0);
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#D55E00; font-weight:700;">${escaparHtml((data && data.mensagem) || 'Erro ao consultar pesagem/empenhos no Protheus.')}</td></tr>`;
         }
       } catch (e) {
         console.error("Falha ao puxar Pesagem:", e);
         tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#D55E00;">Erro de ligação com o REST do Protheus (SZ5/SZ6).</td></tr>`;
       }
+    }
+
+    function sincronizarControleTravaEmpenho() {
+      const chk = document.getElementById('chkTravaEmpenho');
+      const lbl = document.getElementById('lblTravaEmpenho');
+      const txt = document.getElementById('txtTravaEmpenho');
+      if (!chk || !lbl || !txt) return;
+
+      chk.checked = TRAVA_EMPENHO_ATIVA;
+      chk.disabled = TRAVA_EMPENHO_PROTHEUS;
+      lbl.classList.toggle('ativo', TRAVA_EMPENHO_ATIVA);
+      txt.textContent = TRAVA_EMPENHO_PROTHEUS
+        ? 'Trava Empenho 100%: ON (MV_XTRVEMP)'
+        : (TRAVA_EMPENHO_ATIVA ? 'Trava Empenho 100%: ON' : 'Trava Empenho 100%: OFF');
+    }
+
+    function alternarTravaEmpenho(ativo) {
+      if (TRAVA_EMPENHO_PROTHEUS && !ativo) {
+        sincronizarControleTravaEmpenho();
+        mostrarAlerta(
+          "A trava de empenho está forçada como ativa no parâmetro MV_XTRVEMP do Protheus. Para desligá-la globalmente, altere MV_XTRVEMP para .F. no Configurador.",
+          "error",
+          "🔒 Parâmetro MV_XTRVEMP Ativo"
+        );
+        return;
+      }
+      TRAVA_EMPENHO_ATIVA = !!ativo;
+      sincronizarControleTravaEmpenho();
+      atualizarBannerEmpenhoWMS(EMPENHO_100_OK, QTD_PENDENCIAS_EMPENHO, LISTA_MPS_PESAGEM.length);
     }
 
     function atualizarBannerEmpenhoWMS(empenhoOk, qtdPend, totalItens) {
@@ -1112,12 +1169,27 @@
       if (!banner || !txt) return;
 
       if (totalItens === 0) {
-        banner.className = 'emp-status-bar emp-pend';
-        txt.innerHTML = '⛔ <strong>OP BLOQUEADA:</strong> Nenhuma matéria-prima empenhada/sincronizada na SZ5.';
-        if (btnConf) btnConf.disabled = true;
-        if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = 'Sem Emp.'; }
+        if (TRAVA_EMPENHO_ATIVA) {
+          banner.className = 'emp-status-bar emp-pend';
+          txt.innerHTML = '⛔ <strong>OP BLOQUEADA:</strong> Nenhuma matéria-prima empenhada/sincronizada na SZ5 (trava de empenho ativa).';
+          if (btnConf) {
+            btnConf.disabled = true;
+            btnConf.textContent = 'Confirmar e Travar Pesagem';
+          }
+          if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = 'Bloqueado'; }
+        } else {
+          banner.className = 'emp-status-bar emp-info';
+          txt.innerHTML = 'ℹ️ <strong>SEM EMPENHO NA SZ5 (TRAVA DESATIVADA):</strong> Nenhuma matéria-prima sincronizada — avanço liberado para Receita e Controle de Vazões.';
+          if (btnConf) {
+            btnConf.disabled = false;
+            btnConf.textContent = 'Avançar sem Empenho (Liberar Receita)';
+          }
+          if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-neutral'; pill.textContent = 'Opcional'; }
+        }
         return;
       }
+
+      if (btnConf) btnConf.textContent = 'Confirmar e Travar Pesagem';
 
       if (empenhoOk) {
         banner.className = 'emp-status-bar emp-ok';
@@ -1130,10 +1202,10 @@
         if (btnConf) btnConf.disabled = true;
         if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = `${qtdPend} Pend.`; }
       } else {
-        banner.className = 'emp-status-bar emp-pend';
-        txt.innerHTML = `⚠️ <strong>EMPENHO PARCIAL (${qtdPend} pendência(s) WMS/Estoque):</strong> Trava de empenho desativada temporariamente — confirmação de pesagem liberada e confirmação de lote opcional.`;
+        banner.className = 'emp-status-bar emp-info';
+        txt.innerHTML = `⚠️ <strong>EMPENHO PARCIAL (${qtdPend} pendência(s) WMS/Estoque):</strong> Trava de empenho desativada (opcional) — confirmação de pesagem liberada.`;
         if (btnConf) btnConf.disabled = false;
-        if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = `${qtdPend} Pend.`; }
+        if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-neutral'; pill.textContent = `${qtdPend} Pend.`; }
       }
     }
 
@@ -2616,7 +2688,7 @@
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/pesagem`, {
           method: 'POST',
           headers: reqHeaders,
-          body: JSON.stringify({ op: currentOP, itens: pesagemItens, operador: USUARIO_LOGADO })
+          body: JSON.stringify({ op: currentOP, itens: pesagemItens, operador: USUARIO_LOGADO, travaEmpenho: TRAVA_EMPENHO_ATIVA })
         });
         if (res.status !== 'OK') {
           throw new Error(res.mensagem || "Erro desconhecido no Protheus");
