@@ -69,7 +69,7 @@
     .tablet-input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.2); }
     .tablet-input::-webkit-outer-spin-button,
     .tablet-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .tablet-input[type=number] { -moz-appearance: textfield; }
+    .tablet-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
     /* Inputs da Grade de Receita */
     .receita-row { transition: background 0.15s ease; cursor: pointer; }
@@ -123,7 +123,7 @@
     .rec-input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.22); background: #f8fafc; }
     .rec-input::-webkit-outer-spin-button,
     .rec-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .rec-input[type=number] { -moz-appearance: textfield; }
+    .rec-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
     .rec-time { width: 98px; text-align: center; padding: 4px 6px; }
     .rec-total { width: 72px; text-align: center; background: #f1f5f9; color: #334155; border-color: #e2e8f0; pointer-events: none; }
     .qtd-destaque { background: #fef3c7; color: #b45309; padding: 1px 6px; border-radius: 4px; font-weight: 800; border: 1px solid #fde68a; }
@@ -692,6 +692,8 @@
     let LISTA_MPS_PESAGEM = [];
     let PESOS_SEPARADOS_Z6 = {};
     let EMPENHO_100_OK = false;
+    let TRAVA_EMPENHO_ATIVA = false;       // Sincronizada com MV_XTRVEMP do Protheus
+    const EXIGIR_CONFIRMACAO_LOTE = false; // Temporariamente opcional
     let PESAGEM_JA_SALVA = false;
     let EXIGE_VAZOES = false;
     let VAZOES_SALVAS = false;
@@ -1030,6 +1032,7 @@
         if (resp.ok && data.status === 'OK' && data.pesagem && data.pesagem.length > 0) {
           LISTA_MPS_PESAGEM = data.pesagem;
           EMPENHO_100_OK = !!data.empenho100Ok;
+          TRAVA_EMPENHO_ATIVA = (data.travaEmpenho === true);
           PESAGEM_JA_SALVA = !!data.jaRealizado;
 
           atualizarBannerEmpenhoWMS(EMPENHO_100_OK, data.pendenciasEmpenho || 0, data.pesagem.length);
@@ -1053,7 +1056,11 @@
               const kgContNum = parseNumBR(pesoSalvo || "0");
               const lotePrevTxt = (item.lote || "").trim();
               const loteContTxt = (loteSalvo || "").trim();
-              const divergente = (Math.abs(kgPrevNum - kgContNum) > 0.001) || (lotePrevTxt !== "" && loteContTxt !== lotePrevTxt);
+              const pesoDivergente = (Math.abs(kgPrevNum - kgContNum) > 0.001);
+              const loteDivergente = EXIGIR_CONFIRMACAO_LOTE
+                ? (lotePrevTxt !== "" && loteContTxt !== lotePrevTxt)
+                : (lotePrevTxt !== "" && loteContTxt !== "" && loteContTxt !== lotePrevTxt);
+              const divergente = pesoDivergente || loteDivergente;
               badgeClass = divergente ? "badge-high" : "badge-ok";
               badgeText = divergente ? "⚠ Divergente" : "✓ Pesado";
             }
@@ -1073,7 +1080,7 @@
                 <td style="text-align: right; font-weight: 700;">${escaparHtml(item.kgprev)} KG</td>
                 <td style="text-align: center;"><input type="number" step="0.01" class="tablet-input inp-peso" placeholder="0.00" value="${escaparHtml(pesoSalvo)}" oninput="verificarStatusPesagem(this)" onblur="formatarDecimalCampo(this, 2)"></td>
                 <td style="text-align: center; font-weight: 700; color: #b45309;">${escaparHtml(item.lote || '-')}</td>
-                <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="Nº Lote" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
+                <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="${EXIGIR_CONFIRMACAO_LOTE ? 'Nº Lote' : 'Opcional'}" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
                 <td style="text-align: center;">
                   <span class="badge-status ${badgeClass} badge-dinamico">${badgeText}</span>
                 </td>
@@ -1117,10 +1124,15 @@
         txt.innerHTML = `✓ <strong>EMPENHO 100% ATENDIDO PELO WMS/ESTOQUE:</strong> Todas as ${totalItens} matérias-primas (estrutura + ajuste) estão disponíveis no endereço/armazém destino.`;
         if (btnConf) btnConf.disabled = false;
         if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-ok'; pill.textContent = '100% OK'; }
-      } else {
+      } else if (TRAVA_EMPENHO_ATIVA) {
         banner.className = 'emp-status-bar emp-pend';
         txt.innerHTML = `⛔ <strong>AVANÇO BLOQUEADO (${qtdPend} pendência(s)):</strong> A produção só pode seguir quando 100% dos empenhos (incluindo MPs de ajuste) estiverem atendidos no endereço destino pelo WMS/Estoque.`;
         if (btnConf) btnConf.disabled = true;
+        if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = `${qtdPend} Pend.`; }
+      } else {
+        banner.className = 'emp-status-bar emp-pend';
+        txt.innerHTML = `⚠️ <strong>EMPENHO PARCIAL (${qtdPend} pendência(s) WMS/Estoque):</strong> Trava de empenho desativada temporariamente — confirmação de pesagem liberada e confirmação de lote opcional.`;
+        if (btnConf) btnConf.disabled = false;
         if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = `${qtdPend} Pend.`; }
       }
     }
@@ -1149,7 +1161,9 @@
       }
 
       const pesoDivergente = (Math.abs(kgPrev - kgCont) > 0.001);
-      const loteDivergente = (lotePrev !== "" && loteCont !== lotePrev);
+      const loteDivergente = EXIGIR_CONFIRMACAO_LOTE
+        ? (lotePrev !== "" && loteCont !== lotePrev)
+        : (lotePrev !== "" && loteCont !== "" && loteCont !== lotePrev);
 
       if (pesoDivergente || loteDivergente) {
         badge.className = "badge-status badge-high badge-dinamico";
@@ -2546,7 +2560,7 @@
     }
 
     async function finalizarPesagem() {
-      if (!EMPENHO_100_OK) {
+      if (TRAVA_EMPENHO_ATIVA && !EMPENHO_100_OK) {
         mostrarAlerta(
           "A produção não pode prosseguir: o empenho desta OP ainda não foi 100% atendido pelo WMS/Estoque (todas as matérias-primas e lotes precisam estar no endereço destino).\n\nClique em 'Sincronizar Empenho / WMS' após a liberação do WMS.",
           "error",
@@ -2557,13 +2571,18 @@
 
       const linhas = document.querySelectorAll('#pesagemTbody tr[data-prod]');
       let pesagemItens = [];
-      let valido = true;
+      let pesoPendente = false;
+      let lotePendente = false;
 
       linhas.forEach(tr => {
         const inpPeso = tr.querySelector('.inp-peso');
         const inpLote = tr.querySelector('.inp-lote');
+        const lotePrev = (tr.getAttribute('data-lote') || "").trim();
 
-        if (!inpPeso || !inpPeso.value) valido = false;
+        if (!inpPeso || !inpPeso.value) pesoPendente = true;
+        if (EXIGIR_CONFIRMACAO_LOTE && lotePrev !== "" && (!inpLote || !inpLote.value.trim())) {
+          lotePendente = true;
+        }
 
         const prodKey = (tr.getAttribute('data-prod') || "").trim();
         if (prodKey && inpPeso && inpPeso.value) {
@@ -2579,12 +2598,17 @@
           kgprev: tr.getAttribute('data-kgprev'),
           lote: tr.getAttribute('data-lote'),
           kgcont: inpPeso ? inpPeso.value : 0,
-          loteConf: inpLote ? inpLote.value : ""
+          loteConf: inpLote ? inpLote.value.trim() : ""
         });
       });
 
-      if (!valido) {
+      if (pesoPendente) {
         mostrarAlerta("Preencha todos os pesos balança obrigatórios.", "error", "⚠️ Pendência Identificada");
+        return;
+      }
+
+      if (lotePendente) {
+        mostrarAlerta("Confirme o lote de todas as matérias-primas com lote previsto.", "error", "⚠️ Lote Obrigatório");
         return;
       }
 
