@@ -18,14 +18,14 @@
     .safety-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .safety-title { font-size: 0.78rem; font-weight: 800; color: #334155; letter-spacing: 0.5px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
 
-    /* Mosaico GHS harmonizado com a barra */
+    /* Mosaico GHS */
     .ghs-icons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .ghs-badge-item { display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1.5px solid #fecaca; border-radius: 8px; padding: 3px 8px 3px 4px; box-shadow: 0 2px 5px rgba(220, 38, 38, 0.08); }
     .ghs-badge-item img { width: 36px; height: 36px; object-fit: contain; display: block; flex-shrink: 0; }
     .ghs-badge-label { font-size: 0.72rem; font-weight: 800; color: #991b1b; line-height: 1.1; max-width: 95px; white-space: normal; }
     .ghs-empty-badge { font-size: 0.76rem; font-weight: 700; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 5px 12px; border-radius: 6px; }
 
-    /* EPIs com alternância dinâmica por sequência */
+    /* EPIs */
     .epi-icons { display: flex; align-items: center; gap: 8px; }
     .epi-circle { width: 40px; height: 40px; background-color: #0077b6; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 2px 8px rgba(0, 119, 182, 0.35); display: flex; align-items: center; justify-content: center; color: #ffffff; transition: all 0.25s ease; }
     .epi-circle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
@@ -45,7 +45,7 @@
     .tab-pill-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .tab-pill-neutral { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
 
-    /* Banner de Alerta Crítico / CQ / Empenho */
+    /* Banners de Alerta */
     .alert-banner { background: #fff7ed; border: 1.5px solid #fdba74; border-left: 6px solid #D55E00; border-radius: 10px; padding: 12px 16px; display: none; align-items: flex-start; gap: 12px; margin-bottom: 14px; animation: pulseBorder 2s infinite; }
     @keyframes pulseBorder { 0%, 100% { border-color: #fdba74; } 50% { border-color: #D55E00; } }
     .alert-banner svg { width: 26px; height: 26px; color: #D55E00; flex-shrink: 0; margin-top: 2px; }
@@ -68,21 +68,19 @@
     .trava-emp-toggle input[type="checkbox"] { width: 17px; height: 17px; accent-color: #D55E00; cursor: pointer; margin: 0; }
     .trava-emp-toggle.ativo { border-color: #D55E00; background: #fff7ed; color: #9a3412; }
 
-    /* Tabelas e Inputs de Pesagem */
+    /* Tabelas e Inputs */
     .wms-address { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #1d4ed8; font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.82rem; padding: 4px 8px; border-radius: 6px; border: 1px solid #bfdbfe; }
     .tablet-input { height: 40px; padding: 4px 10px; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; border: 2px solid #cbd5e1; border-radius: 6px; width: 120px; color: #0f172a; background: #ffffff; outline: none; }
     .tablet-input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.2); }
-    .tablet-input::-webkit-outer-spin-button,
-    .tablet-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .tablet-input::-webkit-outer-spin-button, .tablet-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .tablet-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
-    /* Inputs da Grade de Receita */
+    /* Grade Receita */
     .receita-row { transition: background 0.15s ease; cursor: pointer; }
     .receita-row.selected-row { background: #f0f9ff !important; border-left: 4px solid #0072B2; }
     .receita-row.alert-row.selected-row { background: #fff7ed !important; border-left: 4px solid #D55E00; }
     .receita-row.row-locked { opacity: 0.50; background: #f8fafc; }
 
-    /* Linha Especial de Parada de Qualidade (Q) */
     .receita-row.cq-row { background: #f5f3ff !important; border-left: 6px solid #7c3aed !important; }
     .receita-row.cq-row.cq-liberado { background: #f0fdf4 !important; border-left: 6px solid #16a34a !important; }
     .receita-row.cq-row.cq-ajuste { background: #fff7ed !important; border-left: 6px solid #D55E00 !important; }
@@ -110,28 +108,15 @@
 
     .prep-tag-mini { display: inline-block; margin-top: 3px; font-size: 0.70rem; font-weight: 800; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; padding: 1px 7px; border-radius: 10px; }
 
-    .rec-input {
-      height: 38px;
-      padding: 4px 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6px;
-      width: 84px;
-      color: #0f172a;
-      background: #ffffff;
-      outline: none;
-      transition: all 0.15s ease;
-    }
+    .rec-input { height: 36px; padding: 4px 8px; font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; border: 1.5px solid #cbd5e1; border-radius: 6px; width: 78px; color: #0f172a; background: #ffffff; outline: none; transition: all 0.15s ease; }
     .rec-input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.22); background: #f8fafc; }
-    .rec-input::-webkit-outer-spin-button,
-    .rec-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .rec-input::-webkit-outer-spin-button, .rec-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .rec-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
-    .rec-time { width: 98px; text-align: center; padding: 4px 6px; }
-    .rec-total { width: 72px; text-align: center; background: #f1f5f9; color: #334155; border-color: #e2e8f0; pointer-events: none; }
+    .rec-date { width: 118px; text-align: center; padding: 2px 4px; font-size: 0.78rem; }
+    .rec-time { width: 88px; text-align: center; padding: 2px 4px; }
+    .rec-total { width: 68px; text-align: center; background: #f1f5f9; color: #334155; border-color: #e2e8f0; pointer-events: none; }
     .qtd-destaque { background: #fef3c7; color: #b45309; padding: 1px 6px; border-radius: 4px; font-weight: 800; border: 1px solid #fde68a; }
+    .dt-hr-stack { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 
     .badge-status { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 10px; border-radius: 14px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; cursor: pointer; user-select: none; border: 1px solid transparent; }
     .badge-ok { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
@@ -151,9 +136,7 @@
     .btn-toggle.active-nao { background: #D55E00; border-color: #D55E00; color: #ffffff; }
     .lock-msg { display: none; background: #e0f2fe; color: #075985; padding: 12px; border-radius: 6px; font-weight: 700; border: 1px solid #bae6fd; text-align: center; margin-bottom: 12px; }
 
-    /* ===================================================================== */
-    /* ABA 4: CONTROLE DE VAZÕES (DP-PROD/CV)                                */
-    /* ===================================================================== */
+    /* ABA 4: CONTROLE DE VAZÕES */
     .vazao-doc-header { background: #ffffff; border: 2px solid #0f172a; border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
     .vazao-doc-top { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 12px 18px; border-bottom: 1.5px solid #0f172a; gap: 12px; flex-wrap: wrap; }
     .vazao-doc-brand { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
@@ -163,50 +146,51 @@
     .vazao-meta-cell small { display: block; font-size: 0.68rem; text-transform: uppercase; color: #166534; font-weight: 800; }
 
     .vazao-blocks-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; align-items: flex-start; }
-    .vazao-block-card { min-width: 350px; flex: 1 0 350px; background: #ffffff; border: 2px solid #334155; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .vazao-block-card { min-width: 520px; flex: 1 0 520px; background: #ffffff; border: 2px solid #334155; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
     .vazao-block-head { background: #e2e8f0; border-bottom: 2px solid #334155; }
-    .vazao-head-grid { display: grid; grid-template-columns: 1.1fr 1.1fr 1.5fr; border-bottom: 1px solid #94a3b8; }
+    .vazao-head-grid { display: grid; grid-template-columns: 1.1fr 1.1fr 1.1fr 1.2fr; border-bottom: 1px solid #94a3b8; }
     .vazao-head-cell { padding: 6px 8px; border-right: 1px solid #94a3b8; text-align: center; }
     .vazao-head-cell:last-child { border-right: none; }
     .vazao-head-title { font-size: 0.92rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; justify-content: center; height: 100%; }
-    .vazao-head-sub { font-size: 0.68rem; font-weight: 800; color: #334155; text-transform: uppercase; }
-    .vazao-head-val { font-size: 0.90rem; font-weight: 900; color: #0072B2; margin-top: 2px; }
+    .vazao-head-sub { font-size: 0.66rem; font-weight: 800; color: #334155; text-transform: uppercase; }
+    .vazao-head-val { font-size: 0.86rem; font-weight: 900; color: #0072B2; margin-top: 2px; }
     .vazao-head-tools { padding: 6px 10px; background: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 0.74rem; }
-    .vazao-mini-inp { height: 28px; width: 78px; padding: 0 6px; font-size: 0.80rem; font-weight: 800; text-align: right; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #ffffff; }
+    .vazao-mini-inp { height: 28px; width: 88px; padding: 0 6px; font-size: 0.80rem; font-weight: 800; text-align: right; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #ffffff; }
     .vazao-mini-sel { height: 28px; padding: 0 6px; font-size: 0.76rem; font-weight: 800; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #ffffff; }
     .vazao-btn-step { height: 28px; padding: 0 8px; border-radius: 5px; border: 1px solid #94a3b8; background: #ffffff; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
     .vazao-btn-step:hover { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
 
     .vazao-table { width: 100%; border-collapse: collapse; }
-    .vazao-table th { background: #f1f5f9; color: #0f172a; font-size: 0.74rem; font-weight: 800; padding: 7px 4px; border: 1px solid #94a3b8; text-align: center; }
+    .vazao-table th { background: #f1f5f9; color: #0f172a; font-size: 0.72rem; font-weight: 800; padding: 7px 4px; border: 1px solid #94a3b8; text-align: center; }
     .vazao-table td { border: 1px solid #cbd5e1; padding: 3px; text-align: center; }
     .vazao-table tr.row-setpoint { background: #fefce8; }
-    .vz-cell-inp { width: 100%; height: 32px; border: 1px solid transparent; border-radius: 4px; text-align: center; font-size: 0.84rem; font-weight: 700; font-variant-numeric: tabular-nums; background: transparent; color: #0f172a; outline: none; box-sizing: border-box; }
+    .vz-cell-inp { width: 100%; height: 32px; border: 1px solid transparent; border-radius: 4px; text-align: center; font-size: 0.80rem; font-weight: 700; font-variant-numeric: tabular-nums; background: transparent; color: #0f172a; outline: none; box-sizing: border-box; }
     .vz-cell-inp:focus { border-color: #0072B2; background: #f0f9ff; }
-    .vz-cell-tempo { font-size: 0.80rem; font-weight: 700; color: #334155; background: #f8fafc; }
+    .vz-cell-tempo { font-size: 0.78rem; font-weight: 700; color: #334155; background: #f8fafc; }
 
-    /* Botões Padrões e Barra Inferior */
+    /* Botões e Barra Inferior */
     .btn-action-tablet { height: 44px; padding: 0 20px; border-radius: 8px; font-size: 0.90rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none; text-decoration: none; }
     .btn-action-tablet:disabled { opacity: 0.5; cursor: not-allowed; }
     .bottom-action-bar { position: fixed; bottom: 0; left: 80px; right: 0; height: 68px; background: #ffffff; border-top: 1.5px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); z-index: 10; }
 
-    /* Modal de Fechamento de OP e Baixa de Saldos (PCP Mod. 2) */
+    /* Modais (Fechamento, Puxada, Lab, Solicitar MP) */
     .fechamento-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.76); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9500; padding: 16px; }
-    .fechamento-card { background: #ffffff; border-radius: 14px; width: 100%; max-width: 960px; max-height: 90vh; box-shadow: 0 24px 48px rgba(0,0,0,0.4); border: 3px solid #0072B2; display: flex; flex-direction: column; overflow: hidden; }
+    .fechamento-card { background: #ffffff; border-radius: 14px; width: 100%; max-width: 980px; max-height: 92vh; box-shadow: 0 24px 48px rgba(0,0,0,0.4); border: 3px solid #0072B2; display: flex; flex-direction: column; overflow: hidden; }
     .fechamento-head { background: #0072B2; color: #ffffff; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; }
     .fechamento-head h3 { font-size: 1.08rem; font-weight: 800; margin: 0; }
-    .fechamento-body { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .fechamento-body { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
     .fechamento-pa-grid { display: grid; grid-template-columns: 1.4fr 1.4fr 1.4fr; gap: 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 14px 16px; }
     .fechamento-box { display: flex; flex-direction: column; gap: 5px; }
-    .fechamento-box label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #0369a1; }
-    .fechamento-box input { height: 42px; padding: 0 12px; font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; border: 2px solid #7dd3fc; border-radius: 8px; color: #0f172a; background: #ffffff; outline: none; }
-    .fechamento-box input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.25); }
+    .fechamento-box label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #0369a1; }
+    .fechamento-box input, .fechamento-box textarea { height: 42px; padding: 0 12px; font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; border: 2px solid #7dd3fc; border-radius: 8px; color: #0f172a; background: #ffffff; outline: none; box-sizing: border-box; width: 100%; }
+    .fechamento-box textarea { height: 84px; padding: 10px 12px; text-align: left; font-family: inherit; resize: vertical; }
+    .fechamento-box input:focus, .fechamento-box textarea:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.25); }
     .fechamento-mp-table { width: 100%; border-collapse: collapse; border: 1.5px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
     .fechamento-mp-table th { background: #f1f5f9; color: #334155; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 10px 8px; border-bottom: 2px solid #cbd5e1; }
     .fechamento-mp-table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-    .fechamento-foot { padding: 14px 22px; background: #f8fafc; border-top: 1.5px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .fechamento-foot { padding: 14px 22px; background: #f8fafc; border-top: 1.5px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    /* Modal Acessível para Daltônicos (Paleta Okabe-Ito) */
+    /* Modal Alerta Okabe-Ito */
     .alert-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
     .alert-card { background: #ffffff; border-radius: 14px; width: 100%; max-width: 540px; box-shadow: 0 24px 48px rgba(0,0,0,0.35); overflow: hidden; display: flex; flex-direction: column; border: 3px solid #0072B2; }
     .alert-card.card-warning { border-color: #D55E00; }
@@ -344,7 +328,7 @@
         </div>
       </div>
 
-      <!-- ABAS NAVEGÁVEIS (4 ABAS) -->
+      <!-- ABAS NAVEGÁVEIS -->
       <div>
         <div class="tabs-header">
           <button class="tab-btn active" id="btn-tab-checklist" onclick="trocarAba(event, 'aba-checklist')">
@@ -381,7 +365,7 @@
           </div>
         </div>
 
-        <!-- ABA 2: PESAGEM (COM VALIDAÇÃO 100% EMPENHO WMS/ESTOQUE NA SZ5) -->
+        <!-- ABA 2: PESAGEM -->
         <div id="aba-materias" class="tab-content" style="margin-top: 14px;">
           <div class="emp-status-bar" id="empStatusBanner">
             <div id="empStatusTexto" style="font-weight: 800; font-size: 0.90rem;">Verificando sincronização SD4 → SZ5 e empenhos WMS/Estoque...</div>
@@ -404,7 +388,7 @@
                   <th>Armazém / Endereço WMS</th>
                   <th style="text-align: center;">Status Empenho WMS</th>
                   <th style="text-align: right;">KG Previsto</th>
-                  <th style="text-align: center;">KG Balança</th>
+                  <th style="text-align: center;">KG Recebido</th>
                   <th style="text-align: center;">Lote Previsto</th>
                   <th style="text-align: center;">Confirmar Lote</th>
                   <th style="text-align: center;">Status Pesagem</th>
@@ -421,9 +405,17 @@
           </div>
         </div>
 
-        <!-- ABA 3: RECEITA DINÂMICA (Z7_ORDEM + TRAVA MÓDULO 25 + AJUSTES SZ9) -->
+        <!-- ABA 3: RECEITA DINÂMICA -->
         <div id="aba-receita" class="tab-content" style="margin-top: 14px;">
-          <!-- Banner explícito de bloqueio de Qualidade para o Químico -->
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-mini-cq" style="border-color:#0284c7; color:#0369a1;" onclick="abrirModalSolicitarMP()">
+              ➕ Solicitar Novo Produto / Reforço (WMS)
+            </button>
+            <button type="button" class="btn-mini-cq" style="border-color:#D55E00; color:#D55E00;" onclick="abrirModalAcionarLab()">
+              🧪 Acionar Laboratório (Trava Processo)
+            </button>
+          </div>
+
           <div class="cq-wait-banner" id="cqWaitBanner">
             <div>
               <h4 id="cqWaitTitulo">🔒 AGUARDANDO LIBERAÇÃO DA QUALIDADE (MÓDULO 25)</h4>
@@ -446,10 +438,10 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width: 66px; text-align: center;">Etapa</th>
-                  <th style="min-width: 280px;">Etapa do Processo de Fabricação</th>
-                  <th style="text-align: center;">H. Início</th>
-                  <th style="text-align: center;">H. Fim</th>
+                  <th style="width: 62px; text-align: center;">Etapa</th>
+                  <th style="min-width: 280px;">Etapa do Processo / Consumo &amp; Puxada</th>
+                  <th style="text-align: center;">Data / H. Início</th>
+                  <th style="text-align: center;">Data / H. Fim</th>
                   <th style="text-align: center;">Total</th>
                   <th style="text-align: right;">Topo (°C)</th>
                   <th style="text-align: right;">Fundo (°C)</th>
@@ -464,7 +456,7 @@
           </div>
         </div>
 
-        <!-- ABA 4: CONTROLE DE VAZÕES (DP-PROD/CV - TABELA SZA) -->
+        <!-- ABA 4: CONTROLE DE VAZÕES -->
         <div id="aba-vazoes" class="tab-content" style="margin-top: 14px;">
           <div class="vazao-doc-header">
             <div class="vazao-doc-top">
@@ -490,18 +482,17 @@
           </div>
 
           <div id="vazaoInfoAviso" class="no-print" style="margin-bottom: 12px; font-size: 0.82rem; font-weight: 700; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 9px 14px; border-radius: 8px;">
-            💡 Digite o valor inicial de <strong>Vazão</strong> na 1ª linha de cada bloco para preencher automaticamente a escala regressiva de 10 em 10 minutos até zerar (todas as células permanecem editáveis).
+            💡 Digite a <strong>Quantidade Total</strong> na 1ª linha de cada bloco para preencher automaticamente a escala regressiva sem arredondamento (todas as células permanecem editáveis).
           </div>
 
           <div class="vazao-blocks-scroll" id="vazoesBlocksContainer">
             <div style="padding: 24px; color: #64748b; font-weight: 700;">Carregando blocos de Controle de Vazões...</div>
           </div>
         </div>
-
       </div>
     </main>
 
-    <!-- BARRA INFERIOR DE APONTAMENTO -->
+    <!-- BARRA INFERIOR -->
     <footer class="bottom-action-bar">
       <div style="display: flex; gap: 20px; align-items: center;">
         <div class="summary-item" id="containerEtapaFoco" style="display: none;">
@@ -522,9 +513,93 @@
     </footer>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- MODAL DE ENCERRAMENTO DA OP E BAIXA DE SALDOS (PCP MOD. 2 - MATA681)   -->
-  <!-- ====================================================================== -->
+  <!-- MODAL DE PUXADA / CONSUMO GRADUAL -->
+  <div class="fechamento-overlay" id="modalPuxada">
+    <div class="fechamento-card" style="max-width: 780px;">
+      <div class="fechamento-head">
+        <h3>⚖️ Controle de Puxada / Consumo Gradual</h3>
+        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalPuxada()">&times;</button>
+      </div>
+      <div class="fechamento-body">
+        <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:12px;">
+          <div class="fechamento-box"><label>Cód. Produto (Estrutura)</label><input type="text" id="puxCodProd" readonly style="background:#f1f5f9; text-align:left;"></div>
+          <div class="fechamento-box"><label>Qtd. Total na Formulação</label><input type="text" id="puxQtdForm" readonly style="background:#f1f5f9;"></div>
+          <div class="fechamento-box"><label>Total Lote (Puxa do Recebido)</label><input type="text" id="puxTotalLote" readonly style="background:#f1f5f9;"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:12px; align-items:end;">
+          <div class="fechamento-box"><label>Peso Bruto c/ Pallet *</label><input type="number" step="0.0001" id="puxPesoBruto" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()"></div>
+          <div class="fechamento-box"><label>Tara *</label><input type="number" step="0.0001" id="puxTara" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()"></div>
+          <div class="fechamento-box"><label>Peso Líquido (Calculado)</label><input type="text" id="puxPesoLiq" readonly style="background:#ecfdf5; border-color:#86efac; color:#047857;"></div>
+          <label style="display:flex; align-items:center; gap:6px; height:42px; font-weight:800; color:#0f172a; cursor:pointer; padding:0 8px;">
+            <input type="checkbox" id="puxFechado" style="width:20px; height:20px; accent-color:#0072B2;"> FECHADO
+          </label>
+        </div>
+      </div>
+      <div class="fechamento-foot">
+        <span style="font-size:0.78rem; color:#475569; font-weight:700;">O Peso Líquido alimenta automaticamente a Qtd. Usada da etapa e o resumo de fechamento da OP.</span>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalPuxada()">Cancelar</button>
+          <button class="btn-ciente btn-ciente-success" onclick="salvarDadosPuxada()">✓ Salvar Puxada</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SOLICITAR NOVO PRODUTO / REFORÇO (WMS + SD4 + TEAMS) -->
+  <div class="fechamento-overlay" id="modalSolicitarMP">
+    <div class="fechamento-card" style="max-width: 620px;">
+      <div class="fechamento-head">
+        <h3>➕ Solicitar Novo Produto / Reforço na OP (WMS)</h3>
+        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalSolicitarMP()">&times;</button>
+      </div>
+      <div class="fechamento-body">
+        <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:10px 12px; font-size:0.80rem; color:#9a3412; font-weight:700;">
+          ⚠️ Se o Lote não for informado, o Protheus aplicará automaticamente <strong>+3%</strong> na gravação do empenho (SD4) para o WMS SaaS separar.
+        </div>
+        <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:12px;">
+          <div class="fechamento-box"><label>Código do Produto (MP) *</label><input type="text" id="solMpCod" style="text-align:left;" placeholder="Ex: MP0001"></div>
+          <div class="fechamento-box"><label>Quantidade (KG) *</label><input type="number" step="0.0001" id="solMpQtd" placeholder="0.0000"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="fechamento-box"><label>Lote (Opcional — vazio soma +3%)</label><input type="text" id="solMpLote" style="text-align:left;" placeholder="Opcional"></div>
+          <div class="fechamento-box"><label>Armazém</label><input type="text" id="solMpLocal" value="01" style="text-align:left;"></div>
+        </div>
+        <div class="fechamento-box">
+          <label>Motivo / Observação para Logística (Teams)</label>
+          <textarea id="solMpObs" placeholder="Ex: Reforço de matéria-prima para ajuste de processo..."></textarea>
+        </div>
+      </div>
+      <div class="fechamento-foot">
+        <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalSolicitarMP()">Cancelar</button>
+        <button class="btn-ciente btn-ciente-success" id="btnEnviarSolMP" onclick="enviarSolicitacaoMP()">✓ Empenhar na SD4 &amp; Notificar WMS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ACIONAR LABORATÓRIO -->
+  <div class="fechamento-overlay" id="modalAcionarLab">
+    <div class="fechamento-card" style="max-width: 560px; border-color:#D55E00;">
+      <div class="fechamento-head" style="background:#D55E00;">
+        <h3>🧪 Acionar Laboratório (Trava Processo)</h3>
+        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalAcionarLab()">&times;</button>
+      </div>
+      <div class="fechamento-body">
+        <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:10px 12px; font-size:0.82rem; color:#9a3412; font-weight:700;">
+          O alerta será enviado imediatamente no Teams do Laboratório e a sequência ficará <strong>travada</strong> até a entrega/confirmação na pesagem.
+        </div>
+        <div class="fechamento-box">
+          <label>Motivo do Acionamento *</label>
+          <textarea id="txtMotivoLab" placeholder="Descreva o motivo (ex: Viscosidade fora do padrão, necessidade de análise imediata)..."></textarea>
+        </div>
+      </div>
+      <div class="fechamento-foot">
+        <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalAcionarLab()">Cancelar</button>
+        <button class="btn-ciente btn-ciente-warning" id="btnConfirmarAcionarLab" onclick="enviarAcionamentoLab()">🧪 Acionar Teams &amp; Travar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE ENCERRAMENTO DA OP -->
   <div class="fechamento-overlay" id="modalFechamentoOP">
     <div class="fechamento-card">
       <div class="fechamento-head">
@@ -536,7 +611,7 @@
       </div>
 
       <div class="fechamento-body">
-        <!-- 1. QUANTIDADES DO PRODUTO PRODUZIDO (PA/PI) -->
+        <!-- 1. QUANTIDADES DO PA (4 CASAS DECIMAIS) -->
         <div class="fechamento-pa-grid">
           <div class="fechamento-box">
             <label>Qtd. Prevista da OP (KG)</label>
@@ -544,18 +619,30 @@
           </div>
           <div class="fechamento-box">
             <label>Qtd. Produzida Boa (KG) *</label>
-            <input type="number" step="0.01" id="fechQtdProdPA" placeholder="0.00" oninput="calcularBalancoPA(this, 'prod')" onblur="formatarDecimalCampo(this, 2)">
+            <input type="number" step="0.0001" id="fechQtdProdPA" placeholder="0.0000" oninput="calcularBalancoPA(this, 'prod')" onblur="formatarDecimalCampo(this, 4)">
           </div>
           <div class="fechamento-box">
             <label>Perda de Processo / PA (KG)</label>
-            <input type="number" step="0.01" id="fechQtdPerdaPA" value="0.00" placeholder="0.00" style="border-color:#fdba74; color:#D55E00;" oninput="calcularBalancoPA(this, 'perda')" onblur="formatarDecimalCampo(this, 2)">
+            <input type="number" step="0.0001" id="fechQtdPerdaPA" value="0.0000" placeholder="0.0000" style="border-color:#fdba74; color:#D55E00;" oninput="calcularBalancoPA(this, 'perda')" onblur="formatarDecimalCampo(this, 4)">
           </div>
         </div>
 
-        <!-- 2. BALANÇO DE MASSA E BAIXA DAS MATÉRIAS-PRIMAS -->
+        <!-- 2. RETENÇÃO P&D (ALMOXARIFADO 18) -->
+        <div id="blocoRetencaoPD" style="display:grid; grid-template-columns:1fr 2fr; gap:12px; background:#fefce8; border:1.5px solid #fde047; border-radius:10px; padding:12px 16px;">
+          <div class="fechamento-box">
+            <label style="color:#854d0e;">Qtd. Retenção P&amp;D → Arm. 18 (KG)</label>
+            <input type="number" step="0.0001" id="fechQtdRetPD" value="0.0000" style="border-color:#facc15;" onblur="formatarDecimalCampo(this, 4)">
+          </div>
+          <div class="fechamento-box">
+            <label style="color:#854d0e;">Observação da Transferência (Padrão 90 dias)</label>
+            <input type="text" id="fechObsRetPD" value="RETENCAO 90 DIAS - AMOSTRA P&D" style="text-align:left; font-size:0.90rem; border-color:#facc15;">
+          </div>
+        </div>
+
+        <!-- 3. BALANÇO DE MASSA (RESUMO CONSUMO + PUXADA) -->
         <div>
           <div style="font-size: 0.80rem; font-weight: 800; text-transform: uppercase; color: #334155; margin-bottom: 8px;">
-            Balanço de Consumo das Matérias-Primas (Estrutura + MPs de Ajuste — Sobras são notificadas automaticamente à Logística)
+            Resumo de Consumo das Matérias-Primas (Apontamento + Resultado da Puxada — 4 casas decimais)
           </div>
           <div style="overflow-x: auto;">
             <table class="fechamento-mp-table">
@@ -563,10 +650,11 @@
                 <tr>
                   <th>Matéria-Prima (MP)</th>
                   <th style="text-align: center;">Lote</th>
-                  <th style="text-align: right;">Qtd. Separada</th>
+                  <th style="text-align: right;">Qtd. Recebida</th>
+                  <th style="text-align: right;">Puxada (Líq.)</th>
                   <th style="text-align: center;">Qtd. Usada (KG) *</th>
                   <th style="text-align: center;">Perda MP (KG)</th>
-                  <th style="text-align: center;">Qtd. que Sobrou (KG)</th>
+                  <th style="text-align: center;">Qtd. Sobra (KG)</th>
                 </tr>
               </thead>
               <tbody id="tbodyFechamentoMP"></tbody>
@@ -577,7 +665,7 @@
 
       <div class="fechamento-foot">
         <span style="font-size: 0.80rem; font-weight: 700; color: #475569;">
-          Ao confirmar, o Protheus apontará a produção (MATA681 → PA no Buffer 01/WMS), baixará os saldos e notificará sobras à Logística.
+          Ao confirmar, o Protheus apontará todas as operações pendentes (MATA681), transferirá P&amp;D (Arm. 18) se houver e baixará saldos.
         </span>
         <div style="display: flex; gap: 10px;">
           <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalEncerramentoOP()">Voltar sem Fechar OP</button>
@@ -589,7 +677,7 @@
     </div>
   </div>
 
-  <!-- MODAL ACESSÍVEL PARA DALTÔNICOS (Paleta Okabe-Ito) -->
+  <!-- MODAL ALERTA OKABE-ITO -->
   <div class="alert-overlay" id="customAlertModal">
     <div class="alert-card card-success" id="customAlertCard">
       <div class="alert-header success" id="customAlertHeader">✓ Confirmação</div>
@@ -605,13 +693,10 @@
     </div>
   </div>
 
-  <!-- SCRIPT CONSOLIDADO -->
   <script>
     const GHS_IMG_BASE = 'https://dyocks.github.io/unimol-ghs/img/';
 
-    // ========================================================================
-    // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (PRODUÇÃO)
-    // ========================================================================
+    // SESSÃO PROTHEUS
     const urlParams = new URLSearchParams(window.location.search);
     const paramIdUser = (urlParams.get('iduser') || '').trim();
     const paramUser = (urlParams.get('user') || '').trim();
@@ -640,37 +725,19 @@
     const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
     const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
     const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
-
     const authHeader = SESSAO_AUTH;
 
     function exigirAutenticacaoProtheus() {
       if (authHeader) return true;
-      document.body.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100vw;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;padding:24px;box-sizing:border-box;">
-          <div style="max-width:480px;background:#1e293b;border:2px solid #D55E00;border-radius:14px;padding:28px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
-            <div style="font-size:2.2rem;margin-bottom:10px;">🔒</div>
-            <h2 style="margin:0 0 10px;font-size:1.2rem;color:#ffffff;">Acesso Restrito ao Protheus</h2>
-            <p style="margin:0;font-size:0.92rem;color:#cbd5e1;line-height:1.5;">
-              Sessão não autenticada. Feche esta janela e abra o portal diretamente pelo menu do <strong>TOTVS Protheus</strong>.
-            </p>
-          </div>
-        </div>
-      `;
+      document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100vw;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',sans-serif;padding:24px;"><div style="max-width:480px;background:#1e293b;border:2px solid #D55E00;border-radius:14px;padding:28px;text-align:center;"><div style="font-size:2.2rem;margin-bottom:10px;">🔒</div><h2>Acesso Restrito ao Protheus</h2><p>Sessão não autenticada. Abra o portal pelo menu do TOTVS Protheus.</p></div></div>`;
       return false;
     }
 
-    const reqHeaders = {
-      'Content-Type': 'application/json',
-      'Authorization': authHeader,
-      'tenantId': '01,0101'
-    };
+    const reqHeaders = { 'Content-Type': 'application/json', 'Authorization': authHeader, 'tenantId': '01,0101' };
 
     function decodificarBuffer(buffer) {
-      try {
-        return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
-      } catch (e) {
-        return new TextDecoder('windows-1252').decode(buffer);
-      }
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(buffer); }
+      catch (e) { return new TextDecoder('windows-1252').decode(buffer); }
     }
 
     async function fetchJsonProtheus(url, opts = {}) {
@@ -699,14 +766,16 @@
     let currentCod = "";
     let currentReator = "";
     let QTD_PREVISTA_OP = 0;
+    let RETER_PD_RECEITA = false;
     let RECEITA_ETAPAS = [];
     let LISTA_MPS_PESAGEM = [];
     let PESOS_SEPARADOS_Z6 = {};
     let EMPENHO_100_OK = false;
-    let TRAVA_EMPENHO_PROTHEUS = false;    // Valor do parametro MV_XTRVEMP no Protheus (padrao false)
-    let TRAVA_EMPENHO_ATIVA = false;       // Opcional, padrao sempre false
+    let TRAVA_EMPENHO_PROTHEUS = false;
+    let TRAVA_EMPENHO_ATIVA = false;
+    let TRAVA_LAB_AVULSA = false;
     let QTD_PENDENCIAS_EMPENHO = 0;
-    const EXIGIR_CONFIRMACAO_LOTE = false; // Temporariamente opcional
+    const EXIGIR_CONFIRMACAO_LOTE = false;
     let PESAGEM_JA_SALVA = false;
     let EXIGE_VAZOES = false;
     let VAZOES_SALVAS = false;
@@ -716,6 +785,12 @@
     let ACAO_SECUNDARIA_MODAL = null;
     let TIMER_POLL_CQ = null;
     let ABA_ATIVA = 'aba-checklist';
+    let IDX_PUXADA_ATUAL = null;
+
+    function hojeISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
 
     function isEtapaCQ(etapa) {
       if (!etapa) return false;
@@ -733,21 +808,17 @@
       return parseFloat(s);
     }
 
-    function formatNumBR(num, dec = 2) {
+    function formatNumBR(num, dec = 4) {
       if (isNaN(num)) return '';
       return Number(num).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
 
     function escaparHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     // ========================================================================
-    // INICIALIZAÇÃO DA PÁGINA
+    // INICIALIZAÇÃO
     // ========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       if (!exigirAutenticacaoProtheus()) return;
@@ -757,7 +828,6 @@
 
       const elCodProd = document.getElementById('campoCodProd');
       if (elCodProd && currentCod !== "") elCodProd.textContent = currentCod;
-
       const elNumOP = document.getElementById('campoNumOP');
       if (elNumOP && currentOP !== "") elNumOP.textContent = currentOP;
 
@@ -768,12 +838,9 @@
         await carregarReceitaProtheus(currentOP, currentCod);
         await carregarVazoesProtheus(currentOP, currentCod, false);
         iniciarPollingCQ();
-      } else {
-        console.warn("Nenhuma OP informada na URL.");
       }
     });
 
-    // Polling automático leve (a cada 20s) enquanto houver CQ pendente na Aba Receita
     function iniciarPollingCQ() {
       if (TIMER_POLL_CQ) clearInterval(TIMER_POLL_CQ);
       TIMER_POLL_CQ = setInterval(() => {
@@ -784,11 +851,11 @@
     }
 
     function existeEtapaCQPendente() {
-      return RECEITA_ETAPAS.some(et => isEtapaCQ(et) && !et.cqLiberado);
+      return TRAVA_LAB_AVULSA || RECEITA_ETAPAS.some(et => isEtapaCQ(et) && !et.cqLiberado);
     }
 
     // ========================================================================
-    // FUNÇÕES DE ALERTAS ACESSÍVEIS (OKABE-ITO) + CONFIRMAÇÃO DUPLA
+    // ALERTAS ACESSÍVEIS (OKABE-ITO)
     // ========================================================================
     function mostrarAlerta(mensagem, tipo = 'error', tituloCustom = '', callbackCiente = null, textoBtnSecundario = '', callbackSecundario = null, textoBtnPrincipal = '') {
       const modal = document.getElementById('customAlertModal');
@@ -801,13 +868,8 @@
       ACAO_APOS_CIENTE = callbackCiente;
       ACAO_SECUNDARIA_MODAL = callbackSecundario;
       msg.textContent = mensagem;
-
-      if (textoBtnSecundario) {
-        btnSec.style.display = 'inline-flex';
-        btnSec.textContent = textoBtnSecundario;
-      } else {
-        btnSec.style.display = 'none';
-      }
+      btnSec.style.display = textoBtnSecundario ? 'inline-flex' : 'none';
+      if (textoBtnSecundario) btnSec.textContent = textoBtnSecundario;
 
       if (tipo === 'error') {
         card.className = 'alert-card card-warning';
@@ -828,9 +890,7 @@
     async function confirmarCienteModal() {
       document.getElementById('customAlertModal').style.display = 'none';
       if (typeof ACAO_APOS_CIENTE === 'function') {
-        const fn = ACAO_APOS_CIENTE;
-        ACAO_APOS_CIENTE = null;
-        ACAO_SECUNDARIA_MODAL = null;
+        const fn = ACAO_APOS_CIENTE; ACAO_APOS_CIENTE = null; ACAO_SECUNDARIA_MODAL = null;
         await fn();
       }
     }
@@ -838,210 +898,125 @@
     async function executarAcaoSecundariaModal() {
       document.getElementById('customAlertModal').style.display = 'none';
       if (typeof ACAO_SECUNDARIA_MODAL === 'function') {
-        const fn = ACAO_SECUNDARIA_MODAL;
-        ACAO_APOS_CIENTE = null;
-        ACAO_SECUNDARIA_MODAL = null;
+        const fn = ACAO_SECUNDARIA_MODAL; ACAO_APOS_CIENTE = null; ACAO_SECUNDARIA_MODAL = null;
         await fn();
       }
-    }
-
-    function fecharAlerta() {
-      confirmarCienteModal();
     }
 
     function formatarDecimalCampo(inputEl, casas = 1) {
       if (!inputEl || inputEl.value === '') return;
       const num = parseNumBR(inputEl.value);
-      if (!isNaN(num)) {
-        inputEl.value = num.toFixed(casas);
-      }
+      if (!isNaN(num)) inputEl.value = num.toFixed(casas);
     }
 
-    // ========================================================================
-    // RENDERIZAR PICTOGRAMAS GHS NO CABEÇALHO BASEADO NA SB1
-    // ========================================================================
     function renderizarPictogramasGHS(ghsObj) {
       const container = document.getElementById('ghsContainer');
       if (!container) return;
-
-      if (!ghsObj) {
-        container.innerHTML = `<span class="ghs-empty-badge">Sem classificação GHS</span>`;
-        return;
-      }
-
+      if (!ghsObj) { container.innerHTML = `<span class="ghs-empty-badge">Sem classificação GHS</span>`; return; }
       const ativos = MAPA_GHS_SB1.filter(item => ghsObj[item.campo] === true);
-      if (ativos.length === 0) {
-        container.innerHTML = `<span class="ghs-empty-badge">Produto sem perigos GHS classificados na SB1</span>`;
-        return;
-      }
-
-      container.innerHTML = ativos.map(item => `
-        <div class="ghs-badge-item" title="${item.titulo} (${item.campo})">
-          <img src="${GHS_IMG_BASE}${item.img}" alt="${item.titulo}">
-          <span class="ghs-badge-label">${item.titulo}</span>
-        </div>
-      `).join('');
+      if (ativos.length === 0) { container.innerHTML = `<span class="ghs-empty-badge">Produto sem perigos GHS classificados na SB1</span>`; return; }
+      container.innerHTML = ativos.map(item => `<div class="ghs-badge-item" title="${item.titulo}"><img src="${GHS_IMG_BASE}${item.img}" alt="${item.titulo}"><span class="ghs-badge-label">${item.titulo}</span></div>`).join('');
     }
 
     function atualizarEPIsDaSequencia(etapa) {
       const lbl = document.getElementById('lblEpiSeq');
       if (lbl) lbl.textContent = etapa ? `(Etapa ${etapa.seq})` : '';
-
       const estados = etapa ? [etapa.ep1, etapa.ep2, etapa.ep3, etapa.ep4, etapa.ep5] : [true, true, true, true, true];
       for (let i = 1; i <= 5; i++) {
         const el = document.getElementById(`epi-icon-${i}`);
         if (!el) continue;
         el.classList.remove('epi-on', 'epi-off');
-        if (estados[i - 1]) el.classList.add('epi-on');
-        else el.classList.add('epi-off');
+        el.classList.add(estados[i - 1] ? 'epi-on' : 'epi-off');
       }
     }
 
     // ========================================================================
-    // 1. CARREGAR DETALHES DA OP
+    // 1. DETALHES DA OP
     // ========================================================================
     async function carregarDetalhesOP(opCompleta) {
       try {
         const { resp, data } = await fetchJsonProtheus(`${API_BASE}/ops`, { headers: reqHeaders });
         if (resp.ok && data.status === 'OK') {
           USUARIO_LOGADO = SESSAO_LOGIN || SESSAO_ID_USER || data.usuarioLogado || data.idUsuarioLogado || "";
-
-          const opDados = (data.ops || []).find(o =>
-            o.opCompleta === opCompleta ||
-            (o.num + o.item + o.seq) === opCompleta ||
-            o.num === opCompleta.substring(0, 6)
-          );
-
+          const opDados = (data.ops || []).find(o => o.opCompleta === opCompleta || (o.num + o.item + o.seq) === opCompleta || o.num === opCompleta.substring(0, 6));
           if (opDados) {
             if (!currentReator && opDados.reator) currentReator = opDados.reator.trim();
             if (!currentCod && opDados.produto) currentCod = opDados.produto.trim();
-            QTD_PREVISTA_OP = parseFloat(opDados.qtdPrev || 0);
+            QTD_PREVISTA_OP = parseNumBR(opDados.qtdPrev || 0) || 0;
 
             const elNomeOperador = document.getElementById('userNameLbl');
             if (elNomeOperador) {
-              elNomeOperador.textContent = SESSAO_NOME || opDados.nomeOperador || opDados.codOperador || data.nomeUsuarioLogado || "Não Atribuído";
+              const nomeParaAvatar = SESSAO_NOME || opDados.nomeOperador || data.nomeUsuarioLogado || "Não Atribuído";
+              elNomeOperador.textContent = nomeParaAvatar;
               const avatar = document.querySelector('.user-avatar');
-              let nomeParaAvatar = SESSAO_NOME || opDados.nomeOperador || data.nomeUsuarioLogado;
               if (avatar && nomeParaAvatar) {
-                let partes = nomeParaAvatar.trim().split(/\s+/);
-                let iniciais = partes.length > 1
-                  ? (partes[0][0] + partes[partes.length - 1][0])
-                  : partes[0].substring(0, 2);
-                avatar.textContent = iniciais.toUpperCase();
+                const partes = nomeParaAvatar.trim().split(/\s+/);
+                avatar.textContent = (partes.length > 1 ? (partes[0][0] + partes[partes.length - 1][0]) : partes[0].substring(0, 2)).toUpperCase();
               }
             }
-
-            const elCodProd = document.getElementById('campoCodProd');
-            if (elCodProd && opDados.produto) elCodProd.textContent = opDados.produto;
-
-            const elDesc = document.getElementById('campoDescProd');
-            if (elDesc) elDesc.textContent = opDados.desc;
-
-            const elQtd = document.getElementById('campoQtdPrev');
-            if (elQtd) elQtd.textContent = opDados.qtdPrev + " KG";
-
-            const elLote = document.getElementById('campoLoteProd');
-            if (elLote) {
-              elLote.textContent = (opDados.lote && opDados.lote.trim() !== "") ? opDados.lote : "S/ Lote";
-            }
-
+            if (opDados.produto) document.getElementById('campoCodProd').textContent = opDados.produto;
+            document.getElementById('campoDescProd').textContent = opDados.desc || '';
+            document.getElementById('campoQtdPrev').textContent = formatNumBR(QTD_PREVISTA_OP, 4) + " KG";
+            document.getElementById('campoLoteProd').textContent = (opDados.lote && opDados.lote.trim() !== "") ? opDados.lote : "S/ Lote";
             renderizarPictogramasGHS(opDados.ghs);
           }
         }
-      } catch (e) {
-        console.error("Erro ao buscar detalhes do Operador/OP:", e);
-      }
+      } catch (e) { console.error("Erro detalhes OP:", e); }
     }
 
     // ========================================================================
-    // 2. CARREGAR CHECKLIST DINÂMICO
+    // 2. CHECKLIST
     // ========================================================================
     async function carregarChecklistProtheus(reator, op) {
       const container = document.getElementById('checklistForm');
       if (!container) return;
-
       container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: #64748b;">Carregando checklist do Protheus...</div>`;
-
       try {
         const query = `reator=${encodeURIComponent(reator || '')}&op=${encodeURIComponent(op || '')}`;
         const { resp, data } = await fetchJsonProtheus(`${API_BASE}/checklist?${query}`, { headers: reqHeaders });
-
         if (resp.ok && data.status === 'OK' && data.checklist && data.checklist.length > 0) {
           container.innerHTML = "";
           data.checklist.forEach(item => {
             const reatorValido = (item.reator && item.reator.trim() !== "") ? item.reator.trim() : reator;
-            const isSim = (item.status === 'S');
-            const isNao = (item.status === 'N');
-
-            const cardHTML = `
+            const isSim = (item.status === 'S'), isNao = (item.status === 'N');
+            container.insertAdjacentHTML('beforeend', `
               <div class="check-card ${isSim ? 'checked-ok' : ''}" data-reator="${escaparHtml(reatorValido)}" data-seq="${escaparHtml(item.seq)}" data-acao="${escaparHtml(item.acao)}">
-                <div>
-                  <div style="font-weight:700;">${escaparHtml(item.acao)}</div>
-                  <div style="font-size:0.75rem; color:#64748b;">Checklist Reator: ${escaparHtml(reatorValido)}</div>
-                </div>
+                <div><div style="font-weight:700;">${escaparHtml(item.acao)}</div><div style="font-size:0.75rem; color:#64748b;">Checklist Reator: ${escaparHtml(reatorValido)}</div></div>
                 <div class="touch-toggle-group">
                   <button class="btn-toggle btn-sim ${isSim ? 'active-sim' : ''}" onclick="toggleCheck(this, 'sim')">SIM</button>
                   <button class="btn-toggle btn-nao ${isNao ? 'active-nao' : ''}" onclick="toggleCheck(this, 'nao')">NÃO</button>
                 </div>
               </div>
-            `;
-            container.insertAdjacentHTML('beforeend', cardHTML);
+            `);
           });
-
-          if (data.jaRealizado) {
-            aplicarBloqueioVisualChecklist(
-              data.operadorNome || document.getElementById('userNameLbl').innerText,
-              data.dataHora || "registrado no banco",
-              false
-            );
-          }
+          if (data.jaRealizado) aplicarBloqueioVisualChecklist(data.operadorNome || document.getElementById('userNameLbl').innerText, data.dataHora || "registrado", false);
         } else {
           container.innerHTML = `<div style="grid-column: 1 / -1; color: #D55E00;">Nenhum checklist cadastrado na SZ3 para o reator.</div>`;
         }
-      } catch (e) {
-        console.error("Falha ao puxar Checklist:", e);
-        container.innerHTML = `<div style="grid-column: 1 / -1; color: #D55E00;">Erro de ligação com o REST do Protheus (SZ3/SZ4).</div>`;
-      }
+      } catch (e) { container.innerHTML = `<div style="grid-column: 1 / -1; color: #D55E00;">Erro de ligação com o REST (SZ3/SZ4).</div>`; }
     }
 
     function aplicarBloqueioVisualChecklist(nomeOperador, dataHoraStr, navegarParaPesagem = true) {
       const form = document.getElementById('checklistForm');
-      if (form) {
-        form.style.pointerEvents = 'none';
-        form.style.opacity = '0.75';
-      }
-      const btnSalvar = document.getElementById('btnSalvarChecklistContainer');
-      if (btnSalvar) btnSalvar.style.display = 'none';
-
-      const elOpNome = document.getElementById('opNomeCheck');
-      if (elOpNome) elOpNome.innerText = nomeOperador;
-
-      const elDhCheck = document.getElementById('dhCheck');
-      if (elDhCheck) elDhCheck.innerText = dataHoraStr;
-
-      const elLockMsg = document.getElementById('lockChecklistMsg');
-      if (elLockMsg) elLockMsg.style.display = 'block';
-
+      if (form) { form.style.pointerEvents = 'none'; form.style.opacity = '0.75'; }
+      document.getElementById('btnSalvarChecklistContainer').style.display = 'none';
+      document.getElementById('opNomeCheck').innerText = nomeOperador;
+      document.getElementById('dhCheck').innerText = dataHoraStr;
+      document.getElementById('lockChecklistMsg').style.display = 'block';
       const btnMat = document.getElementById('btn-tab-materias');
-      if (btnMat) {
-        btnMat.classList.remove('locked');
-        if (navegarParaPesagem) btnMat.click();
-      }
+      if (btnMat) { btnMat.classList.remove('locked'); if (navegarParaPesagem) btnMat.click(); }
     }
 
     // ========================================================================
-    // 3. CARREGAR PESAGEM (SZ5 SINCRONIZADA + TRAVA 100% EMPENHO WMS/ESTOQUE)
+    // 3. PESAGEM (KG RECEBIDO)
     // ========================================================================
     async function carregarPesagemProtheus(op, forcarSync = false) {
       const tbody = document.getElementById('pesagemTbody');
       if (!tbody) return;
-
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">Sincronizando e carregando pesagem (SZ5/SZ6)...</td></tr>`;
-
       try {
         const qs = `op=${encodeURIComponent(op)}${forcarSync ? '&sync=S' : ''}`;
         const { resp, data } = await fetchJsonProtheus(`${API_BASE}/pesagem?${qs}`, { headers: reqHeaders });
-
         if (resp.ok && data.status === 'OK') {
           const itensPesagem = Array.isArray(data.pesagem) ? data.pesagem : [];
           LISTA_MPS_PESAGEM = itensPesagem;
@@ -1061,149 +1036,78 @@
               const loteSalvo = (item.loteConf !== undefined && item.loteConf !== "") ? item.loteConf : "";
               const jaPesado = data.jaRealizado && pesoSalvo !== "";
               const isAtendido = !!item.atendido;
-
               const prodKey = (item.produto || "").trim();
               const kgRef = parseNumBR(pesoSalvo !== "" ? pesoSalvo : (item.kgprev || "0"));
               if (prodKey && !isNaN(kgRef)) PESOS_SEPARADOS_Z6[prodKey] = kgRef;
 
-              let badgeClass = "badge-wait";
-              let badgeText = "Pendente";
-
+              let badgeClass = "badge-wait", badgeText = "Pendente";
               if (jaPesado) {
-                const kgPrevNum = parseNumBR(item.kgprev || "0");
-                const kgContNum = parseNumBR(pesoSalvo || "0");
-                const lotePrevTxt = (item.lote || "").trim();
-                const loteContTxt = (loteSalvo || "").trim();
-                const pesoDivergente = (Math.abs(kgPrevNum - kgContNum) > 0.001);
-                const loteDivergente = EXIGIR_CONFIRMACAO_LOTE
-                  ? (lotePrevTxt !== "" && loteContTxt !== lotePrevTxt)
-                  : (lotePrevTxt !== "" && loteContTxt !== "" && loteContTxt !== lotePrevTxt);
-                const divergente = pesoDivergente || loteDivergente;
+                const divergente = Math.abs((parseNumBR(item.kgprev || "0") || 0) - (parseNumBR(pesoSalvo || "0") || 0)) > 0.0001;
                 badgeClass = divergente ? "badge-high" : "badge-ok";
-                badgeText = divergente ? "⚠ Divergente" : "✓ Pesado";
+                badgeText = divergente ? "⚠ Divergente" : "✓ Recebido";
               }
-
               const empBadgeHTML = isAtendido
                 ? `<span class="badge-status badge-green" style="cursor:default;">✓ Empenhado</span>`
-                : `<span class="badge-status badge-high" style="cursor:default;">⛔ Pendente</span><div style="font-size:0.72rem; color:#9a3412; font-weight:700; margin-top:3px; max-width:210px;">${escaparHtml(item.motivo || 'Aguardando empenho/WMS')}</div>`;
+                : `<span class="badge-status badge-high" style="cursor:default;">⛔ Pendente</span><div style="font-size:0.72rem; color:#9a3412; font-weight:700; margin-top:3px;">${escaparHtml(item.motivo || 'Aguardando WMS')}</div>`;
 
-              const tr = `
+              tbody.insertAdjacentHTML('beforeend', `
                 <tr style="${!isAtendido ? 'background:#fff7ed;' : ''}" data-prod="${escaparHtml(item.produto)}" data-item="${escaparHtml(item.item)}" data-nome="${escaparHtml(item.nome)}" data-ender="${escaparHtml(item.ender)}" data-local="${escaparHtml(item.local || '')}" data-perc="${escaparHtml(item.perc)}" data-kgprev="${escaparHtml(item.kgprev)}" data-lote="${escaparHtml(item.lote)}" data-atendido="${isAtendido ? 'S' : 'N'}">
                   <td><code>${escaparHtml(item.produto)}</code><br><small style="font-weight:600; color:#334155;">${escaparHtml(item.nome)}</small></td>
-                  <td>
-                    <span class="wms-address">📍 ${escaparHtml(item.ender || 'S/ End.')}</span>
-                    ${item.local ? `<div style="font-size:0.72rem; color:#475569; font-weight:700; margin-top:3px;">Armazém: ${escaparHtml(item.local)}</div>` : ''}
-                  </td>
+                  <td><span class="wms-address">📍 ${escaparHtml(item.ender || 'S/ End.')}</span>${item.local ? `<div style="font-size:0.72rem; color:#475569; font-weight:700; margin-top:3px;">Armazém: ${escaparHtml(item.local)}</div>` : ''}</td>
                   <td style="text-align: center;">${empBadgeHTML}</td>
                   <td style="text-align: right; font-weight: 700;">${escaparHtml(item.kgprev)} KG</td>
-                  <td style="text-align: center;"><input type="number" step="0.01" class="tablet-input inp-peso" placeholder="0.00" value="${escaparHtml(pesoSalvo)}" oninput="verificarStatusPesagem(this)" onblur="formatarDecimalCampo(this, 2)"></td>
+                  <td style="text-align: center;"><input type="number" step="0.0001" class="tablet-input inp-peso" placeholder="0.0000" value="${escaparHtml(pesoSalvo)}" oninput="verificarStatusPesagem(this)" onblur="formatarDecimalCampo(this, 4)"></td>
                   <td style="text-align: center; font-weight: 700; color: #b45309;">${escaparHtml(item.lote || '-')}</td>
-                  <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="${EXIGIR_CONFIRMACAO_LOTE ? 'Nº Lote' : 'Opcional'}" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
-                  <td style="text-align: center;">
-                    <span class="badge-status ${badgeClass} badge-dinamico">${badgeText}</span>
-                  </td>
+                  <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="Opcional" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
+                  <td style="text-align: center;"><span class="badge-status ${badgeClass} badge-dinamico">${badgeText}</span></td>
                 </tr>
-              `;
-              tbody.insertAdjacentHTML('beforeend', tr);
+              `);
             });
           } else {
-            const corMsg = TRAVA_EMPENHO_ATIVA ? '#D55E00' : '#0369a1';
-            const txtMsg = TRAVA_EMPENHO_ATIVA
-              ? 'Nenhuma matéria-prima sincronizada na SZ5 para esta OP. Verifique os empenhos na MATA381.'
-              : 'Nenhuma matéria-prima sincronizada na SZ5 para esta OP. Como a trava de empenho está desativada, clique em "Avançar sem Empenho (Liberar Receita)" abaixo.';
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:${corMsg}; font-weight:700; padding:18px;">${txtMsg}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#0369a1; font-weight:700; padding:18px;">Nenhuma matéria-prima sincronizada na SZ5 para esta OP.</td></tr>`;
           }
-
-          if (data.jaRealizado) {
-            aplicarBloqueioVisualPesagem(data.operadorNome, data.dataHora, false);
-          }
-        } else {
-          EMPENHO_100_OK = false;
-          QTD_PENDENCIAS_EMPENHO = 0;
-          LISTA_MPS_PESAGEM = [];
-          sincronizarControleTravaEmpenho();
-          atualizarBannerEmpenhoWMS(false, 0, 0);
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#D55E00; font-weight:700;">${escaparHtml((data && data.mensagem) || 'Erro ao consultar pesagem/empenhos no Protheus.')}</td></tr>`;
+          if (data.jaRealizado) aplicarBloqueioVisualPesagem(data.operadorNome, data.dataHora, false);
         }
-      } catch (e) {
-        console.error("Falha ao puxar Pesagem:", e);
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#D55E00;">Erro de ligação com o REST do Protheus (SZ5/SZ6).</td></tr>`;
-      }
+      } catch (e) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#D55E00;">Erro ao consultar pesagem (SZ5/SZ6).</td></tr>`; }
     }
 
     function sincronizarControleTravaEmpenho() {
-      const chk = document.getElementById('chkTravaEmpenho');
-      const lbl = document.getElementById('lblTravaEmpenho');
-      const txt = document.getElementById('txtTravaEmpenho');
+      const chk = document.getElementById('chkTravaEmpenho'), lbl = document.getElementById('lblTravaEmpenho'), txt = document.getElementById('txtTravaEmpenho');
       if (!chk || !lbl || !txt) return;
-
-      chk.checked = TRAVA_EMPENHO_ATIVA;
-      chk.disabled = TRAVA_EMPENHO_PROTHEUS;
+      chk.checked = TRAVA_EMPENHO_ATIVA; chk.disabled = TRAVA_EMPENHO_PROTHEUS;
       lbl.classList.toggle('ativo', TRAVA_EMPENHO_ATIVA);
-      txt.textContent = TRAVA_EMPENHO_PROTHEUS
-        ? 'Trava Empenho 100%: ON (MV_XTRVEMP)'
-        : (TRAVA_EMPENHO_ATIVA ? 'Trava Empenho 100%: ON' : 'Trava Empenho 100%: OFF');
+      txt.textContent = TRAVA_EMPENHO_PROTHEUS ? 'Trava Empenho 100%: ON (MV_XTRVEMP)' : (TRAVA_EMPENHO_ATIVA ? 'Trava Empenho 100%: ON' : 'Trava Empenho 100%: OFF');
     }
 
     function alternarTravaEmpenho(ativo) {
-      if (TRAVA_EMPENHO_PROTHEUS && !ativo) {
-        sincronizarControleTravaEmpenho();
-        mostrarAlerta(
-          "A trava de empenho está forçada como ativa no parâmetro MV_XTRVEMP do Protheus. Para desligá-la globalmente, altere MV_XTRVEMP para .F. no Configurador.",
-          "error",
-          "🔒 Parâmetro MV_XTRVEMP Ativo"
-        );
-        return;
-      }
-      TRAVA_EMPENHO_ATIVA = !!ativo;
-      sincronizarControleTravaEmpenho();
+      if (TRAVA_EMPENHO_PROTHEUS && !ativo) { sincronizarControleTravaEmpenho(); return; }
+      TRAVA_EMPENHO_ATIVA = !!ativo; sincronizarControleTravaEmpenho();
       atualizarBannerEmpenhoWMS(EMPENHO_100_OK, QTD_PENDENCIAS_EMPENHO, LISTA_MPS_PESAGEM.length);
     }
 
     function atualizarBannerEmpenhoWMS(empenhoOk, qtdPend, totalItens) {
-      const banner = document.getElementById('empStatusBanner');
-      const txt = document.getElementById('empStatusTexto');
-      const btnConf = document.getElementById('btnConfirmarPesagem');
-      const pill = document.getElementById('pillEmpenhoAba');
-
+      const banner = document.getElementById('empStatusBanner'), txt = document.getElementById('empStatusTexto'), btnConf = document.getElementById('btnConfirmarPesagem'), pill = document.getElementById('pillEmpenhoAba');
       if (!banner || !txt) return;
-
       if (totalItens === 0) {
-        if (TRAVA_EMPENHO_ATIVA) {
-          banner.className = 'emp-status-bar emp-pend';
-          txt.innerHTML = '⛔ <strong>OP BLOQUEADA:</strong> Nenhuma matéria-prima empenhada/sincronizada na SZ5 (trava de empenho ativa).';
-          if (btnConf) {
-            btnConf.disabled = true;
-            btnConf.textContent = 'Confirmar e Travar Pesagem';
-          }
-          if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = 'Bloqueado'; }
-        } else {
-          banner.className = 'emp-status-bar emp-info';
-          txt.innerHTML = 'ℹ️ <strong>SEM EMPENHO NA SZ5 (TRAVA DESATIVADA):</strong> Nenhuma matéria-prima sincronizada — avanço liberado para Receita e Controle de Vazões.';
-          if (btnConf) {
-            btnConf.disabled = false;
-            btnConf.textContent = 'Avançar sem Empenho (Liberar Receita)';
-          }
-          if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-neutral'; pill.textContent = 'Opcional'; }
-        }
+        banner.className = TRAVA_EMPENHO_ATIVA ? 'emp-status-bar emp-pend' : 'emp-status-bar emp-info';
+        txt.innerHTML = TRAVA_EMPENHO_ATIVA ? '⛔ <strong>OP BLOQUEADA:</strong> Nenhuma MP na SZ5.' : 'ℹ️ <strong>SEM EMPENHO NA SZ5:</strong> Avanço liberado.';
+        if (btnConf) { btnConf.disabled = TRAVA_EMPENHO_ATIVA; btnConf.textContent = TRAVA_EMPENHO_ATIVA ? 'Confirmar e Travar Pesagem' : 'Avançar sem Empenho (Liberar Receita)'; }
         return;
       }
-
       if (btnConf) btnConf.textContent = 'Confirmar e Travar Pesagem';
-
       if (empenhoOk) {
         banner.className = 'emp-status-bar emp-ok';
-        txt.innerHTML = `✓ <strong>EMPENHO 100% ATENDIDO PELO WMS/ESTOQUE:</strong> Todas as ${totalItens} matérias-primas (estrutura + ajuste) estão disponíveis no endereço/armazém destino.`;
+        txt.innerHTML = `✓ <strong>EMPENHO 100% ATENDIDO PELO WMS/ESTOQUE:</strong> Todas as ${totalItens} MPs disponíveis.`;
         if (btnConf) btnConf.disabled = false;
         if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-ok'; pill.textContent = '100% OK'; }
       } else if (TRAVA_EMPENHO_ATIVA) {
         banner.className = 'emp-status-bar emp-pend';
-        txt.innerHTML = `⛔ <strong>AVANÇO BLOQUEADO (${qtdPend} pendência(s)):</strong> A produção só pode seguir quando 100% dos empenhos (incluindo MPs de ajuste) estiverem atendidos no endereço destino pelo WMS/Estoque.`;
+        txt.innerHTML = `⛔ <strong>AVANÇO BLOQUEADO (${qtdPend} pendência(s)):</strong> Aguardando WMS/Estoque.`;
         if (btnConf) btnConf.disabled = true;
         if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-warn'; pill.textContent = `${qtdPend} Pend.`; }
       } else {
         banner.className = 'emp-status-bar emp-info';
-        txt.innerHTML = `⚠️ <strong>EMPENHO PARCIAL (${qtdPend} pendência(s) WMS/Estoque):</strong> Trava de empenho desativada (opcional) — confirmação de pesagem liberada.`;
+        txt.innerHTML = `⚠️ <strong>EMPENHO PARCIAL (${qtdPend} pendência(s)):</strong> Trava opcional desligada — liberação permitida.`;
         if (btnConf) btnConf.disabled = false;
         if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-neutral'; pill.textContent = `${qtdPend} Pend.`; }
       }
@@ -1211,137 +1115,61 @@
 
     function verificarStatusPesagem(inputElement) {
       const tr = inputElement.closest('tr');
-      const inpPeso = tr.querySelector('.inp-peso');
-      const inpLote = tr.querySelector('.inp-lote');
-      const badge = tr.querySelector('.badge-dinamico');
-
-      if (!inpPeso.value) {
-        badge.className = "badge-status badge-wait badge-dinamico";
-        badge.innerText = "Pendente";
-        return;
-      }
-
+      const inpPeso = tr.querySelector('.inp-peso'), badge = tr.querySelector('.badge-dinamico');
+      if (!inpPeso.value) { badge.className = "badge-status badge-wait badge-dinamico"; badge.innerText = "Pendente"; return; }
       const prodKey = (tr.getAttribute('data-prod') || "").trim();
       const kgPrev = parseNumBR(tr.getAttribute('data-kgprev') || "0");
       const kgCont = parseNumBR(inpPeso.value);
-      const lotePrev = (tr.getAttribute('data-lote') || "").trim();
-      const loteCont = (inpLote.value || "").trim();
-
-      if (prodKey && !isNaN(kgCont)) {
-        PESOS_SEPARADOS_Z6[prodKey] = kgCont;
-        atualizarTextosProporcionaisReceita();
-      }
-
-      const pesoDivergente = (Math.abs(kgPrev - kgCont) > 0.001);
-      const loteDivergente = EXIGIR_CONFIRMACAO_LOTE
-        ? (lotePrev !== "" && loteCont !== lotePrev)
-        : (lotePrev !== "" && loteCont !== "" && loteCont !== lotePrev);
-
-      if (pesoDivergente || loteDivergente) {
-        badge.className = "badge-status badge-high badge-dinamico";
-        badge.innerText = "⚠ Divergente";
-      } else {
-        badge.className = "badge-status badge-ok badge-dinamico";
-        badge.innerText = "✓ Correto";
-      }
+      if (prodKey && !isNaN(kgCont)) { PESOS_SEPARADOS_Z6[prodKey] = kgCont; atualizarTextosProporcionaisReceita(); }
+      const divergente = Math.abs(kgPrev - kgCont) > 0.0001;
+      badge.className = divergente ? "badge-status badge-high badge-dinamico" : "badge-status badge-ok badge-dinamico";
+      badge.innerText = divergente ? "⚠ Divergente" : "✓ Correto";
     }
 
     function aplicarBloqueioVisualPesagem(operadorNome = "", dataHoraStr = "", navegarParaReceita = true) {
-      PESAGEM_JA_SALVA = true;
+      PESAGEM_JA_SALVA = true; TRAVA_LAB_AVULSA = false;
       const tbody = document.getElementById('pesagemTbody');
-      if (tbody) {
-        tbody.style.pointerEvents = 'none';
-        tbody.style.opacity = '0.85';
-      }
-
-      const btnSalvar = document.getElementById('btnSalvarPesagemContainer');
-      if (btnSalvar) btnSalvar.style.display = 'none';
-
-      const infoSpan = document.getElementById('infoPesagemRealizada');
-      if (infoSpan && (operadorNome || dataHoraStr)) {
-        infoSpan.textContent = ` por ${operadorNome || 'Operador'} em ${dataHoraStr || ''}`;
-      }
-
-      const lockMsg = document.getElementById('lockPesagemMsg');
-      if (lockMsg) lockMsg.style.display = 'block';
-
-      document.querySelectorAll('#pesagemTbody .badge-dinamico').forEach(badge => {
-        if (!badge.innerText.includes("Divergente")) {
-          badge.className = "badge-status badge-ok badge-dinamico";
-          badge.innerText = "✓ Pesado";
-        }
-      });
-
-      const btnMat = document.getElementById('btn-tab-materias');
-      if (btnMat) btnMat.classList.remove('locked');
-
-      const btnRec = document.getElementById('btn-tab-receita');
-      if (btnRec) btnRec.classList.remove('locked');
-
-      const btnVaz = document.getElementById('btn-tab-vazoes');
-      if (btnVaz) btnVaz.classList.remove('locked');
-
-      if (navegarParaReceita && btnRec) btnRec.click();
+      if (tbody) { tbody.style.pointerEvents = 'none'; tbody.style.opacity = '0.85'; }
+      document.getElementById('btnSalvarPesagemContainer').style.display = 'none';
+      if (operadorNome || dataHoraStr) document.getElementById('infoPesagemRealizada').textContent = ` por ${operadorNome || 'Operador'} em ${dataHoraStr || ''}`;
+      document.getElementById('lockPesagemMsg').style.display = 'block';
+      ['btn-tab-materias', 'btn-tab-receita', 'btn-tab-vazoes'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.remove('locked'); });
+      if (navegarParaReceita) document.getElementById('btn-tab-receita').click();
     }
 
     // ========================================================================
-    // 4. CARREGAR E GERIR A RECEITA DINÂMICA (Z7_ORDEM + MÓDULO 25 + SZ9)
+    // 4. RECEITA DINÂMICA (DATAS, QTD USADA, PUXADA, LAB, SEGUIR PROCESSO)
     // ========================================================================
     async function carregarReceitaProtheus(op, produto) {
       const tbody = document.getElementById('receitaTbody');
       if (!tbody) return;
-
-      const elCabecalho = document.getElementById('campoCodProd');
-      const prodCabecalho = (elCabecalho && elCabecalho.textContent && elCabecalho.textContent.trim() !== '---')
-        ? elCabecalho.textContent.trim()
-        : (produto || '').trim();
-
-      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;">Carregando receita (SZ7 ordenado por Z7_ORDEM)...</td></tr>`;
-
+      const prodCabecalho = (document.getElementById('campoCodProd').textContent || '').trim() !== '---'
+        ? document.getElementById('campoCodProd').textContent.trim() : (produto || '').trim();
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;">Carregando receita (SZ7)...</td></tr>`;
       try {
-        const query = `op=${encodeURIComponent(op || '')}&produto=${encodeURIComponent(prodCabecalho)}`;
-        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/receita?${query}`, { headers: reqHeaders });
-
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/receita?op=${encodeURIComponent(op || '')}&produto=${encodeURIComponent(prodCabecalho)}`, { headers: reqHeaders });
         if (resp.ok && data.status === 'OK' && data.receita && data.receita.length > 0) {
           RECEITA_ETAPAS = data.receita;
           EXIGE_VAZOES = !!data.exigeVazoes;
           VAZOES_SALVAS = !!data.vazoesSalvas;
+          RETER_PD_RECEITA = (data.reterPD === 'S' || data.reterPD === true || RECEITA_ETAPAS.some(r => r.reterPD === 'S'));
           atualizarPillVazoes();
           renderizarTabelaReceita();
         } else {
-          tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#D55E00;">Nenhuma etapa cadastrada na SZ7 para o produto ${escaparHtml(prodCabecalho)}.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#D55E00;">Nenhuma etapa cadastrada na SZ7 para ${escaparHtml(prodCabecalho)}.</td></tr>`;
         }
-      } catch (e) {
-        console.error("Erro ao puxar Receita SZ7:", e);
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#D55E00;">Erro de comunicação com o REST do Protheus (SZ7).</td></tr>`;
-      }
+      } catch (e) { tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#D55E00;">Erro ao carregar receita SZ7.</td></tr>`; }
     }
 
     function formatarTextoAtencaoComProporcional(etapa) {
       let textoBase = etapa.atenOrig || etapa.aten || "";
       if (etapa.tipo === 'M' && textoBase.includes('[99]')) {
         const compKey = (etapa.comp || "").trim();
-        let kgBase = (PESOS_SEPARADOS_Z6[compKey] !== undefined && PESOS_SEPARADOS_Z6[compKey] > 0)
-          ? PESOS_SEPARADOS_Z6[compKey]
-          : (etapa.kgBaseZ6 || 0);
-
-        if (!kgBase || kgBase <= 0) {
-          const trPesagem = document.querySelector(`#pesagemTbody tr[data-prod="${compKey}"]`);
-          if (trPesagem) {
-            const inpPeso = trPesagem.querySelector('.inp-peso');
-            const valDigitado = inpPeso && inpPeso.value ? inpPeso.value : trPesagem.getAttribute('data-kgprev');
-            kgBase = parseNumBR(valDigitado || "0");
-          }
-        }
-
+        let kgBase = (PESOS_SEPARADOS_Z6[compKey] > 0) ? PESOS_SEPARADOS_Z6[compKey] : (etapa.kgBaseZ6 || 0);
         let percRaw = parseNumBR(etapa.perc || "0");
         let fator = percRaw > 1 ? (percRaw / 100) : percRaw;
         const kgProporcional = kgBase * fator;
-
-        if (kgProporcional > 0) {
-          const valorFmt = kgProporcional.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-          return textoBase.replace('[99]', `<span class="qtd-destaque">${valorFmt}</span>`);
-        }
+        if (kgProporcional > 0) return textoBase.replace('[99]', `<span class="qtd-destaque">${formatNumBR(kgProporcional, 4)}</span>`);
       }
       return textoBase;
     }
@@ -1349,30 +1177,26 @@
     function atualizarTextosProporcionaisReceita() {
       RECEITA_ETAPAS.forEach((etapa, idx) => {
         const elAten = document.getElementById(`rec-aten-${idx}`);
-        if (elAten) {
-          elAten.innerHTML = formatarTextoAtencaoComProporcional(etapa);
-        }
+        if (elAten) elAten.innerHTML = formatarTextoAtencaoComProporcional(etapa);
       });
     }
 
     function montarHtmlPainelCQ(etapa, index) {
-      const liberado = !!etapa.cqLiberado;
-      const reprovado = !!etapa.cqReprovado;
+      const liberado = !!etapa.cqLiberado, reprovado = !!etapa.cqReprovado;
       const statusCQ = (etapa.cqStatus || 'AGUARDANDO').toUpperCase();
       const ajuste = etapa.cqAjusteAtivo;
       const hist = Array.isArray(etapa.cqHistorico) ? etapa.cqHistorico : [];
 
       let msgHtml = '';
       if (liberado) {
-        const ldo = etapa.cqLaudo ? ` — Laudo: <strong>${escaparHtml(etapa.cqLaudo)}</strong> ${etapa.cqDescLaudo ? '(' + escaparHtml(etapa.cqDescLaudo) + ')' : ''}` : '';
-        msgHtml = `✓ INSPEÇÃO LIBERADA PELA QUALIDADE (MÓDULO 25)${ldo}. Sequência seguinte destravada.`;
+        const ldo = etapa.cqLaudo ? ` — Laudo: <strong>${escaparHtml(etapa.cqLaudo)}</strong>` : '';
+        msgHtml = `✓ SEGUIR PROCESSO — LIBERADO PELA QUALIDADE (MÓDULO 25)${ldo}.`;
       } else if (reprovado) {
-        msgHtml = `⛔ INSPEÇÃO REPROVADA PELA QUALIDADE (${escaparHtml(etapa.cqLaudo || 'Reprovado')}). A produção permanece bloqueada.`;
+        msgHtml = `⛔ INSPEÇÃO REPROVADA PELA QUALIDADE (${escaparHtml(etapa.cqLaudo || 'Reprovado')}).`;
       } else if (statusCQ === 'AJUSTE' && ajuste) {
-        msgHtml = `⚗️ AJUSTE SOLICITADO PELA QUALIDADE (Rodada ${escaparHtml(ajuste.rodada || etapa.cqRodada || '001')}) — Execute o ajuste abaixo para liberar nova coleta.`;
+        msgHtml = `⚗️ AJUSTE SOLICITADO PELA QUALIDADE (Rodada ${escaparHtml(ajuste.rodada || '001')}) — Execute o ajuste abaixo.`;
       } else {
-        const rodTxt = etapa.cqRodada ? ` (Rodada ${escaparHtml(etapa.cqRodada)} em análise)` : '';
-        msgHtml = `🔒 PARA SEGUIR, AGUARDE A LIBERAÇÃO DA QUALIDADE (MÓDULO 25)${rodTxt}.`;
+        msgHtml = `🔒 PARA SEGUIR, AGUARDE A LIBERAÇÃO DA QUALIDADE (MÓDULO 25).`;
       }
 
       let ajusteHtml = '';
@@ -1382,19 +1206,13 @@
           <div class="cq-ajuste-card" onclick="event.stopPropagation()">
             <div class="cq-ajuste-grid">
               <div class="cq-ajuste-info">
-                <div style="font-weight:800; color:#c2410c; margin-bottom:2px;">INSTRUÇÃO DE AJUSTE DE MATÉRIA-PRIMA (CQ → PRODUÇÃO)</div>
-                <div><strong>MP:</strong> <code>${escaparHtml(ajuste.produtoMp)}</code> — ${escaparHtml(ajuste.nomeMp || '')}</div>
-                <div><strong>Lote MP:</strong> <span style="color:#b45309; font-weight:800;">${escaparHtml(ajuste.lote || 'S/ Lote')}</span> &nbsp;|&nbsp; <strong>Arm./End.:</strong> ${escaparHtml(ajuste.local || '')} ${escaparHtml(ajuste.ender || '')} &nbsp;|&nbsp; <strong>Qtd. Solicitada:</strong> <span class="qtd-destaque">${formatNumBR(qtdSolNum, 3)} KG</span></div>
-                ${ajuste.obs ? `<div style="margin-top:3px; color:#475569;"><strong>Obs. CQ:</strong> ${escaparHtml(ajuste.obs)}</div>` : ''}
+                <div style="font-weight:800; color:#c2410c;">INSTRUÇÃO DE AJUSTE DE MATÉRIA-PRIMA (CQ → PRODUÇÃO)</div>
+                <div><strong>MP:</strong> <code>${escaparHtml(ajuste.produtoMp)}</code> — ${escaparHtml(ajuste.nomeMp || '')} | <strong>Qtd:</strong> <span class="qtd-destaque">${formatNumBR(qtdSolNum, 4)} KG</span></div>
+                ${ajuste.obs ? `<div><strong>Obs. CQ:</strong> ${escaparHtml(ajuste.obs)}</div>` : ''}
               </div>
               <div class="cq-ajuste-form">
-                <div style="display:flex; flex-direction:column; gap:2px;">
-                  <label style="font-size:0.68rem; font-weight:800; color:#9a3412; text-transform:uppercase;">Qtd. Aplicada (KG)</label>
-                  <input type="number" step="0.001" id="inpQtdAjuste_${index}" class="rec-input" style="width:115px; border-color:#D55E00;" value="${qtdSolNum.toFixed(3)}">
-                </div>
-                <button type="button" class="btn-aplicar-ajuste" onclick="confirmarAplicacaoAjusteCQ(${index}, '${escaparHtml(etapa.seq)}', '${escaparHtml(ajuste.rodada || '')}')">
-                  ⚗️ Registrar Ajuste &amp; Baixar Estoque
-                </button>
+                <input type="number" step="0.0001" id="inpQtdAjuste_${index}" class="rec-input" style="width:115px; border-color:#D55E00;" value="${qtdSolNum.toFixed(4)}">
+                <button type="button" class="btn-aplicar-ajuste" onclick="confirmarAplicacaoAjusteCQ(${index}, '${escaparHtml(etapa.seq)}', '${escaparHtml(ajuste.rodada || '')}')">⚗️ Registrar Ajuste</button>
               </div>
             </div>
           </div>
@@ -1403,261 +1221,236 @@
 
       let histHtml = '';
       if (hist.length > 0) {
-        const itensHist = hist.map(h => {
-          const stMap = { A: 'Aguardando Análise', J: 'Ajuste Solicitado', E: 'Ajuste Aplicado (SD3)', L: 'Liberado CQ', R: 'Reprovado CQ' };
-          const stTxt = stMap[h.status] || h.status;
-          const mpTxt = h.produtoMp ? ` • MP: <strong>${escaparHtml(h.produtoMp)}</strong> (Lote ${escaparHtml(h.lote || '-')}) • Sol: ${formatNumBR(h.qtdSolicitada || 0, 3)} KG / Aplic: ${formatNumBR(h.qtdAplicada || 0, 3)} KG` : '';
-          const docTxt = h.docSD3 ? ` • Doc SD3: <code>${escaparHtml(h.docSD3)}</code>` : '';
-          return `<div class="cq-hist-item"><span><strong>Rod. ${escaparHtml(h.rodada)}</strong> — ${stTxt}${mpTxt}${docTxt}</span><span style="color:#64748b;">${escaparHtml(h.dataHoraProd || h.dataHoraCQ || '')}</span></div>`;
-        }).join('');
-        histHtml = `<div class="cq-hist-list" onclick="event.stopPropagation()"><div style="font-weight:800; font-size:0.72rem; color:#475569; text-transform:uppercase; margin-bottom:4px;">Histórico de Correções &amp; Análises (SZ9)</div>${itensHist}</div>`;
+        const itensHist = hist.map(h => `<div class="cq-hist-item"><span><strong>Rod. ${escaparHtml(h.rodada)}</strong> — ${escaparHtml(h.status)} ${h.produtoMp ? `• MP: ${escaparHtml(h.produtoMp)}` : ''}</span><span>${escaparHtml(h.dataHoraProd || h.dataHoraCQ || '')}</span></div>`).join('');
+        histHtml = `<div class="cq-hist-list" onclick="event.stopPropagation()">${itensHist}</div>`;
       }
 
-      return `
-        <div class="cq-panel-box">
-          <div class="cq-panel-top">
-            <div class="cq-msg-principal">${msgHtml}</div>
-            <button type="button" class="btn-mini-cq" onclick="event.stopPropagation(); atualizarStatusCQLeve(true)">
-              🔄 Verificar CQ
-            </button>
-          </div>
-          ${ajusteHtml}
-          ${histHtml}
-        </div>
-      `;
+      return `<div class="cq-panel-box"><div class="cq-panel-top"><div class="cq-msg-principal">${msgHtml}</div><button type="button" class="btn-mini-cq" onclick="event.stopPropagation(); atualizarStatusCQLeve(true)">🔄 Verificar CQ</button></div>${ajusteHtml}${histHtml}</div>`;
     }
 
     function renderizarTabelaReceita() {
       const tbody = document.getElementById('receitaTbody');
       if (!tbody) return;
       tbody.innerHTML = "";
+      const dtPadrao = hojeISO();
 
       RECEITA_ETAPAS.forEach((etapa, index) => {
-        const isCQ = isEtapaCQ(etapa);
-
-        if (isCQ) {
-          const cqCls = etapa.cqLiberado
-            ? 'cq-liberado'
-            : (etapa.cqReprovado ? 'cq-reprovado' : (etapa.cqStatus === 'AJUSTE' ? 'cq-ajuste' : ''));
+        if (isEtapaCQ(etapa)) {
+          const cqCls = etapa.cqLiberado ? 'cq-liberado' : (etapa.cqReprovado ? 'cq-reprovado' : (etapa.cqStatus === 'AJUSTE' ? 'cq-ajuste' : ''));
           const badgeCls = etapa.cqLiberado ? 'badge-green' : (etapa.cqStatus === 'AJUSTE' || etapa.cqReprovado ? 'badge-high' : 'badge-cq');
           const statusTxt = etapa.cqLiberado ? 'Finalizado' : (etapa.cqStatus === 'AJUSTE' ? 'Ajuste CQ' : (etapa.cqReprovado ? 'Reprovado CQ' : 'Aguardando CQ'));
-
-          const trCQ = `
+          tbody.insertAdjacentHTML('beforeend', `
             <tr class="receita-row cq-row ${cqCls}" data-index="${index}" data-seq="${escaparHtml(etapa.seq)}" data-ordem="${escaparHtml(etapa.ordem || '')}" data-iscq="S" onclick="selecionarLinhaReceita(${index}, false)">
-              <td style="text-align: center; font-weight: 900; color: #5b21b6;">
-                ${escaparHtml(etapa.seq)}
-                <div style="font-size:0.66rem; color:#64748b; font-weight:700;">#${escaparHtml(etapa.ordem || '')}</div>
-              </td>
-              <td colspan="9" class="cq-panel-cell">
-                <div style="font-weight: 800; color: #0f172a; margin-bottom: 6px;">🛡️ ${escaparHtml(etapa.desc || 'CONTROLE DE QUALIDADE')}</div>
-                ${montarHtmlPainelCQ(etapa, index)}
-              </td>
-              <td style="text-align: center;">
-                <span class="badge-status ${badgeCls} inp-status">${statusTxt}</span>
-              </td>
+              <td style="text-align: center; font-weight: 900; color: #5b21b6;">${escaparHtml(etapa.seq)}<div style="font-size:0.66rem; color:#64748b;">#${escaparHtml(etapa.ordem || '')}</div></td>
+              <td colspan="9" class="cq-panel-cell"><div style="font-weight: 800; color: #0f172a; margin-bottom: 6px;">🛡️ ${escaparHtml(etapa.desc || 'CONTROLE DE QUALIDADE')}</div>${montarHtmlPainelCQ(etapa, index)}</td>
+              <td style="text-align: center;"><span class="badge-status ${badgeCls} inp-status">${statusTxt}</span></td>
             </tr>
-          `;
-          tbody.insertAdjacentHTML('beforeend', trCQ);
+          `);
           return;
         }
 
         const temAlerta = (etapa.alert && etapa.alert.trim() !== "");
-        const textoAtenHTML = formatarTextoAtencaoComProporcional(etapa);
         const statusAtual = etapa.status || "Pendente";
         const badgeCls = statusAtual === "Finalizado" ? "badge-ok" : (statusAtual === "Em Curso" ? "badge-run" : (temAlerta ? "badge-high" : "badge-wait"));
+        const dtIniVal = etapa.dtIni || dtPadrao;
+        const dtFimVal = etapa.dtFim || dtIniVal;
+        const prepHtml = (etapa.preparacao && etapa.preparacao.trim() !== '') ? `<div><span class="prep-tag-mini">💧 Preparação: ${escaparHtml(etapa.preparacao)}</span></div>` : '';
 
-        const topoFmt = etapa.topo !== "" && !isNaN(parseFloat(etapa.topo)) ? parseFloat(etapa.topo).toFixed(1) : "";
-        const fundoFmt = etapa.fundo !== "" && !isNaN(parseFloat(etapa.fundo)) ? parseFloat(etapa.fundo).toFixed(1) : "";
-        const pressFmt = etapa.press !== "" && !isNaN(parseFloat(etapa.press)) ? parseFloat(etapa.press).toFixed(2) : "";
-        const velocFmt = etapa.veloc !== "" && !isNaN(parseFloat(etapa.veloc)) ? parseFloat(etapa.veloc).toFixed(1) : "";
-        const corrFmt = etapa.corr !== "" && !isNaN(parseFloat(etapa.corr)) ? parseFloat(etapa.corr).toFixed(1) : "";
-        const prepHtml = (etapa.tipo === 'M' && etapa.preparacao && etapa.preparacao.trim() !== '')
-          ? `<div><span class="prep-tag-mini">💧 Preparação: ${escaparHtml(etapa.preparacao)}</span></div>`
-          : '';
+        // Campo Qtd. Usada + Botão Puxada para etapas de Material (M)
+        const matControlsHtml = (etapa.tipo === 'M') ? `
+          <div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;" onclick="event.stopPropagation()">
+            <label style="font-size:0.72rem; font-weight:800; color:#334155;">Qtd. Usada:</label>
+            <input type="number" step="0.0001" class="rec-input inp-qtd-usada" style="width:98px; height:32px;" value="${escaparHtml(etapa.qtdUsada || '')}" placeholder="0.0000" oninput="RECEITA_ETAPAS[${index}].qtdUsada = this.value" onblur="formatarDecimalCampo(this, 4)">
+            <button type="button" class="btn-mini-cq" style="height:32px; border-color:#0072B2; color:#0072B2;" onclick="abrirModalPuxada(${index})">
+              ⚖️ Puxada ${etapa.puxada && etapa.puxada.fechado ? '✓' : ''}
+            </button>
+          </div>
+        ` : '';
 
-        const tr = `
+        tbody.insertAdjacentHTML('beforeend', `
           <tr class="receita-row ${temAlerta ? 'alert-row' : ''}" data-index="${index}" data-seq="${escaparHtml(etapa.seq)}" data-ordem="${escaparHtml(etapa.ordem || '')}" data-iscq="N" onclick="selecionarLinhaReceita(${index}, false)">
-            <td style="text-align: center; font-weight: 800; color: ${temAlerta ? '#D55E00' : '#0f172a'};">
-              ${escaparHtml(etapa.seq)}
-              <div style="font-size:0.66rem; color:#94a3b8; font-weight:700;">#${escaparHtml(etapa.ordem || '')}</div>
-            </td>
+            <td style="text-align: center; font-weight: 800;">${escaparHtml(etapa.seq)}<div style="font-size:0.66rem; color:#94a3b8;">#${escaparHtml(etapa.ordem || '')}</div></td>
             <td>
               <div style="font-weight: 800; color: #0f172a;">${escaparHtml(etapa.desc)}</div>
-              <div id="rec-aten-${index}" style="font-size: 0.80rem; color: ${temAlerta ? '#D55E00' : '#475569'}; font-weight: 600;">${textoAtenHTML}</div>
+              <div id="rec-aten-${index}" style="font-size: 0.80rem; color: ${temAlerta ? '#D55E00' : '#475569'}; font-weight: 600;">${formatarTextoAtencaoComProporcional(etapa)}</div>
               ${prepHtml}
+              ${matControlsHtml}
             </td>
             <td style="text-align: center;">
-              <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="calcularTempoTotalLinha(this, ${index})">
+              <div class="dt-hr-stack">
+                <input type="date" class="rec-input rec-date inp-dtini" value="${escaparHtml(dtIniVal)}" oninput="calcularTempoTotalLinha(this, ${index})">
+                <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="calcularTempoTotalLinha(this, ${index})">
+              </div>
             </td>
             <td style="text-align: center;">
-              <input type="time" class="rec-input rec-time inp-hrfim" value="${escaparHtml(etapa.hrFim || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="calcularTempoTotalLinha(this, ${index})">
+              <div class="dt-hr-stack">
+                <input type="date" class="rec-input rec-date inp-dtfim" value="${escaparHtml(dtFimVal)}" oninput="calcularTempoTotalLinha(this, ${index})">
+                <input type="time" class="rec-input rec-time inp-hrfim" value="${escaparHtml(etapa.hrFim || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="calcularTempoTotalLinha(this, ${index})">
+              </div>
             </td>
-            <td style="text-align: center;">
-              <input type="text" class="rec-input rec-total inp-total" value="${escaparHtml(etapa.total || '--:--')}" readonly tabindex="-1">
-            </td>
-            <td style="text-align: right;">
-              <input type="number" step="0.1" class="rec-input inp-topo" placeholder="0.0" value="${topoFmt}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)">
-            </td>
-            <td style="text-align: right;">
-              <input type="number" step="0.1" class="rec-input inp-fundo" placeholder="0.0" value="${fundoFmt}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)">
-            </td>
-            <td style="text-align: right;">
-              <input type="number" step="0.01" class="rec-input inp-press" placeholder="0.00" value="${pressFmt}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 2)">
-            </td>
-            <td style="text-align: right;">
-              <input type="number" step="0.1" class="rec-input inp-veloc" placeholder="0.0" value="${velocFmt}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)">
-            </td>
-            <td style="text-align: right;">
-              <input type="number" step="0.1" class="rec-input inp-corr" placeholder="0.0" value="${corrFmt}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)">
-            </td>
-            <td style="text-align: center;">
-              <span class="badge-status ${badgeCls} inp-status" onclick="alternarStatusEtapa(event, this, ${index})">${statusAtual}</span>
-            </td>
+            <td style="text-align: center;"><input type="text" class="rec-input rec-total inp-total" value="${escaparHtml(etapa.total || '--:--')}" readonly tabindex="-1"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-topo" placeholder="0.0" value="${escaparHtml(etapa.topo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-fundo" placeholder="0.0" value="${escaparHtml(etapa.fundo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
+            <td style="text-align: right;"><input type="number" step="0.01" class="rec-input inp-press" placeholder="0.00" value="${escaparHtml(etapa.press || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 2)"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-veloc" placeholder="0.0" value="${escaparHtml(etapa.veloc || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-corr" placeholder="0.0" value="${escaparHtml(etapa.corr || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
+            <td style="text-align: center;"><span class="badge-status ${badgeCls} inp-status" onclick="alternarStatusEtapa(event, this, ${index})">${statusAtual}</span></td>
           </tr>
-        `;
-        tbody.insertAdjacentHTML('beforeend', tr);
+        `);
       });
 
       atualizarEstadoBloqueioLinhasReceita();
-
-      if (RECEITA_ETAPAS.length > 0) {
-        selecionarLinhaReceita(0, false, true);
-      }
+      if (RECEITA_ETAPAS.length > 0) selecionarLinhaReceita(0, false, true);
     }
 
-    // Reconsulta leve do status CQ (Módulo 25 + SZ9) sem perder inputs já digitados na tela
+    // ========================================================================
+    // POPUP PUXADA, SOLICITAR MP E ACIONAR LABORATÓRIO
+    // ========================================================================
+    function abrirModalPuxada(idx) {
+      const et = RECEITA_ETAPAS[idx];
+      if (!et) return;
+      IDX_PUXADA_ATUAL = idx;
+      const compKey = (et.comp || '').trim();
+      const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
+      const pux = et.puxada || {};
+
+      document.getElementById('puxCodProd').value = compKey;
+      document.getElementById('puxQtdForm').value = (parseFloat(et.kgBaseZ6 || 0)).toFixed(4);
+      document.getElementById('puxTotalLote').value = recebido.toFixed(4);
+      document.getElementById('puxPesoBruto').value = pux.bruto !== undefined ? pux.bruto : '';
+      document.getElementById('puxTara').value = pux.tara !== undefined ? pux.tara : '';
+      document.getElementById('puxFechado').checked = !!pux.fechado;
+      calcularPesoLiquidoPuxada();
+      document.getElementById('modalPuxada').style.display = 'flex';
+    }
+
+    function calcularPesoLiquidoPuxada() {
+      const bruto = parseNumBR(document.getElementById('puxPesoBruto').value) || 0;
+      const tara = parseNumBR(document.getElementById('puxTara').value) || 0;
+      document.getElementById('puxPesoLiq').value = Math.max(0, bruto - tara).toFixed(4);
+    }
+
+    function salvarDadosPuxada() {
+      if (IDX_PUXADA_ATUAL === null) return;
+      const et = RECEITA_ETAPAS[IDX_PUXADA_ATUAL];
+      const bruto = parseNumBR(document.getElementById('puxPesoBruto').value) || 0;
+      const tara = parseNumBR(document.getElementById('puxTara').value) || 0;
+      const liq = Math.max(0, bruto - tara);
+      const fechado = document.getElementById('puxFechado').checked;
+
+      et.puxada = { bruto, tara, liquido: liq, fechado };
+      et.qtdUsada = liq.toFixed(4);
+      const tr = document.querySelector(`#receitaTbody tr[data-index="${IDX_PUXADA_ATUAL}"]`);
+      if (tr && tr.querySelector('.inp-qtd-usada')) tr.querySelector('.inp-qtd-usada').value = et.qtdUsada;
+      document.getElementById('modalPuxada').style.display = 'none';
+    }
+
+    function fecharModalPuxada() { document.getElementById('modalPuxada').style.display = 'none'; }
+
+    function abrirModalSolicitarMP() {
+      document.getElementById('solMpCod').value = '';
+      document.getElementById('solMpQtd').value = '';
+      document.getElementById('solMpLote').value = '';
+      document.getElementById('solMpObs').value = '';
+      document.getElementById('modalSolicitarMP').style.display = 'flex';
+    }
+    function fecharModalSolicitarMP() { document.getElementById('modalSolicitarMP').style.display = 'none'; }
+
+    async function enviarSolicitacaoMP() {
+      const produtoMp = document.getElementById('solMpCod').value.trim().toUpperCase();
+      const quantidade = parseNumBR(document.getElementById('solMpQtd').value) || 0;
+      const lote = document.getElementById('solMpLote').value.trim();
+      const local = document.getElementById('solMpLocal').value.trim() || '01';
+      const obs = document.getElementById('solMpObs').value.trim();
+
+      if (!produtoMp || quantidade <= 0) {
+        mostrarAlerta("Informe o Código do Produto e uma Quantidade maior que zero.", "error");
+        return;
+      }
+      try {
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/solicitar_mp`, {
+          method: 'POST', headers: reqHeaders,
+          body: JSON.stringify({ op: currentOP, produtoMp, quantidade, lote, local, obs, operador: USUARIO_LOGADO })
+        });
+        if (res.status !== 'OK') throw new Error(res.detalhe || res.mensagem);
+        fecharModalSolicitarMP();
+        await carregarPesagemProtheus(currentOP, true);
+        mostrarAlerta(res.mensagem, "success", "✓ Novo Empenho Incluído (SD4 + Teams)");
+      } catch (e) { mostrarAlerta("Erro ao solicitar MP: " + e.message, "error"); }
+    }
+
+    function abrirModalAcionarLab() {
+      document.getElementById('txtMotivoLab').value = '';
+      document.getElementById('modalAcionarLab').style.display = 'flex';
+    }
+    function fecharModalAcionarLab() { document.getElementById('modalAcionarLab').style.display = 'none'; }
+
+    async function enviarAcionamentoLab() {
+      const motivo = document.getElementById('txtMotivoLab').value.trim();
+      if (!motivo) { mostrarAlerta("Informe o motivo do acionamento do Laboratório.", "error"); return; }
+      try {
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/acionar_lab`, {
+          method: 'POST', headers: reqHeaders,
+          body: JSON.stringify({ op: currentOP, seq: 'LAB', motivo, operador: USUARIO_LOGADO })
+        });
+        if (res.status !== 'OK') throw new Error(res.mensagem);
+        TRAVA_LAB_AVULSA = true;
+        fecharModalAcionarLab();
+        atualizarEstadoBloqueioLinhasReceita();
+        mostrarAlerta(res.mensagem, "error", "🧪 Laboratório Acionado — Processo Travado");
+      } catch (e) { mostrarAlerta("Erro ao acionar laboratório: " + e.message, "error"); }
+    }
+
+    // ========================================================================
+    // STATUS CQ, BLOQUEIO SEQUENCIAL E CÁLCULO DE TEMPO MULTI-DIA
+    // ========================================================================
     async function atualizarStatusCQLeve(exibirFeedback = false) {
       if (!currentOP) return;
       try {
         const { resp, data } = await fetchJsonProtheus(`${API_BASE}/cq_status?op=${encodeURIComponent(currentOP)}`, { headers: reqHeaders });
         if (!resp.ok || data.status !== 'OK' || !data.etapas) return;
-
-        let mudouAlgo = false;
-        let algumaLiberou = false;
-
+        let mudou = false, liberou = false;
         RECEITA_ETAPAS.forEach((et, idx) => {
           if (!isEtapaCQ(et)) return;
-          const key = String(et.seq || '').toUpperCase();
-          const info = data.etapas[key];
+          const info = data.etapas[String(et.seq || '').toUpperCase()];
           if (!info) return;
-
-          const eraLib = !!et.cqLiberado;
-          const stAnt = et.cqStatus || '';
-          const rodAnt = et.cqRodada || '';
-          const histAnt = JSON.stringify(et.cqHistorico || []);
-
-          et.cqLiberado = !!info.liberado;
-          et.cqReprovado = !!info.reprovado;
-          et.cqStatus = info.statusCQ || 'AGUARDANDO';
-          et.cqLaudo = info.laudo || '';
-          et.cqDescLaudo = info.descLaudo || '';
-          et.cqRodada = info.rodada || '';
-          et.cqAjusteAtivo = info.ajusteAtivo || null;
-          et.cqHistorico = info.historico || [];
+          if (!et.cqLiberado && info.liberado) liberou = true;
+          et.cqLiberado = !!info.liberado; et.cqReprovado = !!info.reprovado;
+          et.cqStatus = info.statusCQ || 'AGUARDANDO'; et.cqLaudo = info.laudo || '';
+          et.cqAjusteAtivo = info.ajusteAtivo || null; et.cqHistorico = info.historico || [];
           et.status = et.cqLiberado ? 'Finalizado' : (et.cqStatus === 'AJUSTE' ? 'Ajuste CQ' : (et.cqReprovado ? 'Reprovado CQ' : 'Aguardando CQ'));
-
-          if (!eraLib && et.cqLiberado) algumaLiberou = true;
-          if (eraLib !== et.cqLiberado || stAnt !== et.cqStatus || rodAnt !== et.cqRodada || histAnt !== JSON.stringify(et.cqHistorico)) {
-            mudouAlgo = true;
-            // Atualiza apenas a linha CQ no DOM preservando todos os inputs das outras linhas
-            const trCQ = document.querySelector(`#receitaTbody tr[data-index="${idx}"]`);
-            if (trCQ) {
-              trCQ.classList.remove('cq-liberado', 'cq-ajuste', 'cq-reprovado');
-              if (et.cqLiberado) trCQ.classList.add('cq-liberado');
-              else if (et.cqReprovado) trCQ.classList.add('cq-reprovado');
-              else if (et.cqStatus === 'AJUSTE') trCQ.classList.add('cq-ajuste');
-
-              const cell = trCQ.querySelector('.cq-panel-cell');
-              if (cell) {
-                cell.innerHTML = `<div style="font-weight: 800; color: #0f172a; margin-bottom: 6px;">🛡️ ${escaparHtml(et.desc || 'CONTROLE DE QUALIDADE')}</div>${montarHtmlPainelCQ(et, idx)}`;
-              }
-              const badge = trCQ.querySelector('.inp-status');
-              if (badge) {
-                badge.className = `badge-status ${et.cqLiberado ? 'badge-green' : (et.cqStatus === 'AJUSTE' || et.cqReprovado ? 'badge-high' : 'badge-cq')} inp-status`;
-                badge.textContent = et.status;
-              }
-            }
-          }
+          mudou = true;
         });
-
-        if (mudouAlgo) {
-          atualizarEstadoBloqueioLinhasReceita();
-        }
-
+        if (mudou) renderizarTabelaReceita();
         if (exibirFeedback) {
-          if (algumaLiberou) {
-            mostrarAlerta("Qualidade liberada no Módulo 25! A próxima etapa da receita já está destravada.", "success", "✓ Qualidade Liberada");
-          } else if (mudouAlgo) {
-            mostrarAlerta("Status da Qualidade atualizado! Verifique a instrução exibida na etapa de CQ.", "success", "🔄 Status CQ Atualizado");
-          } else {
-            mostrarAlerta("A inspeção ainda aguarda liberação da Qualidade no Módulo 25.", "error", "🔒 Aguardando Qualidade");
-          }
+          mostrarAlerta(liberou ? "SEGUIR PROCESSO — Qualidade liberada no Módulo 25!" : "A inspeção ainda aguarda liberação da Qualidade.", liberou ? "success" : "error");
         }
-      } catch (e) {
-        console.error("Erro ao consultar /cq_status:", e);
-      }
+      } catch (e) {}
     }
 
     async function confirmarAplicacaoAjusteCQ(idx, seqCQ, rodada) {
-      const inp = document.getElementById(`inpQtdAjuste_${idx}`);
-      const qtd = parseNumBR(inp ? inp.value : '0');
-      if (isNaN(qtd) || qtd <= 0) {
-        mostrarAlerta("Informe uma Quantidade Aplicada (KG) maior que zero para registrar o ajuste e baixar o estoque.", "error", "⚠️ Quantidade Inválida");
-        return;
-      }
-
-      mostrarAlerta(
-        `Confirma a aplicação de ${formatNumBR(qtd, 3)} KG para o ajuste da etapa ${seqCQ}?\n\nO sistema fará automaticamente:\n1) Registro na OP e histórico de correções (SZ9);\n2) Baixa oficial no estoque contra a OP (MATA241 / SD3);\n3) Notificação automática à Qualidade para nova coleta.`,
-        "success",
-        "⚗️ Confirmar Ajuste e Baixa de Estoque",
-        async () => {
-          try {
-            const { data: res } = await fetchJsonProtheus(`${API_BASE}/cq_aplicar_ajuste`, {
-              method: 'POST',
-              headers: reqHeaders,
-              body: JSON.stringify({
-                op: currentOP,
-                seq: seqCQ,
-                rodada: rodada,
-                qtdAplicada: qtd,
-                operador: USUARIO_LOGADO
-              })
-            });
-
-            if (res.status !== 'OK') {
-              throw new Error(res.mensagem || "Falha ao aplicar ajuste.");
-            }
-
-            await atualizarStatusCQLeve(false);
-            mostrarAlerta(res.mensagem, "success", "✓ Ajuste Aplicado e Reanálise Solicitada");
-          } catch (e) {
-            mostrarAlerta("Erro ao registrar ajuste de MP: " + e.message, "error", "⚠️ Falha no Ajuste");
-          }
-        },
-        "Cancelar",
-        null,
-        "✓ Confirmar e Baixar Estoque"
-      );
+      const qtd = parseNumBR(document.getElementById(`inpQtdAjuste_${idx}`).value);
+      if (isNaN(qtd) || qtd <= 0) { mostrarAlerta("Informe quantidade > 0.", "error"); return; }
+      try {
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/cq_aplicar_ajuste`, {
+          method: 'POST', headers: reqHeaders,
+          body: JSON.stringify({ op: currentOP, seq: seqCQ, rodada, qtdAplicada: qtd, operador: USUARIO_LOGADO })
+        });
+        if (res.status !== 'OK') throw new Error(res.mensagem);
+        await atualizarStatusCQLeve(false);
+        mostrarAlerta(res.mensagem, "success", "✓ Ajuste Aplicado");
+      } catch (e) { mostrarAlerta("Erro no ajuste: " + e.message, "error"); }
     }
 
     function validarEtapaAnteriorConcluida(index) {
+      if (TRAVA_LAB_AVULSA) return { ok: false, isCQ: true, indexPendente: 0, seqPendente: 'LAB' };
       if (index <= 0) return { ok: true };
-
       const linhas = document.querySelectorAll('#receitaTbody .receita-row');
       for (let i = 0; i < index; i++) {
         const trAnt = linhas[i];
         if (!trAnt) continue;
-        const statusAnt = trAnt.querySelector('.inp-status').innerText.trim();
-        const seqAnt = trAnt.getAttribute('data-seq');
-        const isCQAnt = trAnt.getAttribute('data-iscq') === 'S';
-
-        if (statusAnt !== "Finalizado") {
-          return {
-            ok: false,
-            isCQ: isCQAnt,
-            indexPendente: i,
-            seqPendente: seqAnt
-          };
+        if (trAnt.querySelector('.inp-status').innerText.trim() !== "Finalizado") {
+          return { ok: false, isCQ: trAnt.getAttribute('data-iscq') === 'S', indexPendente: i, seqPendente: trAnt.getAttribute('data-seq') };
         }
       }
       return { ok: true };
@@ -1665,76 +1458,41 @@
 
     function atualizarEstadoBloqueioLinhasReceita() {
       const linhas = document.querySelectorAll('#receitaTbody .receita-row');
-      let anteriorFinalizada = true;
-      let etapaCQBloqueando = null;
-      let todasFinalizadas = linhas.length > 0;
+      let anteriorFinalizada = !TRAVA_LAB_AVULSA, etapaCQBloqueando = null, todasFinalizadas = linhas.length > 0 && !TRAVA_LAB_AVULSA;
 
       linhas.forEach((tr, idx) => {
         const isCQ = tr.getAttribute('data-iscq') === 'S';
         const st = tr.querySelector('.inp-status').innerText.trim();
-
-        if (idx === 0 || anteriorFinalizada) {
-          tr.classList.remove('row-locked');
-        } else {
-          tr.classList.add('row-locked');
-        }
-
-        if (anteriorFinalizada && isCQ && st !== "Finalizado" && !etapaCQBloqueando) {
-          etapaCQBloqueando = RECEITA_ETAPAS[idx];
-        }
-
-        if (st !== "Finalizado") {
-          anteriorFinalizada = false;
-          todasFinalizadas = false;
-        }
+        tr.classList.toggle('row-locked', !(idx === 0 && !TRAVA_LAB_AVULSA) && !anteriorFinalizada);
+        if (anteriorFinalizada && isCQ && st !== "Finalizado" && !etapaCQBloqueando) etapaCQBloqueando = RECEITA_ETAPAS[idx];
+        if (st !== "Finalizado") { anteriorFinalizada = false; todasFinalizadas = false; }
       });
 
-      // Atualiza Banner explícito de espera da Qualidade no topo da Aba Receita
       const bannerCQ = document.getElementById('cqWaitBanner');
-      const tituloCQ = document.getElementById('cqWaitTitulo');
-      const textoCQ = document.getElementById('cqWaitTexto');
       if (bannerCQ) {
-        if (etapaCQBloqueando) {
+        if (TRAVA_LAB_AVULSA) {
+          bannerCQ.style.display = 'flex'; bannerCQ.className = 'cq-wait-banner cq-ajuste';
+          document.getElementById('cqWaitTitulo').textContent = '🧪 LABORATÓRIO ACIONADO PELA PRODUÇÃO — PROCESSO TRAVADO';
+          document.getElementById('cqWaitTexto').textContent = 'Aguarde o retorno do Laboratório / entrega do novo material e confirmação na pesagem para destravar.';
+        } else if (etapaCQBloqueando) {
           bannerCQ.style.display = 'flex';
-          if (etapaCQBloqueando.cqStatus === 'AJUSTE') {
-            bannerCQ.className = 'cq-wait-banner cq-ajuste';
-            tituloCQ.textContent = `⚗️ ETAPA ${etapaCQBloqueando.seq}: AJUSTE SOLICITADO PELA QUALIDADE`;
-            textoCQ.textContent = `A Qualidade solicitou um ajuste de matéria-prima na etapa ${etapaCQBloqueando.seq}. Registre o ajuste abaixo para liberar a nova análise e destravar a sequência.`;
-          } else {
-            bannerCQ.className = 'cq-wait-banner';
-            tituloCQ.textContent = `🔒 ETAPA ${etapaCQBloqueando.seq}: PARA SEGUIR, AGUARDE A LIBERAÇÃO DA QUALIDADE`;
-            textoCQ.textContent = `A coleta foi sinalizada ao Controle de Qualidade (Módulo 25). Todas as etapas seguintes permanecem bloqueadas até a aprovação do laudo.`;
-          }
+          bannerCQ.className = etapaCQBloqueando.cqStatus === 'AJUSTE' ? 'cq-wait-banner cq-ajuste' : 'cq-wait-banner';
+          document.getElementById('cqWaitTitulo').textContent = `🔒 ETAPA ${etapaCQBloqueando.seq}: AGUARDANDO LIBERAÇÃO DA QUALIDADE`;
+          document.getElementById('cqWaitTexto').textContent = `Todas as etapas seguintes permanecem bloqueadas até a liberação (SEGUIR PROCESSO).`;
         } else {
           bannerCQ.style.display = 'none';
         }
       }
 
-      // Exibe botão de encerrar OP no rodapé quando 100% da receita estiver finalizada
       const btnEncerrar = document.getElementById('btnEncerrarOPFooter');
-      if (btnEncerrar) {
-        btnEncerrar.style.display = (todasFinalizadas && (ABA_ATIVA === 'aba-receita' || ABA_ATIVA === 'aba-vazoes')) ? 'inline-flex' : 'none';
-      }
+      if (btnEncerrar) btnEncerrar.style.display = (todasFinalizadas && (ABA_ATIVA === 'aba-receita' || ABA_ATIVA === 'aba-vazoes')) ? 'inline-flex' : 'none';
     }
 
     function aoFocarCampoReceita(evt, index) {
       const validacao = validarEtapaAnteriorConcluida(index);
       if (!validacao.ok) {
         evt.target.blur();
-        selecionarLinhaReceita(validacao.indexPendente, false, true);
-        if (validacao.isCQ) {
-          mostrarAlerta(
-            `Para seguir além da etapa ${validacao.seqPendente}, você deve aguardar a liberação da Qualidade (Módulo 25).`,
-            "error",
-            "🔒 Aguardando Liberação da Qualidade"
-          );
-        } else {
-          mostrarAlerta(
-            `Não é permitido apontar a etapa ${RECEITA_ETAPAS[index].seq} antes de concluir a etapa anterior (Etapa ${validacao.seqPendente}).`,
-            "error",
-            "⚠️ Sequência Obrigatória"
-          );
-        }
+        mostrarAlerta(validacao.isCQ ? "Processo travado aguardando Qualidade / Laboratório." : `Conclua primeiro a Etapa ${validacao.seqPendente}.`, "error");
         return false;
       }
       selecionarLinhaReceita(index, true, false);
@@ -1742,740 +1500,344 @@
     }
 
     function selecionarLinhaReceita(index, iniciouDigitacao = false, silencioso = false) {
-      const etapa = RECEITA_ETAPAS[index];
-      if (!etapa) return;
-
-      if (!silencioso && index > 0) {
-        const validacao = validarEtapaAnteriorConcluida(index);
-        if (!validacao.ok) {
-          if (validacao.isCQ) {
-            mostrarAlerta(
-              `Para seguir para a etapa ${etapa.seq}, aguarde a liberação da Qualidade na etapa ${validacao.seqPendente} (Módulo 25).`,
-              "error",
-              "🔒 Aguardando Liberação da Qualidade"
-            );
-          } else {
-            mostrarAlerta(
-              `Conclua primeiro o apontamento da Etapa ${validacao.seqPendente} (Status: Finalizado) antes de avançar para a Etapa ${etapa.seq}.`,
-              "error",
-              "⚠️ Etapa Anterior Pendente"
-            );
-          }
-          index = validacao.indexPendente;
-        }
-      }
-
       const etapaFoco = RECEITA_ETAPAS[index];
+      if (!etapaFoco) return;
       document.querySelectorAll('#receitaTbody .receita-row').forEach(r => r.classList.remove('selected-row'));
       const row = document.querySelector(`#receitaTbody .receita-row[data-index="${index}"]`);
       if (row) row.classList.add('selected-row');
-
-      const lblEtapa = document.getElementById('lblEtapaSelecionada');
-      if (lblEtapa) lblEtapa.textContent = `Etapa ${etapaFoco.seq} - ${etapaFoco.desc}`;
-
+      document.getElementById('lblEtapaSelecionada').textContent = `Etapa ${etapaFoco.seq} - ${etapaFoco.desc}`;
       atualizarEPIsDaSequencia(etapaFoco);
-
-      const banner = document.getElementById('receitaAlertBanner');
-      const tituloBanner = document.getElementById('receitaAlertTitulo');
-      const textoBanner = document.getElementById('receitaAlertTexto');
-      const textoAlerta = (etapaFoco.alert || "").trim();
-
-      if (textoAlerta !== "") {
-        if (tituloBanner) tituloBanner.textContent = `ATENÇÃO CRÍTICA DA ETAPA ${etapaFoco.seq} - ${etapaFoco.desc}`;
-        if (textoBanner) textoBanner.textContent = textoAlerta;
-        if (banner) banner.style.display = 'flex';
-
-        if (!silencioso && !ALERTAS_JA_EXIBIDOS[etapaFoco.seq]) {
-          ALERTAS_JA_EXIBIDOS[etapaFoco.seq] = true;
-          mostrarAlerta(textoAlerta, 'error', `⚠️ ATENÇÃO CRÍTICA - ETAPA ${etapaFoco.seq}`);
-        }
-      } else {
-        if (banner) banner.style.display = 'none';
-      }
-    }
-
-    function verificarNotificacaoAutomaticaCQ(indexFinalizado) {
-      const prox = RECEITA_ETAPAS[indexFinalizado + 1];
-      if (prox && isEtapaCQ(prox) && !prox.cqLiberado) {
-        // Salva automaticamente em segundo plano para disparar U_CQREGCOL + Teams Qualidade sem ação do usuário
-        salvarReceitaEmTela(true).then(() => {
-          atualizarStatusCQLeve(false);
-        });
-      }
     }
 
     function calcularTempoTotalLinha(inputEl, index) {
-      const validacao = validarEtapaAnteriorConcluida(index);
-      if (!validacao.ok) {
-        inputEl.value = "";
-        inputEl.blur();
-        mostrarAlerta(
-          validacao.isCQ
-            ? `Para seguir além da etapa ${validacao.seqPendente}, aguarde a liberação da Qualidade (Módulo 25).`
-            : `Conclua a etapa anterior (Etapa ${validacao.seqPendente}) antes de preencher a Etapa ${RECEITA_ETAPAS[index].seq}.`,
-          "error",
-          validacao.isCQ ? "🔒 Aguardando Qualidade" : "⚠️ Sequência Obrigatória"
-        );
-        return;
-      }
-
       const tr = inputEl.closest('tr');
+      const dtIni = tr.querySelector('.inp-dtini').value || hojeISO();
+      const dtFim = tr.querySelector('.inp-dtfim').value || dtIni;
       const hrIni = tr.querySelector('.inp-hrini').value;
       const hrFim = tr.querySelector('.inp-hrfim').value;
       const inpTotal = tr.querySelector('.inp-total');
       const badge = tr.querySelector('.inp-status');
-      const eraFinalizado = badge.innerText.trim() === "Finalizado";
 
-      if (hrIni && !hrFim && !eraFinalizado) {
-        badge.className = "badge-status badge-run inp-status";
-        badge.innerText = "Em Curso";
+      if (hrIni && !hrFim && badge.innerText.trim() !== "Finalizado") {
+        badge.className = "badge-status badge-run inp-status"; badge.innerText = "Em Curso";
       }
-
       if (hrIni && hrFim) {
-        const [h1, m1] = hrIni.split(':').map(Number);
-        const [h2, m2] = hrFim.split(':').map(Number);
-        let diffMin = (h2 * 60 + m2) - (h1 * 60 + m1);
-        if (diffMin < 0) diffMin += 24 * 60;
+        const d1 = new Date(`${dtIni}T${hrIni}:00`), d2 = new Date(`${dtFim}T${hrFim}:00`);
+        let diffMin = Math.round((d2 - d1) / 60000);
+        if (diffMin < 0) diffMin = 0;
         const hh = String(Math.floor(diffMin / 60)).padStart(2, '0');
         const mm = String(diffMin % 60).padStart(2, '0');
         inpTotal.value = `${hh}:${mm}`;
-        badge.className = "badge-status badge-ok inp-status";
-        badge.innerText = "Finalizado";
-
-        if (!eraFinalizado) {
-          verificarNotificacaoAutomaticaCQ(index);
-        }
+        badge.className = "badge-status badge-ok inp-status"; badge.innerText = "Finalizado";
       }
-
       atualizarEstadoBloqueioLinhasReceita();
     }
 
     function alternarStatusEtapa(evt, badgeEl, index) {
       evt.stopPropagation();
-
-      if (isEtapaCQ(RECEITA_ETAPAS[index])) {
-        atualizarStatusCQLeve(true);
-        return;
-      }
-
-      const validacao = validarEtapaAnteriorConcluida(index);
-      if (!validacao.ok) {
-        mostrarAlerta(
-          validacao.isCQ
-            ? `Para seguir além da etapa ${validacao.seqPendente}, aguarde a liberação da Qualidade (Módulo 25).`
-            : `A etapa anterior (Etapa ${validacao.seqPendente}) ainda não está concluída. Finalize-a antes de iniciar ou concluir a Etapa ${RECEITA_ETAPAS[index].seq}.`,
-          "error",
-          validacao.isCQ ? "🔒 Aguardando Qualidade" : "⚠️ Etapa Anterior Pendente"
-        );
-        return;
-      }
-
-      selecionarLinhaReceita(index, false);
-
+      if (isEtapaCQ(RECEITA_ETAPAS[index])) { atualizarStatusCQLeve(true); return; }
       const tr = badgeEl.closest('tr');
-      const hrIni = tr.querySelector('.inp-hrini').value;
-      const hrFim = tr.querySelector('.inp-hrfim').value;
       const atual = badgeEl.innerText.trim();
-
-      if (atual === "Pendente") {
-        badgeEl.className = "badge-status badge-run inp-status";
-        badgeEl.innerText = "Em Curso";
-      } else if (atual === "Em Curso") {
-        if (!hrIni || !hrFim) {
-          mostrarAlerta(
-            `Preencha a Hora Início e a Hora Fim da Etapa ${RECEITA_ETAPAS[index].seq} para concluir esta etapa.`,
-            "error",
-            "⚠️ Horário Obrigatório"
-          );
-          return;
-        }
-        badgeEl.className = "badge-status badge-ok inp-status";
-        badgeEl.innerText = "Finalizado";
-        verificarNotificacaoAutomaticaCQ(index);
-      } else {
-        badgeEl.className = "badge-status badge-wait inp-status";
-        badgeEl.innerText = "Pendente";
-      }
-
+      if (atual === "Pendente") { badgeEl.className = "badge-status badge-run inp-status"; badgeEl.innerText = "Em Curso"; }
+      else if (atual === "Em Curso") { badgeEl.className = "badge-status badge-ok inp-status"; badgeEl.innerText = "Finalizado"; }
+      else { badgeEl.className = "badge-status badge-wait inp-status"; badgeEl.innerText = "Pendente"; }
       atualizarEstadoBloqueioLinhasReceita();
     }
 
     // ========================================================================
-    // 5. SALVAR RECEITA NA SZ8 (COM Z8_ORDEM + DISPARO AUTOMÁTICO CQ)
+    // 5. SALVAR RECEITA (COM DTINI, DTFIM, QTDUSA, PUXADA)
     // ========================================================================
     async function salvarReceitaEmTela(silencioso = false) {
       const linhas = document.querySelectorAll('#receitaTbody .receita-row');
       if (linhas.length === 0) return;
-
-      let etapasPayload = [];
+      const etapasPayload = [];
       let encontrouNaoFinalizada = false;
-      let seqNaoFinalizada = "";
-      let bloqueadaPorCQ = false;
 
       for (let i = 0; i < linhas.length; i++) {
         const tr = linhas[i];
+        const et = RECEITA_ETAPAS[i] || {};
         const seq = tr.getAttribute('data-seq');
         const ordem = tr.getAttribute('data-ordem') || String((i + 1) * 10).padStart(4, '0');
         const isCQ = tr.getAttribute('data-iscq') === 'S';
         const status = tr.querySelector('.inp-status').innerText.trim();
+        if (status !== "Finalizado") encontrouNaoFinalizada = true;
 
         if (isCQ) {
-          if (status !== "Finalizado") {
-            encontrouNaoFinalizada = true;
-            bloqueadaPorCQ = true;
-            if (!seqNaoFinalizada) seqNaoFinalizada = seq;
-          }
-          etapasPayload.push({
-            ordem, seq, hrIni: "", hrFim: "", total: "", topo: "", fundo: "", press: "", veloc: "", corr: "", status
-          });
+          etapasPayload.push({ ordem, seq, status });
           continue;
         }
-
-        formatarDecimalCampo(tr.querySelector('.inp-topo'), 1);
-        formatarDecimalCampo(tr.querySelector('.inp-fundo'), 1);
-        formatarDecimalCampo(tr.querySelector('.inp-press'), 2);
-        formatarDecimalCampo(tr.querySelector('.inp-veloc'), 1);
-        formatarDecimalCampo(tr.querySelector('.inp-corr'), 1);
-
-        const hrIni = tr.querySelector('.inp-hrini').value || "";
-        const hrFim = tr.querySelector('.inp-hrfim').value || "";
-        const total = tr.querySelector('.inp-total').value || "";
-        const topo = tr.querySelector('.inp-topo').value || "";
-        const fundo = tr.querySelector('.inp-fundo').value || "";
-        const press = tr.querySelector('.inp-press').value || "";
-        const veloc = tr.querySelector('.inp-veloc').value || "";
-        const corr = tr.querySelector('.inp-corr').value || "";
-
-        const temAlgumApontamento = (hrIni !== "" || hrFim !== "" || status !== "Pendente");
-
-        if (temAlgumApontamento && encontrouNaoFinalizada) {
-          if (!silencioso) {
-            mostrarAlerta(
-              bloqueadaPorCQ
-                ? `Sequência bloqueada! Para avançar além da etapa ${seqNaoFinalizada}, aguarde a liberação da Qualidade (Módulo 25).`
-                : `Não é possível gravar o apontamento da Etapa ${seq} enquanto a etapa anterior (Etapa ${seqNaoFinalizada}) não estiver concluída (Finalizado).`,
-              "error",
-              bloqueadaPorCQ ? "🔒 Aguardando Qualidade" : "⚠️ Ordem Sequencial Inválida"
-            );
-          }
-          return;
-        }
-
-        if (status !== "Finalizado") {
-          encontrouNaoFinalizada = true;
-          if (!seqNaoFinalizada) seqNaoFinalizada = seq;
-        }
-
         etapasPayload.push({
-          ordem, seq, hrIni, hrFim, total, topo, fundo, press, veloc, corr, status
+          ordem, seq,
+          dtIni: tr.querySelector('.inp-dtini').value || hojeISO(),
+          dtFim: tr.querySelector('.inp-dtfim').value || hojeISO(),
+          hrIni: tr.querySelector('.inp-hrini').value || "",
+          hrFim: tr.querySelector('.inp-hrfim').value || "",
+          total: tr.querySelector('.inp-total').value || "",
+          topo: tr.querySelector('.inp-topo').value || "",
+          fundo: tr.querySelector('.inp-fundo').value || "",
+          press: tr.querySelector('.inp-press').value || "",
+          veloc: tr.querySelector('.inp-veloc').value || "",
+          corr: tr.querySelector('.inp-corr').value || "",
+          qtdUsada: parseNumBR(et.qtdUsada || (tr.querySelector('.inp-qtd-usada')?.value || '0')) || 0,
+          puxada: et.puxada ? JSON.stringify(et.puxada) : "",
+          status
         });
       }
 
       try {
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/receita`, {
-          method: 'POST',
-          headers: reqHeaders,
+          method: 'POST', headers: reqHeaders,
           body: JSON.stringify({ op: currentOP, operador: USUARIO_LOGADO, etapas: etapasPayload })
         });
-        if (res.status !== 'OK') {
-          throw new Error(res.mensagem || "Erro ao gravar receita na SZ8.");
-        }
-
+        if (res.status !== 'OK') throw new Error(res.mensagem);
         if (silencioso) return;
-
-        const todasConcluidas = !encontrouNaoFinalizada && etapasPayload.length > 0;
-
-        if (todasConcluidas) {
-          if (EXIGE_VAZOES && !VAZOES_SALVAS) {
-            mostrarAlerta(
-              "Receita gravada com sucesso! Antes de encerrar a OP, é obrigatório preencher e salvar a 4ª aba 'Controle de Vazões'.",
-              "error",
-              "💧 Controle de Vazões Obrigatório",
-              () => {
-                const btnVaz = document.getElementById('btn-tab-vazoes');
-                if (btnVaz) {
-                  btnVaz.classList.remove('locked');
-                  btnVaz.click();
-                }
-              },
-              "",
-              null,
-              "💧 Ir para Controle de Vazões"
-            );
-            return;
-          }
-
-          mostrarAlerta(
-            "Todas as etapas da receita foram concluídas e gravadas na SZ8! Deseja realizar o apontamento final e FECHAR A OP agora?",
-            "success",
-            "🏁 Receita 100% Concluída — Fechar OP?",
-            () => {
-              abrirModalEncerramentoOP();
-            },
-            "Não, Apenas Salvar",
-            () => {
-              window.location.href = "comigo.html";
-            },
-            "✓ Sim, Fechar OP Agora"
-          );
+        if (!encontrouNaoFinalizada) {
+          mostrarAlerta("Receita 100% concluída! Deseja abrir o fechamento da OP agora?", "success", "🏁 Receita Concluída", () => abrirModalEncerramentoOP(), "Apenas Salvar", null, "✓ Fechar OP");
         } else {
-          mostrarAlerta(
-            "Progresso da receita gravado com sucesso na SZ8!" + (bloqueadaPorCQ ? " A solicitação de coleta foi enviada automaticamente à Qualidade." : ""),
-            "success",
-            "✓ Apontamento Gravado na SZ8",
-            () => {
-              if (!bloqueadaPorCQ) {
-                window.location.href = "comigo.html";
-              } else {
-                atualizarStatusCQLeve(false);
-              }
-            }
-          );
+          mostrarAlerta("Progresso gravado com sucesso na SZ8!", "success", "✓ Gravado na SZ8");
         }
-      } catch (e) {
-        console.error("Erro ao gravar receita:", e);
-        if (!silencioso) {
-          mostrarAlerta("Falha ao gravar receita na SZ8: " + e.message, "error", "⚠️ Erro de Gravação");
-        }
-      }
+      } catch (e) { if (!silencioso) mostrarAlerta("Erro ao gravar SZ8: " + e.message, "error"); }
     }
 
     // ========================================================================
-    // 6. ABA 4: CONTROLE DE VAZÕES (DP-PROD/CV — TABELA SZA)
+    // 6. ABA 4: CONTROLE DE VAZÕES (SEM ARREDONDAMENTO, INTERVALO DINÂMICO, TEMP + OBS)
     // ========================================================================
     function atualizarPillVazoes() {
       const pill = document.getElementById('pillVazoesAba');
-      const lblFoot = document.getElementById('lblVazaoStatusFooter');
       if (!pill) return;
-
       pill.style.display = 'inline-block';
-      if (!EXIGE_VAZOES) {
-        pill.className = 'tab-pill tab-pill-neutral';
-        pill.textContent = 'Opcional';
-        if (lblFoot) lblFoot.textContent = 'Dispensado para este produto';
-      } else if (VAZOES_SALVAS) {
-        pill.className = 'tab-pill tab-pill-ok';
-        pill.textContent = '✓ Salvo';
-        if (lblFoot) lblFoot.textContent = '✓ Gravado na SZA (Liberado p/ Fechar OP)';
-      } else {
-        pill.className = 'tab-pill tab-pill-warn';
-        pill.textContent = 'Obrigatório';
-        if (lblFoot) lblFoot.textContent = '⚠️ Obrigatório salvar antes de encerrar a OP';
-      }
+      pill.className = !EXIGE_VAZOES ? 'tab-pill tab-pill-neutral' : (VAZOES_SALVAS ? 'tab-pill tab-pill-ok' : 'tab-pill tab-pill-warn');
+      pill.textContent = !EXIGE_VAZOES ? 'Opcional' : (VAZOES_SALVAS ? '✓ Salvo' : 'Obrigatório');
     }
 
     async function carregarVazoesProtheus(op, produto, confirmarRecalc = false) {
       const container = document.getElementById('vazoesBlocksContainer');
       if (!container) return;
-
-      const elCabecalho = document.getElementById('campoCodProd');
-      const prodCabecalho = (elCabecalho && elCabecalho.textContent && elCabecalho.textContent.trim() !== '---')
-        ? elCabecalho.textContent.trim()
-        : (produto || '').trim();
-
-      if (confirmarRecalc && VAZOES_SALVAS) {
-        mostrarAlerta(
-          "Esta OP já possui Controle de Vazões salvo na SZA. Deseja recarregar os dados salvos do servidor?",
-          "success",
-          "🔄 Recarregar Controle de Vazões",
-          () => carregarVazoesProtheus(op, prodCabecalho, false),
-          "Cancelar",
-          null,
-          "✓ Recarregar"
-        );
-        return;
-      }
-
-      container.innerHTML = `<div style="padding: 20px; color: #64748b; font-weight: 700;">Carregando Controle de Vazões (SZA / SZ7)...</div>`;
-
+      const prodCabecalho = (document.getElementById('campoCodProd').textContent || '').trim() !== '---'
+        ? document.getElementById('campoCodProd').textContent.trim() : (produto || '').trim();
       try {
-        const query = `op=${encodeURIComponent(op || '')}&produto=${encodeURIComponent(prodCabecalho)}`;
-        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/vazoes?${query}`, { headers: reqHeaders });
-
-        if (!resp.ok || data.status !== 'OK') {
-          throw new Error(data.mensagem || "Erro ao consultar /vazoes");
-        }
-
-        VAZOES_DADOS = data;
-        EXIGE_VAZOES = !!data.exigeVazoes;
-        VAZOES_SALVAS = !!data.jaSalvo;
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/vazoes?op=${encodeURIComponent(op || '')}&produto=${encodeURIComponent(prodCabecalho)}`, { headers: reqHeaders });
+        if (!resp.ok || data.status !== 'OK') throw new Error(data.mensagem);
+        VAZOES_DADOS = data; EXIGE_VAZOES = !!data.exigeVazoes; VAZOES_SALVAS = !!data.jaSalvo;
         atualizarPillVazoes();
-
         document.getElementById('vzMetaProd').textContent = `${data.produto || prodCabecalho}${data.descProduto ? ' — ' + data.descProduto : ''}`;
         document.getElementById('vzMetaLote').textContent = data.lotePA || document.getElementById('campoLoteProd').textContent || '---';
         document.getElementById('vzMetaData').textContent = data.data || new Date().toLocaleDateString('pt-BR');
         document.getElementById('vzMetaOper').textContent = data.operador || document.getElementById('userNameLbl').textContent || '---';
-
         renderizarBlocosVazoes();
-      } catch (e) {
-        console.error("Erro ao carregar Controle de Vazões:", e);
-        container.innerHTML = `<div style="padding: 20px; color: #D55E00; font-weight: 700;">Erro ao carregar Controle de Vazões: ${escaparHtml(e.message)}</div>`;
-      }
+      } catch (e) { container.innerHTML = `<div style="padding: 20px; color: #D55E00;">Erro ao carregar Vazões: ${escaparHtml(e.message)}</div>`; }
     }
 
     function renderizarBlocosVazoes() {
       const container = document.getElementById('vazoesBlocksContainer');
-      if (!container) return;
-
       const blocos = (VAZOES_DADOS && Array.isArray(VAZOES_DADOS.blocos)) ? VAZOES_DADOS.blocos : [];
       if (blocos.length === 0) {
-        container.innerHTML = `
-          <div style="width:100%; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:10px; padding:26px; text-align:center; color:#475569; font-weight:700;">
-            Nenhuma matéria-prima desta receita possui a coluna <strong>Preparação</strong> preenchida na SZ7.<br>
-            <small style="color:#64748b;">O Controle de Vazões está dispensado para esta OP.</small>
-          </div>
-        `;
+        container.innerHTML = `<div style="width:100%; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:10px; padding:26px; text-align:center; color:#475569; font-weight:700;">Controle de Vazões dispensado para esta OP.</div>`;
         return;
       }
-
       container.innerHTML = '';
 
       blocos.forEach((blk, bIdx) => {
         const linhas = Array.isArray(blk.linhas) ? blk.linhas : [];
+        const intervalo = Math.max(5, parseInt(blk.intervalo || '10', 10));
         const passos = Math.max(1, linhas.length - 1);
+        const tempoTotal = passos * intervalo;
         const qtdTotalNum = parseFloat(blk.qtdTotal || 0);
-        const qtd10Num = qtdTotalNum > 0 ? (qtdTotalNum / passos) : parseFloat(blk.qtd10Min || 0);
-        blk.qtd10Min = Number(qtd10Num.toFixed(2));
-        blk.tempoTotal = passos * 10;
-
-        const unidCurta = (blk.unidade || 'kg').toLowerCase().includes('litro') ? 'L' : (blk.unidade || 'kg');
+        const taxaPorMin = tempoTotal > 0 ? (qtdTotalNum / tempoTotal) : 0;
+        const qtdPorPasso = qtdTotalNum > 0 ? (qtdTotalNum / passos) : 0;
+        const unid = blk.unidade || 'KG';
         const col4Tipo = blk.col4Tipo || 'Hz';
 
-        const linhasHTML = linhas.map((lin, lIdx) => {
-          const isPrimeira = (lIdx === 0);
-          return `
-            <tr class="${isPrimeira ? 'row-setpoint' : ''}">
-              <td>
-                <input type="text" class="vz-cell-inp" value="${escaparHtml(lin.vazao || '')}"
-                  placeholder="${isPrimeira ? 'Inicial' : ''}"
-                  oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'vazao', this.value)"
-                  ${isPrimeira ? `onchange="recalcularEscalaRegressivaVazao(${bIdx}, this.value)"` : ''}>
-              </td>
-              <td class="vz-cell-tempo">${escaparHtml(lin.tempo || '')}</td>
-              <td>
-                <input type="text" class="vz-cell-inp" value="${escaparHtml(lin.dosado || '')}"
-                  oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'dosado', this.value)">
-              </td>
-              <td>
-                <input type="text" class="vz-cell-inp" value="${escaparHtml(lin.col4Val || '')}"
-                  placeholder="${isPrimeira ? col4Tipo : ''}"
-                  oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'col4Val', this.value)">
-              </td>
-            </tr>
-          `;
-        }).join('');
+        const linhasHTML = linhas.map((lin, lIdx) => `
+          <tr class="${lIdx === 0 ? 'row-setpoint' : ''}">
+            <td><input type="text" class="vz-cell-inp" value="${escaparHtml(lin.vazao || '')}" placeholder="${lIdx === 0 ? 'Total' : ''}" oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'vazao', this.value)" ${lIdx === 0 ? `onchange="recalcularEscalaRegressivaVazao(${bIdx}, this.value)"` : ''}></td>
+            <td class="vz-cell-tempo">${escaparHtml(lin.tempo || `${lIdx * intervalo} min.`)}</td>
+            <td><input type="text" class="vz-cell-inp" value="${escaparHtml(lin.dosado || '')}" oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'dosado', this.value)"></td>
+            <td><input type="text" class="vz-cell-inp" value="${escaparHtml(lin.col4Val || '')}" placeholder="${col4Tipo}" oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'col4Val', this.value)"></td>
+            <td><input type="text" class="vz-cell-inp" value="${escaparHtml(lin.temp || '')}" placeholder="°C" oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'temp', this.value)"></td>
+            <td><input type="text" class="vz-cell-inp" style="text-align:left;" value="${escaparHtml(lin.obs || '')}" placeholder="Obs." oninput="aoAlterarCelulaVazao(${bIdx}, ${lIdx}, 'obs', this.value)"></td>
+          </tr>
+        `).join('');
 
-        const cardHTML = `
+        container.insertAdjacentHTML('beforeend', `
           <div class="vazao-block-card" data-bidx="${bIdx}">
             <div class="vazao-block-head">
               <div class="vazao-head-grid">
-                <div class="vazao-head-cell">
-                  <div class="vazao-head-title">${escaparHtml(blk.bloco)}</div>
-                </div>
-                <div class="vazao-head-cell">
-                  <div class="vazao-head-sub">Quant. p/ 10min.</div>
-                  <div class="vazao-head-val" id="vzQtd10_${bIdx}">${formatNumBR(blk.qtd10Min, 2)} ${escaparHtml(unidCurta)}</div>
-                </div>
-                <div class="vazao-head-cell">
-                  <div class="vazao-head-sub">Quantidade total</div>
-                  <div class="vazao-head-val" id="vzQtdTot_${bIdx}">${formatNumBR(qtdTotalNum, 2)} ${escaparHtml(blk.unidade || 'kg')}</div>
-                </div>
+                <div class="vazao-head-cell"><div class="vazao-head-title">${escaparHtml(blk.bloco)}</div></div>
+                <div class="vazao-head-cell"><div class="vazao-head-sub">Vazão / min.</div><div class="vazao-head-val">${formatNumBR(taxaPorMin, 4)} ${escaparHtml(unid)}/m</div></div>
+                <div class="vazao-head-cell"><div class="vazao-head-sub">Qtd. p/ ${intervalo}min</div><div class="vazao-head-val">${formatNumBR(qtdPorPasso, 4)} ${escaparHtml(unid)}</div></div>
+                <div class="vazao-head-cell"><div class="vazao-head-sub">Total (${tempoTotal}m)</div><div class="vazao-head-val">${formatNumBR(qtdTotalNum, 4)} ${escaparHtml(unid)}</div></div>
               </div>
               <div class="vazao-head-tools no-print">
                 <div style="display:flex; align-items:center; gap:4px;">
                   <strong>Total:</strong>
-                  <input type="number" step="0.01" class="vazao-mini-inp" value="${qtdTotalNum.toFixed(2)}" onchange="alterarTotalBlocoVazao(${bIdx}, this.value)">
-                  <select class="vazao-mini-sel" onchange="alterarUnidBlocoVazao(${bIdx}, this.value)">
-                    <option value="kg" ${(blk.unidade || 'kg') === 'kg' ? 'selected' : ''}>kg</option>
-                    <option value="Litros" ${(blk.unidade || '') === 'Litros' ? 'selected' : ''}>Litros</option>
-                    <option value="L" ${(blk.unidade || '') === 'L' ? 'selected' : ''}>L</option>
-                  </select>
+                  <input type="number" step="0.0001" class="vazao-mini-inp" value="${qtdTotalNum.toFixed(4)}" onchange="alterarTotalBlocoVazao(${bIdx}, this.value)">
+                  <span style="font-weight:800; color:#0369a1;">${escaparHtml(unid)}</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:4px;">
-                  <select class="vazao-mini-sel" title="Parâmetro da 4ª coluna" onchange="alterarCol4BlocoVazao(${bIdx}, this.value)">
+                  <select class="vazao-mini-sel" onchange="alterarCol4BlocoVazao(${bIdx}, this.value)">
                     <option value="Visor" ${col4Tipo === 'Visor' ? 'selected' : ''}>Visor</option>
                     <option value="Hz" ${col4Tipo === 'Hz' ? 'selected' : ''}>Hz</option>
+                    <option value="RPM" ${col4Tipo === 'RPM' ? 'selected' : ''}>RPM</option>
                     <option value="L/min." ${col4Tipo === 'L/min.' ? 'selected' : ''}>L/min.</option>
                   </select>
-                  <button type="button" class="vazao-btn-step" title="Adicionar +10 min." onclick="ajustarPassosBlocoVazao(${bIdx}, 1)">+10m</button>
-                  <button type="button" class="vazao-btn-step" title="Remover -10 min." onclick="ajustarPassosBlocoVazao(${bIdx}, -1)">-10m</button>
+                  <button type="button" class="vazao-btn-step" onclick="ajustarPassosBlocoVazao(${bIdx}, 1)">+${intervalo}m</button>
+                  <button type="button" class="vazao-btn-step" onclick="ajustarPassosBlocoVazao(${bIdx}, -1)">-${intervalo}m</button>
                 </div>
               </div>
             </div>
-
             <table class="vazao-table">
               <thead>
                 <tr>
-                  <th style="width:27%;">Vazão</th>
-                  <th style="width:23%;">Tempo</th>
-                  <th style="width:25%;">Dosado</th>
-                  <th style="width:25%;">${escaparHtml(col4Tipo)}</th>
+                  <th style="width:16%;">Vazão</th>
+                  <th style="width:12%;">Tempo</th>
+                  <th style="width:15%;">Dosado</th>
+                  <th style="width:13%;">${escaparHtml(col4Tipo)}</th>
+                  <th style="width:14%;">Temp. (°C)</th>
+                  <th style="width:30%;">Observação</th>
                 </tr>
               </thead>
               <tbody>${linhasHTML}</tbody>
             </table>
           </div>
-        `;
-        container.insertAdjacentHTML('beforeend', cardHTML);
+        `);
       });
     }
 
     function aoAlterarCelulaVazao(bIdx, lIdx, campo, valor) {
-      if (!VAZOES_DADOS || !VAZOES_DADOS.blocos[bIdx]) return;
-      VAZOES_DADOS.blocos[bIdx].linhas[lIdx][campo] = valor;
+      if (VAZOES_DADOS && VAZOES_DADOS.blocos[bIdx]) VAZOES_DADOS.blocos[bIdx].linhas[lIdx][campo] = valor;
     }
 
-    // Cálculo automático da escala regressiva de Vazão (ex: 1470 -> 1286 -> 1102 -> ... -> 0)
+    // Sem arredondamento para inteiro — precisão de 4 casas decimais
     function recalcularEscalaRegressivaVazao(bIdx, valorInicialStr) {
       if (!VAZOES_DADOS || !VAZOES_DADOS.blocos[bIdx]) return;
       const valIni = parseNumBR(valorInicialStr);
       if (isNaN(valIni) || valIni <= 0) return;
-
       const linhas = VAZOES_DADOS.blocos[bIdx].linhas;
       const passos = linhas.length - 1;
       if (passos <= 0) return;
-
-      linhas[0].vazao = formatNumBR(valIni, 2);
+      linhas[0].vazao = formatNumBR(valIni, 4);
       const passoDec = valIni / passos;
-
       for (let i = 1; i <= passos; i++) {
-        if (i === passos) {
-          linhas[i].vazao = "0";
-        } else {
-          const restante = Math.max(0, Math.round(valIni - (passoDec * i)));
-          linhas[i].vazao = formatNumBR(restante, 2);
-        }
+        linhas[i].vazao = (i === passos) ? "0,0000" : formatNumBR(Math.max(0, valIni - (passoDec * i)), 4);
       }
       renderizarBlocosVazoes();
     }
 
     function alterarTotalBlocoVazao(bIdx, novoTotal) {
-      if (!VAZOES_DADOS || !VAZOES_DADOS.blocos[bIdx]) return;
       const num = parseNumBR(novoTotal);
-      if (isNaN(num) || num < 0) return;
-      VAZOES_DADOS.blocos[bIdx].qtdTotal = num;
-      renderizarBlocosVazoes();
+      if (!isNaN(num) && num >= 0) { VAZOES_DADOS.blocos[bIdx].qtdTotal = num; renderizarBlocosVazoes(); }
     }
-
-    function alterarUnidBlocoVazao(bIdx, novaUnid) {
-      if (!VAZOES_DADOS || !VAZOES_DADOS.blocos[bIdx]) return;
-      VAZOES_DADOS.blocos[bIdx].unidade = novaUnid;
-      renderizarBlocosVazoes();
-    }
-
-    function alterarCol4BlocoVazao(bIdx, novoTipo) {
-      if (!VAZOES_DADOS || !VAZOES_DADOS.blocos[bIdx]) return;
-      VAZOES_DADOS.blocos[bIdx].col4Tipo = novoTipo;
-      renderizarBlocosVazoes();
-    }
-
+    function alterarCol4BlocoVazao(bIdx, novoTipo) { VAZOES_DADOS.blocos[bIdx].col4Tipo = novoTipo; renderizarBlocosVazoes(); }
     function ajustarPassosBlocoVazao(bIdx, delta) {
-      if (!VAZOES_DADOS || !VAZOES_DADOS.blocos[bIdx]) return;
       const blk = VAZOES_DADOS.blocos[bIdx];
-      if (delta > 0) {
-        const novoMin = blk.linhas.length * 10;
-        blk.linhas.push({ vazao: '', tempo: `${novoMin} min.`, dosado: '', col4Val: '' });
-      } else if (delta < 0 && blk.linhas.length > 2) {
-        blk.linhas.pop();
-      }
-      // Se já havia vazão inicial preenchida, recalcula a escala regressiva automaticamente
-      if (blk.linhas[0] && blk.linhas[0].vazao && parseNumBR(blk.linhas[0].vazao) > 0) {
-        recalcularEscalaRegressivaVazao(bIdx, blk.linhas[0].vazao);
-      } else {
-        renderizarBlocosVazoes();
-      }
+      const intervalo = Math.max(5, parseInt(blk.intervalo || '10', 10));
+      if (delta > 0) blk.linhas.push({ vazao: '', tempo: `${blk.linhas.length * intervalo} min.`, dosado: '', col4Val: '', temp: '', obs: '' });
+      else if (delta < 0 && blk.linhas.length > 2) blk.linhas.pop();
+      if (blk.linhas[0] && parseNumBR(blk.linhas[0].vazao) > 0) recalcularEscalaRegressivaVazao(bIdx, blk.linhas[0].vazao);
+      else renderizarBlocosVazoes();
     }
 
     async function salvarVazoesSZA() {
-      if (!VAZOES_DADOS || !Array.isArray(VAZOES_DADOS.blocos) || VAZOES_DADOS.blocos.length === 0) {
-        mostrarAlerta("Não há blocos de Controle de Vazões configurados para esta OP.", "error");
-        return;
-      }
-
-      // Valida se pelo menos 1 leitura foi preenchida em cada bloco obrigatório
-      for (let i = 0; i < VAZOES_DADOS.blocos.length; i++) {
-        const blk = VAZOES_DADOS.blocos[i];
-        const temAlgumValor = blk.linhas.some(l =>
-          (l.vazao && String(l.vazao).trim() !== '') ||
-          (l.dosado && String(l.dosado).trim() !== '') ||
-          (l.col4Val && String(l.col4Val).trim() !== '')
-        );
-        if (!temAlgumValor) {
-          mostrarAlerta(`Preencha os registros do bloco "${blk.bloco}" antes de salvar o Controle de Vazões.`, "error", "⚠️ Bloco em Branco");
-          return;
-        }
-      }
-
       try {
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/vazoes`, {
-          method: 'POST',
-          headers: reqHeaders,
-          body: JSON.stringify({
-            op: currentOP,
-            operador: USUARIO_LOGADO,
-            blocos: VAZOES_DADOS.blocos
-          })
+          method: 'POST', headers: reqHeaders,
+          body: JSON.stringify({ op: currentOP, operador: USUARIO_LOGADO, blocos: VAZOES_DADOS.blocos })
         });
-
-        if (res.status !== 'OK') {
-          throw new Error(res.mensagem || "Erro ao gravar Controle de Vazões na SZA.");
-        }
-
-        VAZOES_SALVAS = true;
-        atualizarPillVazoes();
-        atualizarEstadoBloqueioLinhasReceita();
-
-        // Verifica se a receita já está 100% finalizada para oferecer o encerramento da OP
-        const todasRecFin = RECEITA_ETAPAS.length > 0 && Array.from(document.querySelectorAll('#receitaTbody .receita-row'))
-          .every(tr => tr.querySelector('.inp-status').innerText.trim() === 'Finalizado');
-
-        if (todasRecFin) {
-          mostrarAlerta(
-            "Controle de Vazões gravado na SZA e Receita 100% concluída! Deseja encerrar a OP agora?",
-            "success",
-            "✓ Controle de Vazões Salvo — Fechar OP?",
-            () => abrirModalEncerramentoOP(),
-            "Continuar na Tela",
-            null,
-            "🏁 Sim, Fechar OP Agora"
-          );
-        } else {
-          mostrarAlerta("Controle de Vazões gravado com sucesso na tabela SZA!", "success", "✓ Controle de Vazões Salvo");
-        }
-      } catch (e) {
-        mostrarAlerta("Falha ao gravar Controle de Vazões: " + e.message, "error", "⚠️ Erro de Gravação");
-      }
+        if (res.status !== 'OK') throw new Error(res.mensagem);
+        VAZOES_SALVAS = true; atualizarPillVazoes(); atualizarEstadoBloqueioLinhasReceita();
+        mostrarAlerta("Controle de Vazões gravado com sucesso na SZA!", "success", "✓ Salvo na SZA");
+      } catch (e) { mostrarAlerta("Erro ao gravar SZA: " + e.message, "error"); }
     }
 
     // ========================================================================
-    // 7. MODAL DE FECHAMENTO DA OP, BALANÇO DE MP E APONTAMENTO PCP MOD. 2
+    // 7. FECHAMENTO DA OP (4 CASAS, KG PREVISTO, PUXADA, RETENÇÃO P&D)
     // ========================================================================
     function tentarAbrirModalEncerramentoOP() {
-      if (existeEtapaCQPendente()) {
-        mostrarAlerta("Não é possível encerrar a OP enquanto houver etapa de Controle de Qualidade aguardando liberação no Módulo 25.", "error", "🔒 Qualidade Pendente");
-        return;
-      }
-      if (EXIGE_VAZOES && !VAZOES_SALVAS) {
-        mostrarAlerta("Preencha e salve a aba 'Controle de Vazões' antes de encerrar a OP.", "error", "💧 Controle de Vazões Obrigatório", () => {
-          document.getElementById('btn-tab-vazoes').click();
-        });
-        return;
-      }
+      if (existeEtapaCQPendente()) { mostrarAlerta("Qualidade / Laboratório pendente.", "error"); return; }
+      if (EXIGE_VAZOES && !VAZOES_SALVAS) { mostrarAlerta("Salve o Controle de Vazões antes de encerrar.", "error"); return; }
       abrirModalEncerramentoOP();
     }
 
     function calcularBalancoMP(inputEl, origem) {
       const tr = inputEl.closest('tr');
       const separado = parseFloat(tr.getAttribute('data-separado') || "0");
-
-      const inpUsada = tr.querySelector('.inp-mp-usada');
-      const inpPerda = tr.querySelector('.inp-mp-perda');
-      const inpSobra = tr.querySelector('.inp-mp-sobra');
-
-      let usada = parseNumBR(inpUsada.value || "0") || 0;
-      let perda = parseNumBR(inpPerda.value || "0") || 0;
-      let sobra = parseNumBR(inpSobra.value || "0") || 0;
-
-      if (origem === 'perda') {
-        usada = Math.max(0, separado - perda - sobra);
-        inpUsada.value = usada.toFixed(2);
-      } else if (origem === 'usada') {
-        sobra = Math.max(0, separado - usada - perda);
-        inpSobra.value = sobra.toFixed(2);
-      } else if (origem === 'sobra') {
-        usada = Math.max(0, separado - perda - sobra);
-        inpUsada.value = usada.toFixed(2);
-      }
+      const inpUsada = tr.querySelector('.inp-mp-usada'), inpPerda = tr.querySelector('.inp-mp-perda'), inpSobra = tr.querySelector('.inp-mp-sobra');
+      let usada = parseNumBR(inpUsada.value || "0") || 0, perda = parseNumBR(inpPerda.value || "0") || 0, sobra = parseNumBR(inpSobra.value || "0") || 0;
+      if (origem === 'usada') inpSobra.value = Math.max(0, separado - usada - perda).toFixed(4);
+      else inpUsada.value = Math.max(0, separado - perda - sobra).toFixed(4);
     }
 
     function calcularBalancoPA(inputEl, origem) {
-      const inpPrev = document.getElementById('fechQtdPrevPA');
-      const inpProd = document.getElementById('fechQtdProdPA');
-      const inpPerda = document.getElementById('fechQtdPerdaPA');
-
-      const prev = parseNumBR(inpPrev.value || "0") || 0;
-      let prod = parseNumBR(inpProd.value || "0") || 0;
-      let perda = parseNumBR(inpPerda.value || "0") || 0;
-
-      if (origem === 'perda') {
-        prod = Math.max(0, prev - perda);
-        inpProd.value = prod.toFixed(2);
-      } else if (origem === 'prod') {
-        perda = Math.max(0, prev - prod);
-        inpPerda.value = perda.toFixed(2);
-      }
+      const prev = parseNumBR(document.getElementById('fechQtdPrevPA').value || "0") || 0;
+      const inpProd = document.getElementById('fechQtdProdPA'), inpPerda = document.getElementById('fechQtdPerdaPA');
+      if (origem === 'perda') inpProd.value = Math.max(0, prev - (parseNumBR(inpPerda.value) || 0)).toFixed(4);
+      else inpPerda.value = Math.max(0, prev - (parseNumBR(inpProd.value) || 0)).toFixed(4);
     }
 
     function abrirModalEncerramentoOP() {
-      const descProd = document.getElementById('campoDescProd').textContent;
-      document.getElementById('subtituloFechamentoOP').textContent = `OP: ${currentOP} • Produto: ${currentCod} - ${descProd}`;
+      document.getElementById('subtituloFechamentoOP').textContent = `OP: ${currentOP} • Produto: ${currentCod} - ${document.getElementById('campoDescProd').textContent}`;
+      const qtdPrev = QTD_PREVISTA_OP > 0 ? QTD_PREVISTA_OP : (parseNumBR(String(document.getElementById('campoQtdPrev').textContent || '0').replace(/[^\d.,]/g, '')) || 0);
 
-      const qtdPrev = QTD_PREVISTA_OP > 0 ? QTD_PREVISTA_OP : parseNumBR(document.getElementById('campoQtdPrev').textContent || "0");
-      document.getElementById('fechQtdPrevPA').value = qtdPrev.toFixed(2);
-      document.getElementById('fechQtdProdPA').value = qtdPrev.toFixed(2);
-      document.getElementById('fechQtdPerdaPA').value = "0.00";
+      document.getElementById('fechQtdPrevPA').value = qtdPrev.toFixed(4);
+      document.getElementById('fechQtdProdPA').value = qtdPrev.toFixed(4);
+      document.getElementById('fechQtdPerdaPA').value = "0.0000";
+      document.getElementById('blocoRetencaoPD').style.display = RETER_PD_RECEITA ? 'grid' : 'grid';
+
+      // Consolida consumo apontado + resultado da Puxada por MP
+      const consumoMP = {}, puxadaMP = {};
+      RECEITA_ETAPAS.forEach(et => {
+        if (et.tipo === 'M' && et.comp) {
+          const k = et.comp.trim();
+          const vPux = et.puxada ? (parseFloat(et.puxada.liquido) || 0) : 0;
+          const vUsa = parseNumBR(et.qtdUsada || '0') || 0;
+          if (vPux > 0) puxadaMP[k] = (puxadaMP[k] || 0) + vPux;
+          consumoMP[k] = (consumoMP[k] || 0) + (vUsa > 0 ? vUsa : vPux);
+        }
+      });
 
       const tbodyMP = document.getElementById('tbodyFechamentoMP');
       tbodyMP.innerHTML = "";
-
-      const linhasPesagem = document.querySelectorAll('#pesagemTbody tr[data-prod]');
-      linhasPesagem.forEach(tr => {
-        const codMp = tr.getAttribute('data-prod') || "";
-        const nomeMp = tr.getAttribute('data-nome') || "";
-        const inpPeso = tr.querySelector('.inp-peso');
-        const inpLote = tr.querySelector('.inp-lote');
-
+      document.querySelectorAll('#pesagemTbody tr[data-prod]').forEach(tr => {
+        const codMp = tr.getAttribute('data-prod') || "", nomeMp = tr.getAttribute('data-nome') || "";
+        const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote');
         const loteUsado = (inpLote && inpLote.value) ? inpLote.value : (tr.getAttribute('data-lote') || "");
         const kgSeparado = parseNumBR((inpPeso && inpPeso.value) ? inpPeso.value : (tr.getAttribute('data-kgprev') || "0")) || 0;
+        const qtdPux = puxadaMP[codMp] || 0;
+        const qtdUsadaSug = consumoMP[codMp] > 0 ? consumoMP[codMp] : kgSeparado;
+        const qtdSobraSug = Math.max(0, kgSeparado - qtdUsadaSug);
 
-        const rowHTML = `
+        tbodyMP.insertAdjacentHTML('beforeend', `
           <tr data-prod="${escaparHtml(codMp)}" data-lote="${escaparHtml(loteUsado)}" data-separado="${kgSeparado}">
-            <td>
-              <div style="font-family:ui-monospace,monospace; font-weight:800; color:#0072B2; font-size:0.84rem;">${escaparHtml(codMp)}</div>
-              <div style="font-size:0.78rem; font-weight:700; color:#334155;">${escaparHtml(nomeMp)}</div>
-            </td>
+            <td><div style="font-family:monospace; font-weight:800; color:#0072B2;">${escaparHtml(codMp)}</div><div style="font-size:0.78rem;">${escaparHtml(nomeMp)}</div></td>
             <td style="text-align:center; font-weight:700; color:#b45309;">${escaparHtml(loteUsado || '-')}</td>
-            <td style="text-align:right; font-weight:800; color:#0f172a;">${kgSeparado.toFixed(2)} KG</td>
-            <td style="text-align:center;">
-              <input type="number" step="0.01" class="rec-input inp-mp-usada" style="width:105px;" value="${kgSeparado.toFixed(2)}" oninput="calcularBalancoMP(this, 'usada')" onblur="formatarDecimalCampo(this, 2)">
-            </td>
-            <td style="text-align:center;">
-              <input type="number" step="0.01" class="rec-input inp-mp-perda" style="width:95px; border-color:#fdba74; color:#D55E00;" value="0.00" oninput="calcularBalancoMP(this, 'perda')" onblur="formatarDecimalCampo(this, 2)">
-            </td>
-            <td style="text-align:center;">
-              <input type="number" step="0.01" class="rec-input inp-mp-sobra" style="width:105px; background:#f0f9ff; border-color:#7dd3fc; color:#0369a1;" value="0.00" oninput="calcularBalancoMP(this, 'sobra')" onblur="formatarDecimalCampo(this, 2)">
-            </td>
+            <td style="text-align:right; font-weight:800;">${kgSeparado.toFixed(4)} KG</td>
+            <td style="text-align:right; font-weight:800; color:#047857;">${qtdPux > 0 ? qtdPux.toFixed(4) + ' KG' : '—'}</td>
+            <td style="text-align:center;"><input type="number" step="0.0001" class="rec-input inp-mp-usada" style="width:110px;" value="${qtdUsadaSug.toFixed(4)}" oninput="calcularBalancoMP(this, 'usada')" onblur="formatarDecimalCampo(this, 4)"></td>
+            <td style="text-align:center;"><input type="number" step="0.0001" class="rec-input inp-mp-perda" style="width:100px; border-color:#fdba74; color:#D55E00;" value="0.0000" oninput="calcularBalancoMP(this, 'perda')" onblur="formatarDecimalCampo(this, 4)"></td>
+            <td style="text-align:center;"><input type="number" step="0.0001" class="rec-input inp-mp-sobra" style="width:110px; background:#f0f9ff; border-color:#7dd3fc; color:#0369a1;" value="${qtdSobraSug.toFixed(4)}" oninput="calcularBalancoMP(this, 'sobra')" onblur="formatarDecimalCampo(this, 4)"></td>
           </tr>
-        `;
-        tbodyMP.insertAdjacentHTML('beforeend', rowHTML);
+        `);
       });
 
       document.getElementById('modalFechamentoOP').style.display = 'flex';
     }
 
-    function fecharModalEncerramentoOP() {
-      document.getElementById('modalFechamentoOP').style.display = 'none';
-    }
+    function fecharModalEncerramentoOP() { document.getElementById('modalFechamentoOP').style.display = 'none'; }
 
     async function confirmarFechamentoTotalOP() {
       const qtdProdPA = parseNumBR(document.getElementById('fechQtdProdPA').value || "0");
       const qtdPerdaPA = parseNumBR(document.getElementById('fechQtdPerdaPA').value || "0") || 0;
+      const qtdRetencaoPD = parseNumBR(document.getElementById('fechQtdRetPD').value || "0") || 0;
+      const obsRetencaoPD = (document.getElementById('fechObsRetPD').value || '').trim();
 
-      if (isNaN(qtdProdPA) || qtdProdPA <= 0) {
-        mostrarAlerta("Informe uma Quantidade Produzida Boa (KG) maior que zero para encerrar a OP.", "error", "⚠️ Quantidade Inválida");
-        return;
-      }
+      if (isNaN(qtdProdPA) || qtdProdPA <= 0) { mostrarAlerta("Informe Qtd. Produzida Boa > 0.", "error"); return; }
 
-      // Captura Hora Inicial da 1ª etapa produtiva e Hora Final da última etapa produtiva (ignorando linhas CQ)
       const linhasProd = Array.from(document.querySelectorAll('#receitaTbody .receita-row[data-iscq="N"]'));
-      let horaIniOP = "08:00";
-      let horaFimOP = "17:00";
-      if (linhasProd.length > 0) {
-        const inpIni = linhasProd[0].querySelector('.inp-hrini');
-        const inpFim = linhasProd[linhasProd.length - 1].querySelector('.inp-hrfim');
-        if (inpIni && inpIni.value) horaIniOP = inpIni.value;
-        if (inpFim && inpFim.value) horaFimOP = inpFim.value;
-      }
+      const dataIni = linhasProd.length > 0 ? (linhasProd[0].querySelector('.inp-dtini').value || hojeISO()) : hojeISO();
+      const dataFim = linhasProd.length > 0 ? (linhasProd[linhasProd.length - 1].querySelector('.inp-dtfim').value || hojeISO()) : hojeISO();
+      const horaIni = linhasProd.length > 0 ? (linhasProd[0].querySelector('.inp-hrini').value || "08:00") : "08:00";
+      const horaFim = linhasProd.length > 0 ? (linhasProd[linhasProd.length - 1].querySelector('.inp-hrfim').value || "17:00") : "17:00";
 
       const mpsPayload = [];
       document.querySelectorAll('#tbodyFechamentoMP tr[data-prod]').forEach(tr => {
@@ -2490,51 +1852,31 @@
 
       const btnConf = document.getElementById('btnConfirmarFechamentoOP');
       const txtOrig = btnConf.innerHTML;
-      btnConf.disabled = true;
-      btnConf.innerHTML = '⏳ Processando Baixas e MATA681...';
+      btnConf.disabled = true; btnConf.innerHTML = '⏳ Processando MATA681 / P&D...';
 
       try {
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/fechar_op`, {
-          method: 'POST',
-          headers: reqHeaders,
+          method: 'POST', headers: reqHeaders,
           body: JSON.stringify({
-            op: currentOP,
-            produto: currentCod,
-            operador: USUARIO_LOGADO,
-            qtdProduzida: qtdProdPA,
-            qtdPerda: qtdPerdaPA,
-            horaIni: horaIniOP,
-            horaFim: horaFimOP,
+            op: currentOP, produto: currentCod, operador: USUARIO_LOGADO,
+            qtdProduzida: qtdProdPA, qtdPerda: qtdPerdaPA,
+            qtdRetencaoPD, obsRetencaoPD,
+            dataIni, dataFim, horaIni, horaFim,
             materiasPrimas: mpsPayload
           })
         });
-
-        btnConf.disabled = false;
-        btnConf.innerHTML = txtOrig;
-
-        if (res.status !== 'OK') {
-          throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe Protheus:\n${res.detalhe}` : (res.mensagem || "Falha ao encerrar OP."));
-        }
-
+        btnConf.disabled = false; btnConf.innerHTML = txtOrig;
+        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\n${res.detalhe}` : res.mensagem);
         fecharModalEncerramentoOP();
-        mostrarAlerta(
-          res.mensagem + " A Ordem de Produção foi movida para o Histórico.",
-          "success",
-          "✓ OP Encerrada com Sucesso (PCP Mod. 2)",
-          () => {
-            window.location.href = "comigo.html";
-          }
-        );
+        mostrarAlerta(res.mensagem, "success", "✓ OP Encerrada com Sucesso", () => { window.location.href = "comigo.html"; });
       } catch (e) {
-        btnConf.disabled = false;
-        btnConf.innerHTML = txtOrig;
-        console.error("Erro ao fechar OP:", e);
-        mostrarAlerta("Erro ao encerrar OP no Protheus:\n" + e.message, "error", "⚠️ Falha no Encerramento");
+        btnConf.disabled = false; btnConf.innerHTML = txtOrig;
+        mostrarAlerta("Erro ao encerrar OP:\n" + e.message, "error", "⚠️ Falha no Encerramento");
       }
     }
 
     // ========================================================================
-    // NAVEGAÇÃO DE ABAS E BOTÕES TOUCH
+    // NAVEGAÇÃO E SALVAMENTOS CHECKLIST / PESAGEM
     // ========================================================================
     function trocarAba(evt, idAba) {
       if (evt.currentTarget.classList.contains('locked')) return;
@@ -2544,171 +1886,61 @@
       evt.currentTarget.classList.add('active');
       document.getElementById(idAba).classList.add('active');
 
-      const containerEtapa = document.getElementById('containerEtapaFoco');
-      const containerVazao = document.getElementById('containerVazaoStatus');
-      const btnSalvarRec = document.getElementById('btnSalvarReceitaFooter');
-      const btnSalvarVaz = document.getElementById('btnSalvarVazoesFooter');
-
-      containerEtapa.style.display = 'none';
-      containerVazao.style.display = 'none';
-      btnSalvarRec.style.display = 'none';
-      btnSalvarVaz.style.display = 'none';
-
-      if (idAba === 'aba-receita') {
-        containerEtapa.style.display = 'block';
-        btnSalvarRec.style.display = 'inline-flex';
-        atualizarTextosProporcionaisReceita();
-        atualizarStatusCQLeve(false);
-        if (RECEITA_ETAPAS.length > 0) {
-          selecionarLinhaReceita(0, false, true);
-        }
-      } else if (idAba === 'aba-vazoes') {
-        containerVazao.style.display = 'block';
-        if (VAZOES_DADOS && VAZOES_DADOS.blocos && VAZOES_DADOS.blocos.length > 0) {
-          btnSalvarVaz.style.display = 'inline-flex';
-        }
-        atualizarPillVazoes();
-      }
+      document.getElementById('containerEtapaFoco').style.display = idAba === 'aba-receita' ? 'block' : 'none';
+      document.getElementById('btnSalvarReceitaFooter').style.display = idAba === 'aba-receita' ? 'inline-flex' : 'none';
+      document.getElementById('containerVazaoStatus').style.display = idAba === 'aba-vazoes' ? 'block' : 'none';
+      document.getElementById('btnSalvarVazoesFooter').style.display = (idAba === 'aba-vazoes' && VAZOES_DADOS && VAZOES_DADOS.blocos && VAZOES_DADOS.blocos.length > 0) ? 'inline-flex' : 'none';
       atualizarEstadoBloqueioLinhasReceita();
     }
 
     function toggleCheck(btn, type) {
-      let group = btn.parentElement;
-      group.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active-sim', 'active-nao'));
-      if (type === 'sim') btn.classList.add('active-sim');
-      else btn.classList.add('active-nao');
-
-      let card = btn.closest('.check-card');
-      if (type === 'sim') card.classList.add('checked-ok');
-      else card.classList.remove('checked-ok');
+      btn.parentElement.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active-sim', 'active-nao'));
+      btn.classList.add(type === 'sim' ? 'active-sim' : 'active-nao');
+      btn.closest('.check-card').classList.toggle('checked-ok', type === 'sim');
     }
 
     async function finalizarChecklist() {
       const cards = document.querySelectorAll('#checklistForm .check-card');
-      let checklistItens = [];
+      const checklistItens = [];
       let todoSim = true;
-
       cards.forEach(card => {
-        let btnSim = card.querySelector('.active-sim');
-        let btnNao = card.querySelector('.active-nao');
-        if (!btnSim) todoSim = false;
-
-        checklistItens.push({
-          reator: card.getAttribute('data-reator'),
-          seq: card.getAttribute('data-seq'),
-          acao: card.getAttribute('data-acao'),
-          status: btnSim ? "S" : (btnNao ? "N" : "")
-        });
+        const isSim = !!card.querySelector('.active-sim'), isNao = !!card.querySelector('.active-nao');
+        if (!isSim) todoSim = false;
+        checklistItens.push({ reator: card.getAttribute('data-reator'), seq: card.getAttribute('data-seq'), acao: card.getAttribute('data-acao'), status: isSim ? "S" : (isNao ? "N" : "") });
       });
-
-      if (checklistItens.length === 0) return;
-
-      if (!todoSim) {
-        mostrarAlerta("O Checklist não está completo ou possui não-conformidades.", "error", "⚠️ Pendência Identificada");
-        return;
-      }
-
+      if (checklistItens.length === 0 || !todoSim) { mostrarAlerta("O Checklist não está completo ou possui não-conformidades.", "error"); return; }
       try {
-        const { data: res } = await fetchJsonProtheus(`${API_BASE}/checklist`, {
-          method: 'POST',
-          headers: reqHeaders,
-          body: JSON.stringify({ op: currentOP, itens: checklistItens, operador: USUARIO_LOGADO })
-        });
-        if (res.status !== 'OK') {
-          throw new Error(res.mensagem || "Erro desconhecido no Protheus");
-        }
-      } catch (e) {
-        console.error("Falha na gravação REST:", e);
-        mostrarAlerta("Falha ao gravar no Protheus: " + e.message, "error", "⚠️ Erro de Gravação");
-        return;
-      }
-
-      const now = new Date();
-      aplicarBloqueioVisualChecklist(
-        document.getElementById('userNameLbl').innerText,
-        now.toLocaleString('pt-BR'),
-        true
-      );
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/checklist`, { method: 'POST', headers: reqHeaders, body: JSON.stringify({ op: currentOP, itens: checklistItens, operador: USUARIO_LOGADO }) });
+        if (res.status !== 'OK') throw new Error(res.mensagem);
+        aplicarBloqueioVisualChecklist(document.getElementById('userNameLbl').innerText, new Date().toLocaleString('pt-BR'), true);
+      } catch (e) { mostrarAlerta("Falha ao gravar checklist: " + e.message, "error"); }
     }
 
     async function finalizarPesagem() {
-      if (TRAVA_EMPENHO_ATIVA && !EMPENHO_100_OK) {
-        mostrarAlerta(
-          "A produção não pode prosseguir: o empenho desta OP ainda não foi 100% atendido pelo WMS/Estoque (todas as matérias-primas e lotes precisam estar no endereço destino).\n\nClique em 'Sincronizar Empenho / WMS' após a liberação do WMS.",
-          "error",
-          "⛔ Empenho WMS/Estoque Pendente"
-        );
-        return;
-      }
-
+      if (TRAVA_EMPENHO_ATIVA && !EMPENHO_100_OK) { mostrarAlerta("Empenho WMS/Estoque pendente.", "error"); return; }
       const linhas = document.querySelectorAll('#pesagemTbody tr[data-prod]');
-      let pesagemItens = [];
+      const pesagemItens = [];
       let pesoPendente = false;
-      let lotePendente = false;
-
       linhas.forEach(tr => {
-        const inpPeso = tr.querySelector('.inp-peso');
-        const inpLote = tr.querySelector('.inp-lote');
-        const lotePrev = (tr.getAttribute('data-lote') || "").trim();
-
+        const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote');
         if (!inpPeso || !inpPeso.value) pesoPendente = true;
-        if (EXIGIR_CONFIRMACAO_LOTE && lotePrev !== "" && (!inpLote || !inpLote.value.trim())) {
-          lotePendente = true;
-        }
-
         const prodKey = (tr.getAttribute('data-prod') || "").trim();
-        if (prodKey && inpPeso && inpPeso.value) {
-          PESOS_SEPARADOS_Z6[prodKey] = parseNumBR(inpPeso.value);
-        }
-
+        if (prodKey && inpPeso && inpPeso.value) PESOS_SEPARADOS_Z6[prodKey] = parseNumBR(inpPeso.value);
         pesagemItens.push({
-          produto: tr.getAttribute('data-prod'),
-          item: tr.getAttribute('data-item'),
-          nome: tr.getAttribute('data-nome'),
-          ender: tr.getAttribute('data-ender'),
-          perc: tr.getAttribute('data-perc'),
-          kgprev: tr.getAttribute('data-kgprev'),
-          lote: tr.getAttribute('data-lote'),
-          kgcont: inpPeso ? inpPeso.value : 0,
-          loteConf: inpLote ? inpLote.value.trim() : ""
+          produto: prodKey, item: tr.getAttribute('data-item'), nome: tr.getAttribute('data-nome'),
+          ender: tr.getAttribute('data-ender'), perc: tr.getAttribute('data-perc'),
+          kgprev: tr.getAttribute('data-kgprev'), lote: tr.getAttribute('data-lote'),
+          kgcont: inpPeso ? inpPeso.value : 0, loteConf: inpLote ? inpLote.value.trim() : ""
         });
       });
-
-      if (pesoPendente) {
-        mostrarAlerta("Preencha todos os pesos balança obrigatórios.", "error", "⚠️ Pendência Identificada");
-        return;
-      }
-
-      if (lotePendente) {
-        mostrarAlerta("Confirme o lote de todas as matérias-primas com lote previsto.", "error", "⚠️ Lote Obrigatório");
-        return;
-      }
-
+      if (pesoPendente) { mostrarAlerta("Preencha todos os pesos recebidos obrigatórios.", "error", "⚠️ Pendência Identificada"); return; }
       try {
-        const { data: res } = await fetchJsonProtheus(`${API_BASE}/pesagem`, {
-          method: 'POST',
-          headers: reqHeaders,
-          body: JSON.stringify({ op: currentOP, itens: pesagemItens, operador: USUARIO_LOGADO, travaEmpenho: TRAVA_EMPENHO_ATIVA })
-        });
-        if (res.status !== 'OK') {
-          throw new Error(res.mensagem || "Erro desconhecido no Protheus");
-        }
-      } catch (e) {
-        console.error("Falha na gravação REST:", e);
-        mostrarAlerta("Falha ao gravar pesagem no Protheus: " + e.message, "error", "⚠️ Erro de Gravação");
-        return;
-      }
-
-      atualizarTextosProporcionaisReceita();
-      // Recarrega Controle de Vazões para refletir pesos confirmados da SZ6
-      await carregarVazoesProtheus(currentOP, currentCod, false);
-
-      const now = new Date();
-      aplicarBloqueioVisualPesagem(
-        document.getElementById('userNameLbl').innerText,
-        now.toLocaleString('pt-BR'),
-        true
-      );
+        const { data: res } = await fetchJsonProtheus(`${API_BASE}/pesagem`, { method: 'POST', headers: reqHeaders, body: JSON.stringify({ op: currentOP, itens: pesagemItens, operador: USUARIO_LOGADO, travaEmpenho: TRAVA_EMPENHO_ATIVA }) });
+        if (res.status !== 'OK') throw new Error(res.mensagem);
+        atualizarTextosProporcionaisReceita();
+        await carregarVazoesProtheus(currentOP, currentCod, false);
+        aplicarBloqueioVisualPesagem(document.getElementById('userNameLbl').innerText, new Date().toLocaleString('pt-BR'), true);
+      } catch (e) { mostrarAlerta("Falha ao gravar pesagem: " + e.message, "error"); }
     }
   </script>
 </body>

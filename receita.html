@@ -19,9 +19,16 @@
     .mode-new { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .mode-edit { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 
-    .master-grid { display: grid; grid-template-columns: 2.3fr 3.7fr 1.2fr; gap: 14px; align-items: end; }
+    .master-grid { display: grid; grid-template-columns: 2.2fr 3.1fr 1fr 1.6fr; gap: 14px; align-items: end; }
     .field-box { display: flex; flex-direction: column; gap: 5px; }
     .field-box label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
+
+    .pd-check-box {
+      display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px;
+      background: #fefce8; border: 1.5px solid #fde047; border-radius: 8px;
+      cursor: pointer; font-size: 0.82rem; font-weight: 800; color: #854d0e; user-select: none;
+    }
+    .pd-check-box input[type="checkbox"] { width: 18px; height: 18px; accent-color: #ca8a04; cursor: pointer; margin: 0; }
 
     /* Input Seletor com botão "Produto" */
     .sb1-picker-group { display: flex; align-items: stretch; gap: 6px; }
@@ -88,7 +95,7 @@
     .btn-mini-prod:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
     /* Coluna Preparação (Z7_PREP) + Botão Config Vazão */
-    .prep-inline-row { display: flex; gap: 6px; align-items: center; min-width: 215px; }
+    .prep-inline-row { display: flex; gap: 6px; align-items: center; min-width: 225px; }
     .prep-inp { flex: 1; height: 40px; padding: 0 10px; font-size: 0.84rem; font-weight: 700; color: #0f172a; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 6px; outline: none; box-sizing: border-box; }
     .prep-inp:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.18); }
     .prep-inp:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
@@ -111,7 +118,7 @@
     .btn-row-del { border-color: #fdba74; color: #D55E00; background: #fff7ed; }
     .btn-row-del:hover { background: #D55E00; color: #ffffff; }
 
-    /* Barra Inferior Fixa integrada ao flex da main-area (não encobre o scroll horizontal) */
+    /* Barra Inferior Fixa */
     .bottom-action-bar { position: relative; flex-shrink: 0; width: 100%; height: 68px; background: #ffffff; border-top: 1.5px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); z-index: 10; box-sizing: border-box; }
     .btn-action-tablet { height: 44px; padding: 0 20px; border-radius: 8px; font-size: 0.90rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none; text-decoration: none; }
 
@@ -257,13 +264,21 @@
             <label>Total de Etapas</label>
             <div class="sb1-desc-readonly" id="lblTotalEtapas" style="justify-content: center; font-weight: 800; color: #0072B2;">0 Etapas</div>
           </div>
+
+          <div class="field-box">
+            <label>Amostra P&amp;D (Arm. 18)</label>
+            <label class="pd-check-box" title="Quando marcado, no fechamento da OP divide a quantidade e transfere a retenção para o Armazém 18 (90 dias padrão)">
+              <input type="checkbox" id="chkReterPD">
+              Reter amostra P&amp;D
+            </label>
+          </div>
         </div>
       </div>
 
       <!-- BARRA DE AÇÕES DA GRADE -->
       <div class="grid-header-bar">
         <div style="font-size: 0.80rem; color: #475569; font-weight: 600;">
-          💡 <strong>Ordenação:</strong> A sequência segue <strong>Ordem (Z7_ORDEM)</strong>. Etapas com <strong>Q</strong> (<code>1Q</code>, <code>2Q</code>) travam a folha até o CQ liberar. Preencha <strong>Preparação</strong> nos produtos (<code>M</code>) para gerar a aba <strong>Controle de Vazões</strong>.
+          💡 <strong>Ordenação:</strong> A sequência segue <strong>Ordem (Z7_ORDEM)</strong>. Etapas com <strong>Q</strong> (<code>1Q</code>, <code>2Q</code>) travam a folha até o CQ liberar. Preencha <strong>Preparação</strong> (em Material ou Ação) para gerar a aba <strong>Controle de Vazões</strong>.
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn-tool" onclick="recalcularOrdensVisual(true)">↕ Recalcular Ordem</button>
@@ -285,7 +300,7 @@
                 <th style="width: 144px;">Tipo<br><small>(Z7_TIPO)</small></th>
                 <th style="min-width: 230px;">Matéria-Prima (SG1)<br><small>(Z7_COMP)</small></th>
                 <th style="width: 84px; text-align: right;">Fator / %<br><small>(Z7_PERC)</small></th>
-                <th style="min-width: 225px;">Preparação (Vazões)<br><small>(Z7_PREP - Somente M)</small></th>
+                <th style="min-width: 235px;">Preparação (Vazões)<br><small>(Z7_PREP - Ação ou M)</small></th>
                 <th style="min-width: 240px;">Instrução / Atenção<br><small>(Z7_ATEN)</small></th>
                 <th style="width: 192px; text-align: center;">EPIs Obrigatórios<br><small>(Z7_EP1 a Z7_EP5)</small></th>
                 <th style="min-width: 185px;">Alerta Crítico Popup<br><small>(Z7_ALERT)</small></th>
@@ -414,7 +429,7 @@
 
   <!-- MODAL 5: CONFIGURAÇÃO AUTOMÁTICA DO BLOCO DE CONTROLE DE VAZÕES -->
   <div class="modal-overlay modal-overlay-top" id="modalConfigVazao">
-    <div class="modal-box" style="max-width: 560px;">
+    <div class="modal-box" style="max-width: 600px;">
       <div class="modal-head">
         <h3>⚙️ Parâmetros Automáticos — Controle de Vazões</h3>
         <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharConfigVazao()">&times;</button>
@@ -422,20 +437,29 @@
       <div class="modal-body">
         <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; font-size:0.84rem; color:#0369a1; font-weight:700;">
           Bloco / Preparação: <strong id="lblVazaoPrepNome">---</strong><br>
-          <span style="font-weight:600; font-size:0.78rem;">Ao salvar, estes parâmetros são aplicados automaticamente a todas as MPs da receita com a mesma Preparação.</span>
+          <span style="font-weight:600; font-size:0.78rem;">Ao salvar, estes parâmetros são aplicados automaticamente a todas as etapas da receita com a mesma Preparação e espelhados no apontamento.</span>
         </div>
 
         <div class="vazao-cfg-grid">
           <div class="field-box">
             <label>Tempo Total de Dosagem (min.)</label>
-            <input type="number" id="cfgVzTempo" class="z7-inp" min="10" max="600" step="10" placeholder="Ex: 80, 90, 120">
+            <input type="number" id="cfgVzTempo" class="z7-inp" min="5" max="600" step="5" placeholder="Ex: 80, 90, 120" oninput="calcularTaxaPorMinutoModal()">
           </div>
           <div class="field-box">
-            <label>Unidade de Medida</label>
-            <select id="cfgVzUnid" class="z7-inp">
-              <option value="kg">kg</option>
-              <option value="Litros">Litros</option>
-              <option value="L">L</option>
+            <label>Intervalo das Leituras (min.)</label>
+            <select id="cfgVzIntervalo" class="z7-inp">
+              <option value="5">5 em 5 min.</option>
+              <option value="10" selected>10 em 10 min.</option>
+              <option value="15">15 em 15 min.</option>
+              <option value="20">20 em 20 min.</option>
+              <option value="30">30 em 30 min.</option>
+            </select>
+          </div>
+          <div class="field-box">
+            <label>Unidade de Medida (SAH Protheus)</label>
+            <select id="cfgVzUnid" class="z7-inp" onchange="calcularTaxaPorMinutoModal()">
+              <option value="KG">KG - Quilograma</option>
+              <option value="L">L - Litro</option>
             </select>
           </div>
           <div class="field-box">
@@ -443,12 +467,17 @@
             <select id="cfgVzCol4" class="z7-inp">
               <option value="Visor">Visor</option>
               <option value="Hz">Hz</option>
+              <option value="RPM">RPM</option>
               <option value="L/min.">L/min.</option>
             </select>
           </div>
           <div class="field-box">
-            <label>Setpoint Inicial (1ª Linha)</label>
-            <input type="text" id="cfgVzSetpoint" class="z7-inp" maxlength="15" placeholder="Ex: 28,00 ou 5,4">
+            <label>Quantidade Total (Dividida por min.)</label>
+            <input type="number" step="0.0001" id="cfgVzTotal" class="z7-inp" placeholder="Ex: 1470.0000" oninput="calcularTaxaPorMinutoModal()">
+          </div>
+          <div class="field-box">
+            <label>Vazão Calculada (Total ÷ min.)</label>
+            <input type="text" id="cfgVzTaxaMin" class="z7-inp" readonly style="background:#f1f5f9; color:#0072B2; font-weight:800;">
           </div>
         </div>
       </div>
@@ -549,6 +578,7 @@
     // Estado Global
     let ETAPAS_Z7 = [];
     let CATALOGO_RECEITAS = [];
+    let UNIDADES_SAH = [];
     let CONTEXTO_SELETOR_SB1 = null;
     let CONTEXTO_CATALOGO_SZ7 = 'MESTRE';
     let CONTEXTO_EDITOR_TEXTO = null;
@@ -565,7 +595,7 @@
       { id: 'ep5', nome: 'Máscara', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 15h6"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>' }
     ];
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       if (!exigirAutenticacaoProtheus()) return;
       if (SESSAO_NOME || SESSAO_LOGIN) {
         const nomeExibir = SESSAO_NOME || SESSAO_LOGIN;
@@ -575,6 +605,7 @@
         const iniciais = partes.length > 1 ? (partes[0][0] + partes[partes.length - 1][0]) : (partes[0] ? partes[0].substring(0, 2) : '--');
         document.getElementById('avatarTop').textContent = iniciais.toUpperCase();
       }
+      await carregarUnidadesSAH();
       const prodUrl = (urlParams.get('produto') || "").trim();
       if (prodUrl !== "") {
         selecionarProdutoMestre(prodUrl, "");
@@ -582,6 +613,24 @@
         adicionarLinhaEtapa();
       }
     });
+
+    // ========================================================================
+    // CARREGAR UNIDADES DE MEDIDA DA TABELA SAH DO PROTHEUS
+    // ========================================================================
+    async function carregarUnidadesSAH() {
+      const sel = document.getElementById('cfgVzUnid');
+      try {
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/unidades`, { headers: reqHeaders });
+        if (resp.ok && data.status === 'OK' && Array.isArray(data.unidades) && data.unidades.length > 0) {
+          UNIDADES_SAH = data.unidades;
+          sel.innerHTML = UNIDADES_SAH.map(u =>
+            `<option value="${escaparAttr(u.codigo)}">${escaparAttr(u.codigo)}${u.descricao ? ' - ' + escaparAttr(u.descricao) : ''}</option>`
+          ).join('');
+        }
+      } catch (e) {
+        console.warn("Usando lista padrão de unidades (SAH indisponível):", e);
+      }
+    }
 
     // ========================================================================
     // MODAL DE ALERTA E CONFIRMAÇÃO (OKABE-ITO)
@@ -698,18 +747,42 @@
     // ========================================================================
     // MODAL CONFIGURAÇÃO DE VAZÕES DO BLOCO DE PREPARAÇÃO
     // ========================================================================
+    function calcularTaxaPorMinutoModal() {
+      const tot = parseFloat(String(document.getElementById('cfgVzTotal').value || '0').replace(',', '.'));
+      const tmp = parseFloat(String(document.getElementById('cfgVzTempo').value || '0').replace(',', '.'));
+      const unid = document.getElementById('cfgVzUnid').value || 'KG';
+      const el = document.getElementById('cfgVzTaxaMin');
+      if (tot > 0 && tmp > 0) {
+        el.value = `${(tot / tmp).toFixed(4)} ${unid}/min`;
+      } else {
+        el.value = '---';
+      }
+    }
+
     function abrirConfigVazao(idx) {
       const et = ETAPAS_Z7[idx];
-      if (!et || et.tipo !== 'M' || !et.preparacao || !et.preparacao.trim()) {
+      if (!et || et.tipo === 'Q' || !et.preparacao || !et.preparacao.trim()) {
         mostrarAlerta("Digite primeiro o nome da Preparação (ex: Prep 1, Prep 2 ou MPU 0015) para configurar o Controle de Vazões.", "error");
         return;
       }
       IDX_VAZAO_CFG = idx;
       document.getElementById('lblVazaoPrepNome').textContent = et.preparacao.trim();
       document.getElementById('cfgVzTempo').value = et.vzTempo || '80';
-      document.getElementById('cfgVzUnid').value = et.vzUnid || 'kg';
+      document.getElementById('cfgVzIntervalo').value = et.vzInt || '10';
+
+      const selUnid = document.getElementById('cfgVzUnid');
+      const unidSalva = (et.vzUnid || 'KG').trim();
+      if (unidSalva && !Array.from(selUnid.options).some(o => o.value === unidSalva)) {
+        const opt = document.createElement('option');
+        opt.value = unidSalva;
+        opt.textContent = unidSalva;
+        selUnid.appendChild(opt);
+      }
+      selUnid.value = unidSalva;
+
       document.getElementById('cfgVzCol4').value = et.vzCol4 || 'Hz';
-      document.getElementById('cfgVzSetpoint').value = et.vzSetpoint || '';
+      document.getElementById('cfgVzTotal').value = et.vzTotal || et.vzSetpoint || '';
+      calcularTaxaPorMinutoModal();
       document.getElementById('modalConfigVazao').style.display = 'flex';
     }
 
@@ -721,17 +794,20 @@
     function salvarConfigVazao() {
       if (IDX_VAZAO_CFG === null || !ETAPAS_Z7[IDX_VAZAO_CFG]) return;
       const prepAlvo = (ETAPAS_Z7[IDX_VAZAO_CFG].preparacao || '').trim().toUpperCase();
-      const tempo = String(Math.max(10, parseInt(document.getElementById('cfgVzTempo').value || '80', 10)));
-      const unid = document.getElementById('cfgVzUnid').value || 'kg';
+      const tempo = String(Math.max(5, parseInt(document.getElementById('cfgVzTempo').value || '80', 10)));
+      const intervalo = String(Math.max(5, parseInt(document.getElementById('cfgVzIntervalo').value || '10', 10)));
+      const unid = document.getElementById('cfgVzUnid').value || 'KG';
       const col4 = document.getElementById('cfgVzCol4').value || 'Hz';
-      const setpoint = (document.getElementById('cfgVzSetpoint').value || '').trim();
+      const total = (document.getElementById('cfgVzTotal').value || '').trim();
 
       ETAPAS_Z7.forEach(et => {
-        if (et.tipo === 'M' && (et.preparacao || '').trim().toUpperCase() === prepAlvo) {
+        if (et.tipo !== 'Q' && (et.preparacao || '').trim().toUpperCase() === prepAlvo) {
           et.vzTempo = tempo;
+          et.vzInt = intervalo;
           et.vzUnid = unid;
           et.vzCol4 = col4;
-          et.vzSetpoint = setpoint;
+          et.vzTotal = total;
+          et.vzSetpoint = total;
         }
       });
 
@@ -901,8 +977,12 @@
 
         const badge = document.getElementById('badgeModoOperacao');
         const btnDel = document.getElementById('btnExcluirReceita');
+        const chkPD = document.getElementById('chkReterPD');
 
         if (resp.ok && data.status === 'OK' && data.receita && data.receita.length > 0) {
+          const temRetPD = data.reterPD === 'S' || data.reterPD === true || data.receita.some(r => r.reterPD === 'S' || r.reterPD === true);
+          if (chkPD) chkPD.checked = temRetPD;
+
           ETAPAS_Z7 = data.receita.map((item, i) => {
             const seqNorm = (item.seq || '1000').trim().toUpperCase();
             const isCQ = seqNorm.includes('Q') || item.tipo === 'Q';
@@ -916,11 +996,13 @@
               comp: tipoNorm === 'M' ? (item.comp || '') : '',
               compDesc: tipoNorm === 'M' ? (DESCRICOES_SB1_CACHE[item.comp] || '') : '',
               perc: tipoNorm === 'M' ? (item.perc || '') : '',
-              preparacao: tipoNorm === 'M' ? (item.preparacao || '') : '',
+              preparacao: !isCQ ? (item.preparacao || '') : '',
               vzTempo: item.vzTempo || '80',
-              vzUnid: item.vzUnid || 'kg',
+              vzInt: item.vzInt || '10',
+              vzUnid: item.vzUnid || 'KG',
               vzCol4: item.vzCol4 || 'Hz',
-              vzSetpoint: item.vzSetpoint || '',
+              vzTotal: item.vzTotal || item.vzSetpoint || '',
+              vzSetpoint: item.vzTotal || item.vzSetpoint || '',
               ep1: !!item.ep1,
               ep2: !!item.ep2,
               ep3: !!item.ep3,
@@ -935,6 +1017,7 @@
           btnDel.style.display = 'inline-flex';
           document.getElementById('statusRodape').textContent = `Receita carregada (${ETAPAS_Z7.length} etapas ordenadas por Z7_ORDEM).`;
         } else {
+          if (chkPD) chkPD.checked = false;
           ETAPAS_Z7 = [{
             ordem: '0010',
             seq: '1001',
@@ -946,8 +1029,10 @@
             perc: '',
             preparacao: '',
             vzTempo: '80',
-            vzUnid: 'kg',
+            vzInt: '10',
+            vzUnid: 'KG',
             vzCol4: 'Hz',
+            vzTotal: '',
             vzSetpoint: '',
             ep1: false, ep2: false, ep3: false, ep4: false, ep5: false,
             alert: ''
@@ -966,7 +1051,7 @@
     }
 
     // ========================================================================
-    // RENDERIZAÇÃO DA GRADE DE ETAPAS (COM Z7_ORDEM, TIPO Q E PREPARAÇÃO)
+    // RENDERIZAÇÃO DA GRADE DE ETAPAS (COM Z7_ORDEM, TIPO Q E PREPARAÇÃO A/M)
     // ========================================================================
     function renderizarGradeEtapas() {
       const tbody = document.getElementById('tbodyEtapasZ7');
@@ -978,7 +1063,7 @@
         const isCQ = (etapa.tipo === 'Q' || (etapa.seq || '').toUpperCase().includes('Q'));
         const isMat = (!isCQ && etapa.tipo === 'M');
         const temAlert = (etapa.alert && etapa.alert.trim() !== '');
-        const temPrep = (isMat && etapa.preparacao && etapa.preparacao.trim() !== '');
+        const temPrep = (!isCQ && etapa.preparacao && etapa.preparacao.trim() !== '');
 
         const botoesEPI = SVG_EPIS.map(epi => {
           const ativo = etapa[epi.id] ? 'active' : '';
@@ -986,7 +1071,7 @@
         }).join('');
 
         const resumoVaz = temPrep
-          ? `⚙️ ${etapa.vzTempo || '80'}m`
+          ? `⚙️ ${etapa.vzTempo || '80'}m (${etapa.vzInt || '10'}m)`
           : `⚙️ Vazão`;
 
         const tr = document.createElement('tr');
@@ -1029,11 +1114,11 @@
             <input type="text" maxlength="10" class="z7-inp z7-perc" placeholder="${isMat ? '0,40' : '-'}" value="${escaparAttr(etapa.perc)}" ${!isMat ? 'disabled' : ''} oninput="ETAPAS_Z7[${idx}].perc = this.value">
           </td>
 
-          <!-- 6. PREPARAÇÃO (LIVRE DIGITAÇÃO SOMENTE PARA PRODUTOS M) + CONFIG VAZÃO -->
+          <!-- 6. PREPARAÇÃO (LIBERADA PARA AÇÃO E MATERIAL) + CONFIG VAZÃO -->
           <td>
             <div class="prep-inline-row">
-              <input type="text" maxlength="30" class="prep-inp" placeholder="${isMat ? 'Ex: Prep 1 ou MPU 0015' : 'Somente Material (M)'}" value="${escaparAttr(etapa.preparacao)}" ${!isMat ? 'disabled' : ''} oninput="aoDigitarPreparacao(${idx}, this.value)">
-              <button type="button" class="btn-cfg-vazao" id="btnVazao_${idx}" ${!temPrep ? 'disabled' : ''} title="Configurar tempo total, unidade, coluna (Visor/Hz/L/min.) e setpoint do Controle de Vazões" onclick="abrirConfigVazao(${idx})">${resumoVaz}</button>
+              <input type="text" maxlength="30" class="prep-inp" placeholder="${isCQ ? 'N/A (Qualidade)' : 'Ex: Prep 1 ou MPU 0015'}" value="${escaparAttr(etapa.preparacao)}" ${isCQ ? 'disabled' : ''} oninput="aoDigitarPreparacao(${idx}, this.value)">
+              <button type="button" class="btn-cfg-vazao" id="btnVazao_${idx}" ${!temPrep ? 'disabled' : ''} title="Configurar tempo total, intervalo, unidade (SAH), coluna (Visor/Hz/RPM/L/min.) e total" onclick="abrirConfigVazao(${idx})">${resumoVaz}</button>
             </div>
           </td>
 
@@ -1097,14 +1182,16 @@
         const tem = valor.trim() !== '';
         btn.disabled = !tem;
         if (tem) {
-          const igual = ETAPAS_Z7.find((e, i) => i !== idx && e.tipo === 'M' && (e.preparacao || '').trim().toUpperCase() === valor.trim().toUpperCase());
+          const igual = ETAPAS_Z7.find((e, i) => i !== idx && e.tipo !== 'Q' && (e.preparacao || '').trim().toUpperCase() === valor.trim().toUpperCase());
           if (igual) {
             ETAPAS_Z7[idx].vzTempo = igual.vzTempo;
+            ETAPAS_Z7[idx].vzInt = igual.vzInt;
             ETAPAS_Z7[idx].vzUnid = igual.vzUnid;
             ETAPAS_Z7[idx].vzCol4 = igual.vzCol4;
-            ETAPAS_Z7[idx].vzSetpoint = igual.vzSetpoint;
+            ETAPAS_Z7[idx].vzTotal = igual.vzTotal;
+            ETAPAS_Z7[idx].vzSetpoint = igual.vzTotal;
           }
-          btn.textContent = `⚙️ ${ETAPAS_Z7[idx].vzTempo || '80'}m`;
+          btn.textContent = `⚙️ ${ETAPAS_Z7[idx].vzTempo || '80'}m (${ETAPAS_Z7[idx].vzInt || '10'}m)`;
         } else {
           btn.textContent = '⚙️ Vazão';
         }
@@ -1126,7 +1213,6 @@
         ETAPAS_Z7[idx].comp = '';
         ETAPAS_Z7[idx].compDesc = '';
         ETAPAS_Z7[idx].perc = '';
-        ETAPAS_Z7[idx].preparacao = '';
       } else if (novoTipo === 'Q') {
         ETAPAS_Z7[idx].comp = '';
         ETAPAS_Z7[idx].compDesc = '';
@@ -1172,8 +1258,10 @@
         perc: '',
         preparacao: '',
         vzTempo: '80',
-        vzUnid: 'kg',
+        vzInt: '10',
+        vzUnid: 'KG',
         vzCol4: 'Hz',
+        vzTotal: '',
         vzSetpoint: '',
         ep1: false, ep2: false, ep3: false, ep4: false, ep5: false,
         alert: ''
@@ -1193,8 +1281,10 @@
         perc: '',
         preparacao: '',
         vzTempo: '',
+        vzInt: '',
         vzUnid: '',
         vzCol4: '',
+        vzTotal: '',
         vzSetpoint: '',
         ep1: false, ep2: false, ep3: false, ep4: false, ep5: false,
         alert: ''
@@ -1237,6 +1327,7 @@
       document.getElementById('badgeModoOperacao').className = 'mode-badge mode-new';
       document.getElementById('badgeModoOperacao').textContent = 'NOVO / CONSULTA';
       document.getElementById('btnExcluirReceita').style.display = 'none';
+      document.getElementById('chkReterPD').checked = false;
       ETAPAS_Z7 = [];
       adicionarLinhaEtapa();
     }
@@ -1246,7 +1337,7 @@
     }
 
     // ========================================================================
-    // GRAVAÇÃO COMPLETA NA SZ7 (COM Z7_ORDEM, TIPO Q E PREPARAÇÃO/VAZÕES)
+    // GRAVAÇÃO COMPLETA NA SZ7 (COM Z7_ORDEM, Z7_RETPD, Z7_VZINT, Z7_VZTOT, Z7_VZUNID)
     // ========================================================================
     async function salvarReceitaSZ7() {
       const prodMestre = document.getElementById('prodMestreCod').value.trim();
@@ -1262,9 +1353,12 @@
 
       recalcularOrdensVisual(false);
 
+      const reterPDFlag = document.getElementById('chkReterPD').checked ? 'S' : 'N';
       const seqVistas = new Set();
+
       for (let i = 0; i < ETAPAS_Z7.length; i++) {
         const et = ETAPAS_Z7[i];
+        et.reterPD = reterPDFlag;
         const seqLimpa = (et.seq || '').trim().toUpperCase();
         const descLimpa = (et.desc || '').trim();
         let atenLimpa = (et.aten || '').trim();
@@ -1308,6 +1402,7 @@
           headers: reqHeaders,
           body: JSON.stringify({
             produto: prodMestre,
+            reterPD: reterPDFlag,
             etapas: ETAPAS_Z7
           })
         });
@@ -1503,7 +1598,7 @@
           }
         );
       } catch (e) {
-        mostrarAlerta("Erro ao duplicar receita: " + e.message, "error");
+        mostrarAlerta("Erro ao duplicar receita: " + e.message, "error", "⚠️ Falha na Clonagem");
       }
     }
   </script>
