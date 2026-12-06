@@ -513,7 +513,7 @@
     </footer>
   </div>
 
-  <!-- MODAL DE PUXADA / CONSUMO GRADUAL (AMPLIADO + BUSCA DE PRODUTO + DESCRIÇÃO) -->
+  <!-- MODAL DE PUXADA / CONSUMO GRADUAL -->
   <div class="fechamento-overlay" id="modalPuxada">
     <div class="fechamento-card" style="max-width: 1060px; width: 95vw;">
       <div class="fechamento-head">
@@ -521,13 +521,12 @@
         <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalPuxada()">&times;</button>
       </div>
       <div class="fechamento-body" style="gap: 16px;">
-        <!-- Linha 1: Código + Botão Buscar + Descrição do Produto -->
         <div style="display:grid; grid-template-columns: 1.3fr 2.2fr; gap:14px;">
           <div class="fechamento-box">
-            <label>Cód. Produto (Estrutura / Busca)</label>
+            <label>Cód. Produto (Receita / Busca)</label>
             <div style="display:flex; gap:6px; align-items:stretch;">
-              <input type="text" id="puxCodProd" style="text-align:left; flex:1;" placeholder="Digite ou busque..." onchange="buscarDescricaoProdutoPuxada(this.value)">
-              <button type="button" class="btn-ciente btn-ciente-success" style="height:42px; padding:0 14px; font-size:0.82rem; white-space:nowrap;" onclick="abrirModalBuscaProdPuxada()">
+              <input type="text" id="puxCodProd" style="text-align:left; flex:1;" placeholder="Produto da receita..." onchange="buscarDescricaoProduto(this.value, 'puxDescProd', 'PUXADA')">
+              <button type="button" class="btn-ciente btn-ciente-success" style="height:42px; padding:0 14px; font-size:0.82rem; white-space:nowrap;" onclick="abrirModalBuscaProduto('PUXADA')">
                 🔍 Buscar
               </button>
             </div>
@@ -538,19 +537,17 @@
           </div>
         </div>
 
-        <!-- Linha 2: Quantidades de Referência -->
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
           <div class="fechamento-box">
             <label>Qtd. Total na Formulação</label>
             <input type="text" id="puxQtdForm" readonly style="background:#f1f5f9;">
           </div>
           <div class="fechamento-box">
-            <label>Total Lote (Puxa do Recebido)</label>
+            <label>Total Lote (Puxada Recebida)</label>
             <input type="text" id="puxTotalLote" readonly style="background:#f1f5f9;">
           </div>
         </div>
 
-        <!-- Linha 3: Pesagem da Puxada -->
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:14px; align-items:end;">
           <div class="fechamento-box">
             <label>Peso Bruto c/ Pallet *</label>
@@ -579,31 +576,9 @@
     </div>
   </div>
 
-  <!-- MODAL AUXILIAR: BUSCA DE PRODUTO NA PUXADA -->
-  <div class="fechamento-overlay" id="modalBuscaProdPuxada" style="z-index: 9800;">
-    <div class="fechamento-card" style="max-width: 780px; width: 92vw;">
-      <div class="fechamento-head" style="background:#0f172a;">
-        <h3>🔍 Selecionar Produto para Puxada</h3>
-        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalBuscaProdPuxada()">&times;</button>
-      </div>
-      <div class="fechamento-body">
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="inpBuscaProdPux" class="rec-input" style="flex:1; height:42px; text-align:left; font-size:0.92rem;" placeholder="Digite parte do código ou descrição..." oninput="filtrarBuscaProdPuxada()">
-          <button type="button" class="btn-ciente btn-ciente-success" style="height:42px;" onclick="executarBuscaProdPuxadaAPI()">Pesquisar</button>
-        </div>
-        <div id="listaBuscaProdPux" style="border:1.5px solid #e2e8f0; border-radius:8px; max-height:360px; overflow-y:auto;">
-          <div style="padding:18px; text-align:center; color:#64748b;">Carregando produtos...</div>
-        </div>
-      </div>
-      <div class="fechamento-foot">
-        <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalBuscaProdPuxada()">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: SOLICITAR NOVO PRODUTO / REFORÇO (WMS + SD4 + TEAMS) -->
+  <!-- MODAL: SOLICITAR NOVO PRODUTO / REFORÇO (WMS + SD4 + TEAMS + BUSCA QUALQUER MP) -->
   <div class="fechamento-overlay" id="modalSolicitarMP">
-    <div class="fechamento-card" style="max-width: 620px;">
+    <div class="fechamento-card" style="max-width: 820px; width: 92vw;">
       <div class="fechamento-head">
         <h3>➕ Solicitar Novo Produto / Reforço na OP (WMS)</h3>
         <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalSolicitarMP()">&times;</button>
@@ -612,14 +587,31 @@
         <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:10px 12px; font-size:0.80rem; color:#9a3412; font-weight:700;">
           ⚠️ Se o Lote não for informado, o Protheus aplicará automaticamente <strong>+3%</strong> na gravação do empenho (SD4) para o WMS SaaS separar.
         </div>
-        <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:12px;">
-          <div class="fechamento-box"><label>Código do Produto (MP) *</label><input type="text" id="solMpCod" style="text-align:left;" placeholder="Ex: MP0001"></div>
-          <div class="fechamento-box"><label>Quantidade (KG) *</label><input type="number" step="0.0001" id="solMpQtd" placeholder="0.0000"></div>
+
+        <!-- Linha 1: Código MP + Botão Buscar Qualquer MP + Descrição -->
+        <div style="display:grid; grid-template-columns: 1.3fr 2fr; gap:12px;">
+          <div class="fechamento-box">
+            <label>Código da Matéria-Prima (MP) *</label>
+            <div style="display:flex; gap:6px; align-items:stretch;">
+              <input type="text" id="solMpCod" style="text-align:left; flex:1;" placeholder="Digite ou busque..." onchange="buscarDescricaoProduto(this.value, 'solMpDesc', 'SOLICITAR_MP')">
+              <button type="button" class="btn-ciente btn-ciente-success" style="height:42px; padding:0 14px; font-size:0.82rem; white-space:nowrap;" onclick="abrirModalBuscaProduto('SOLICITAR_MP')">
+                🔍 Buscar
+              </button>
+            </div>
+          </div>
+          <div class="fechamento-box">
+            <label>Descrição do Produto</label>
+            <input type="text" id="solMpDesc" readonly style="background:#f1f5f9; text-align:left; color:#334155;" placeholder="Descrição da matéria-prima...">
+          </div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+
+        <!-- Linha 2: Quantidade + Lote + Armazém -->
+        <div style="display:grid; grid-template-columns:1fr 1.2fr 0.8fr; gap:12px;">
+          <div class="fechamento-box"><label>Quantidade (KG) *</label><input type="number" step="0.0001" id="solMpQtd" placeholder="0.0000"></div>
           <div class="fechamento-box"><label>Lote (Opcional — vazio soma +3%)</label><input type="text" id="solMpLote" style="text-align:left;" placeholder="Opcional"></div>
           <div class="fechamento-box"><label>Armazém</label><input type="text" id="solMpLocal" value="01" style="text-align:left;"></div>
         </div>
+
         <div class="fechamento-box">
           <label>Motivo / Observação para Logística (Teams)</label>
           <textarea id="solMpObs" placeholder="Ex: Reforço de matéria-prima para ajuste de processo..."></textarea>
@@ -628,6 +620,28 @@
       <div class="fechamento-foot">
         <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalSolicitarMP()">Cancelar</button>
         <button class="btn-ciente btn-ciente-success" id="btnEnviarSolMP" onclick="enviarSolicitacaoMP()">✓ Empenhar na SD4 &amp; Notificar WMS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AUXILIAR DE BUSCA DE PRODUTO (REUTILIZADO PELA PUXADA E POR SOLICITAR MP) -->
+  <div class="fechamento-overlay" id="modalBuscaProduto" style="z-index: 9800;">
+    <div class="fechamento-card" style="max-width: 820px; width: 92vw;">
+      <div class="fechamento-head" style="background:#0f172a;">
+        <h3 id="tituloModalBuscaProd">🔍 Selecionar Produto</h3>
+        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalBuscaProduto()">&times;</button>
+      </div>
+      <div class="fechamento-body">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="inpBuscaProdModal" class="rec-input" style="flex:1; height:42px; text-align:left; font-size:0.92rem;" placeholder="Digite parte do código ou descrição do produto..." oninput="filtrarBuscaProdModal()">
+          <button type="button" class="btn-ciente btn-ciente-success" style="height:42px;" onclick="executarBuscaProdModalAPI()">Pesquisar</button>
+        </div>
+        <div id="listaBuscaProdModal" style="border:1.5px solid #e2e8f0; border-radius:8px; max-height:380px; overflow-y:auto;">
+          <div style="padding:18px; text-align:center; color:#64748b;">Carregando produtos...</div>
+        </div>
+      </div>
+      <div class="fechamento-foot">
+        <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalBuscaProduto()">Fechar</button>
       </div>
     </div>
   </div>
@@ -667,7 +681,6 @@
       </div>
 
       <div class="fechamento-body">
-        <!-- 1. QUANTIDADES DO PA (4 CASAS DECIMAIS) -->
         <div class="fechamento-pa-grid">
           <div class="fechamento-box">
             <label>Qtd. Prevista da OP (KG)</label>
@@ -683,7 +696,6 @@
           </div>
         </div>
 
-        <!-- 2. RETENÇÃO P&D (ALMOXARIFADO 18) -->
         <div id="blocoRetencaoPD" style="display:grid; grid-template-columns:1fr 2fr; gap:12px; background:#fefce8; border:1.5px solid #fde047; border-radius:10px; padding:12px 16px;">
           <div class="fechamento-box">
             <label style="color:#854d0e;">Qtd. Retenção P&amp;D → Arm. 18 (KG)</label>
@@ -695,7 +707,6 @@
           </div>
         </div>
 
-        <!-- 3. BALANÇO DE MASSA (RESUMO CONSUMO + PUXADA) -->
         <div>
           <div style="font-size: 0.80rem; font-weight: 800; text-transform: uppercase; color: #334155; margin-bottom: 8px;">
             Resumo de Consumo das Matérias-Primas (Apontamento + Resultado da Puxada — 4 casas decimais)
@@ -831,16 +842,15 @@
     let TRAVA_EMPENHO_ATIVA = false;
     let TRAVA_LAB_AVULSA = false;
     let QTD_PENDENCIAS_EMPENHO = 0;
-    const EXIGIR_CONFIRMACAO_LOTE = false;
     let PESAGEM_JA_SALVA = false;
     let EXIGE_VAZOES = false;
     let VAZOES_SALVAS = false;
     let VAZOES_DADOS = null;
-    let ALERTAS_JA_EXIBIDOS = {};
     let ACAO_APOS_CIENTE = null;
     let ACAO_SECUNDARIA_MODAL = null;
     let TIMER_POLL_CQ = null;
-    let TIMER_BUSCA_PUX = null;
+    let TIMER_BUSCA_PROD = null;
+    let CONTEXTO_BUSCA_PROD = 'PUXADA';
     let ABA_ATIVA = 'aba-checklist';
     let IDX_PUXADA_ATUAL = null;
 
@@ -1195,7 +1205,7 @@
     }
 
     // ========================================================================
-    // 4. RECEITA DINÂMICA (DATAS, QTD USADA, PUXADA SOMENTE C/ PRODUTO, LAB)
+    // 4. RECEITA DINÂMICA
     // ========================================================================
     async function carregarReceitaProtheus(op, produto) {
       const tbody = document.getElementById('receitaTbody');
@@ -1362,7 +1372,7 @@
     }
 
     // ========================================================================
-    // POPUP PUXADA (COM BUSCA E DESCRIÇÃO), SOLICITAR MP E ACIONAR LABORATÓRIO
+    // POPUP PUXADA, BUSCA UNIFICADA DE PRODUTOS (PUXADA + QUALQUER MP) E LAB
     // ========================================================================
     function abrirModalPuxada(idx) {
       const et = RECEITA_ETAPAS[idx];
@@ -1372,11 +1382,13 @@
       }
       IDX_PUXADA_ATUAL = idx;
       const pux = et.puxada || {};
-      const compKey = (pux.produto || et.comp || '').trim();
+      // Sempre referencia o produto cadastrado na receita (et.comp), salvo se já salvo manualmente
+      const compKey = (et.comp || pux.produto || '').trim();
+      const descInicial = (et.compDesc || pux.descricao || '').trim();
       const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
 
       document.getElementById('puxCodProd').value = compKey;
-      document.getElementById('puxDescProd').value = pux.descricao || '';
+      document.getElementById('puxDescProd').value = descInicial;
       document.getElementById('puxQtdForm').value = (parseFloat(et.kgBaseZ6 || 0)).toFixed(4);
       document.getElementById('puxTotalLote').value = recebido.toFixed(4);
       document.getElementById('puxPesoBruto').value = pux.bruto !== undefined ? pux.bruto : '';
@@ -1384,77 +1396,98 @@
       document.getElementById('puxFechado').checked = !!pux.fechado;
       calcularPesoLiquidoPuxada();
 
-      if (compKey && !pux.descricao) {
-        buscarDescricaoProdutoPuxada(compKey);
+      if (compKey && !descInicial) {
+        buscarDescricaoProduto(compKey, 'puxDescProd', 'PUXADA');
       }
       document.getElementById('modalPuxada').style.display = 'flex';
     }
 
-    async function buscarDescricaoProdutoPuxada(codigo) {
+    async function buscarDescricaoProduto(codigo, targetDescId, contexto = 'PUXADA') {
       const cod = (codigo || '').trim().toUpperCase();
-      const elDesc = document.getElementById('puxDescProd');
+      const elDesc = document.getElementById(targetDescId);
+      if (!elDesc) return;
       if (!cod) { elDesc.value = ''; return; }
 
+      // 1. Verifica na lista de empenhos da OP (SZ5)
       const mpLocal = (LISTA_MPS_PESAGEM || []).find(m => (m.produto || '').trim().toUpperCase() === cod);
       if (mpLocal) {
         elDesc.value = mpLocal.nome || '';
-        const rec = PESOS_SEPARADOS_Z6[cod] || parseNumBR(mpLocal.kgprev || '0') || 0;
-        document.getElementById('puxTotalLote').value = rec.toFixed(4);
+        if (contexto === 'PUXADA') {
+          const rec = PESOS_SEPARADOS_Z6[cod] || parseNumBR(mpLocal.kgprev || '0') || 0;
+          document.getElementById('puxTotalLote').value = rec.toFixed(4);
+        }
         return;
       }
 
+      // 2. Consulta direta na SB1 via /sb1 (modo=MP para Solicitar MP, modo=ALL para Puxada)
       elDesc.value = 'Consultando descrição...';
       try {
-        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(cod)}&modo=SG1&pai=${encodeURIComponent(currentCod)}`, { headers: reqHeaders });
-        if (resp.ok && data.produtos) {
+        const modoApi = (contexto === 'SOLICITAR_MP') ? 'MP' : 'ALL';
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(cod)}&modo=${modoApi}`, { headers: reqHeaders });
+        if (resp.ok && data.produtos && data.produtos.length > 0) {
           const exato = data.produtos.find(p => p.codigo.trim().toUpperCase() === cod) || data.produtos[0];
           if (exato) { elDesc.value = exato.descricao || ''; return; }
         }
       } catch (e) {}
-      elDesc.value = '';
+      elDesc.value = 'Produto não localizado na SB1';
     }
 
-    function abrirModalBuscaProdPuxada() {
-      document.getElementById('inpBuscaProdPux').value = '';
-      document.getElementById('modalBuscaProdPuxada').style.display = 'flex';
-      setTimeout(() => document.getElementById('inpBuscaProdPux').focus(), 50);
-      executarBuscaProdPuxadaAPI();
+    function abrirModalBuscaProduto(contexto) {
+      CONTEXTO_BUSCA_PROD = contexto;
+      document.getElementById('tituloModalBuscaProd').textContent = (contexto === 'SOLICITAR_MP')
+        ? '🔍 Buscar Matéria-Prima (Qualquer MP na SB1)'
+        : '🔍 Selecionar Produto para Puxada';
+      document.getElementById('inpBuscaProdModal').value = '';
+      document.getElementById('modalBuscaProduto').style.display = 'flex';
+      setTimeout(() => document.getElementById('inpBuscaProdModal').focus(), 50);
+      executarBuscaProdModalAPI();
     }
 
-    function fecharModalBuscaProdPuxada() {
-      document.getElementById('modalBuscaProdPuxada').style.display = 'none';
+    function fecharModalBuscaProduto() {
+      document.getElementById('modalBuscaProduto').style.display = 'none';
     }
 
-    function filtrarBuscaProdPuxada() {
-      clearTimeout(TIMER_BUSCA_PUX);
-      TIMER_BUSCA_PUX = setTimeout(() => executarBuscaProdPuxadaAPI(), 250);
+    function filtrarBuscaProdModal() {
+      clearTimeout(TIMER_BUSCA_PROD);
+      TIMER_BUSCA_PROD = setTimeout(() => executarBuscaProdModalAPI(), 250);
     }
 
-    async function executarBuscaProdPuxadaAPI() {
-      const termo = (document.getElementById('inpBuscaProdPux').value || '').trim().toUpperCase();
-      const container = document.getElementById('listaBuscaProdPux');
-      container.innerHTML = `<div style="padding:18px; text-align:center; color:#64748b;">Consultando produtos...</div>`;
+    async function executarBuscaProdModalAPI() {
+      const termo = (document.getElementById('inpBuscaProdModal').value || '').trim().toUpperCase();
+      const container = document.getElementById('listaBuscaProdModal');
+      container.innerHTML = `<div style="padding:18px; text-align:center; color:#64748b;">Consultando produtos no Protheus...</div>`;
 
       const mapa = new Map();
-      (LISTA_MPS_PESAGEM || []).forEach(m => {
-        const c = (m.produto || '').trim();
-        const d = (m.nome || '').trim();
-        if (c && (!termo || c.toUpperCase().includes(termo) || d.toUpperCase().includes(termo))) {
-          mapa.set(c, { codigo: c, descricao: d, origem: 'Empenho OP' });
-        }
-      });
 
-      try {
-        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(termo)}&modo=SG1&pai=${encodeURIComponent(currentCod)}`, { headers: reqHeaders });
-        if (resp.ok && data.status === 'OK' && Array.isArray(data.produtos)) {
-          data.produtos.forEach(p => {
-            const c = (p.codigo || '').trim();
-            if (c && !mapa.has(c)) {
-              mapa.set(c, { codigo: c, descricao: p.descricao || '', origem: 'Estrutura SG1' });
-            }
-          });
-        }
-      } catch (e) {}
+      if (CONTEXTO_BUSCA_PROD === 'PUXADA') {
+        (LISTA_MPS_PESAGEM || []).forEach(m => {
+          const c = (m.produto || '').trim();
+          const d = (m.nome || '').trim();
+          if (c && (!termo || c.toUpperCase().includes(termo) || d.toUpperCase().includes(termo))) {
+            mapa.set(c, { codigo: c, descricao: d, origem: 'Empenho OP' });
+          }
+        });
+        try {
+          const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(termo)}&modo=SG1&pai=${encodeURIComponent(currentCod)}`, { headers: reqHeaders });
+          if (resp.ok && data.status === 'OK' && Array.isArray(data.produtos)) {
+            data.produtos.forEach(p => {
+              const c = (p.codigo || '').trim();
+              if (c && !mapa.has(c)) mapa.set(c, { codigo: c, descricao: p.descricao || '', origem: 'Estrutura SG1' });
+            });
+          }
+        } catch (e) {}
+      } else {
+        // SOLICITAR_MP: busca qualquer Matéria-Prima (B1_TIPO = 'MP') na SB1
+        try {
+          const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(termo)}&modo=MP`, { headers: reqHeaders });
+          if (resp.ok && data.status === 'OK' && Array.isArray(data.produtos)) {
+            data.produtos.forEach(p => {
+              const c = (p.codigo || '').trim();
+              if (c) mapa.set(c, { codigo: c, descricao: p.descricao || '', origem: `${p.tipo || 'MP'} • ${p.um || 'KG'}` });
+            });
+          }
+        } catch (e) {}
+      }
 
       const lista = Array.from(mapa.values());
       if (lista.length === 0) {
@@ -1469,18 +1502,23 @@
         div.onmouseenter = () => div.style.background = '#f0f9ff';
         div.onmouseleave = () => div.style.background = '#ffffff';
         div.onclick = () => {
-          document.getElementById('puxCodProd').value = item.codigo;
-          document.getElementById('puxDescProd').value = item.descricao;
-          const rec = PESOS_SEPARADOS_Z6[item.codigo] || 0;
-          document.getElementById('puxTotalLote').value = rec.toFixed(4);
-          fecharModalBuscaProdPuxada();
+          if (CONTEXTO_BUSCA_PROD === 'SOLICITAR_MP') {
+            document.getElementById('solMpCod').value = item.codigo;
+            document.getElementById('solMpDesc').value = item.descricao;
+          } else {
+            document.getElementById('puxCodProd').value = item.codigo;
+            document.getElementById('puxDescProd').value = item.descricao;
+            const rec = PESOS_SEPARADOS_Z6[item.codigo] || 0;
+            document.getElementById('puxTotalLote').value = rec.toFixed(4);
+          }
+          fecharModalBuscaProduto();
         };
         div.innerHTML = `
           <div>
             <div style="font-family:ui-monospace,monospace; font-weight:800; color:#0072B2; font-size:0.88rem;">${escaparHtml(item.codigo)}</div>
             <div style="font-weight:700; color:#1e293b; font-size:0.86rem;">${escaparHtml(item.descricao)}</div>
           </div>
-          <span style="font-size:0.72rem; font-weight:800; color:#475569; background:#f1f5f9; padding:3px 8px; border-radius:10px;">${item.origem}</span>
+          <span style="font-size:0.72rem; font-weight:800; color:#475569; background:#f1f5f9; padding:3px 8px; border-radius:10px;">${escaparHtml(item.origem)}</span>
         `;
         container.appendChild(div);
       });
@@ -1513,6 +1551,7 @@
 
     function abrirModalSolicitarMP() {
       document.getElementById('solMpCod').value = '';
+      document.getElementById('solMpDesc').value = '';
       document.getElementById('solMpQtd').value = '';
       document.getElementById('solMpLote').value = '';
       document.getElementById('solMpObs').value = '';
@@ -1763,7 +1802,7 @@
     }
 
     // ========================================================================
-    // 6. ABA 4: CONTROLE DE VAZÕES (SEM ARREDONDAMENTO, INTERVALO DINÂMICO, TEMP + OBS)
+    // 6. ABA 4: CONTROLE DE VAZÕES
     // ========================================================================
     function atualizarPillVazoes() {
       const pill = document.getElementById('pillVazoesAba');
@@ -1913,7 +1952,7 @@
     }
 
     // ========================================================================
-    // 7. FECHAMENTO DA OP (4 CASAS, KG PREVISTO, PUXADA, RETENÇÃO P&D)
+    // 7. FECHAMENTO DA OP
     // ========================================================================
     function tentarAbrirModalEncerramentoOP() {
       if (existeEtapaCQPendente()) { mostrarAlerta("Qualidade / Laboratório pendente.", "error"); return; }
