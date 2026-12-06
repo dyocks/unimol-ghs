@@ -513,34 +513,90 @@
     </footer>
   </div>
 
-  <!-- MODAL DE PUXADA / CONSUMO GRADUAL -->
+  <!-- MODAL DE PUXADA / CONSUMO GRADUAL (AMPLIADO + BUSCA DE PRODUTO + DESCRIÇÃO) -->
   <div class="fechamento-overlay" id="modalPuxada">
-    <div class="fechamento-card" style="max-width: 780px;">
+    <div class="fechamento-card" style="max-width: 1060px; width: 95vw;">
       <div class="fechamento-head">
         <h3>⚖️ Controle de Puxada / Consumo Gradual</h3>
         <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalPuxada()">&times;</button>
       </div>
-      <div class="fechamento-body">
-        <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:12px;">
-          <div class="fechamento-box"><label>Cód. Produto (Estrutura)</label><input type="text" id="puxCodProd" readonly style="background:#f1f5f9; text-align:left;"></div>
-          <div class="fechamento-box"><label>Qtd. Total na Formulação</label><input type="text" id="puxQtdForm" readonly style="background:#f1f5f9;"></div>
-          <div class="fechamento-box"><label>Total Lote (Puxa do Recebido)</label><input type="text" id="puxTotalLote" readonly style="background:#f1f5f9;"></div>
+      <div class="fechamento-body" style="gap: 16px;">
+        <!-- Linha 1: Código + Botão Buscar + Descrição do Produto -->
+        <div style="display:grid; grid-template-columns: 1.3fr 2.2fr; gap:14px;">
+          <div class="fechamento-box">
+            <label>Cód. Produto (Estrutura / Busca)</label>
+            <div style="display:flex; gap:6px; align-items:stretch;">
+              <input type="text" id="puxCodProd" style="text-align:left; flex:1;" placeholder="Digite ou busque..." onchange="buscarDescricaoProdutoPuxada(this.value)">
+              <button type="button" class="btn-ciente btn-ciente-success" style="height:42px; padding:0 14px; font-size:0.82rem; white-space:nowrap;" onclick="abrirModalBuscaProdPuxada()">
+                🔍 Buscar
+              </button>
+            </div>
+          </div>
+          <div class="fechamento-box">
+            <label>Descrição do Produto Selecionado</label>
+            <input type="text" id="puxDescProd" readonly style="background:#f1f5f9; text-align:left; color:#334155;" placeholder="Descrição do produto...">
+          </div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:12px; align-items:end;">
-          <div class="fechamento-box"><label>Peso Bruto c/ Pallet *</label><input type="number" step="0.0001" id="puxPesoBruto" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()"></div>
-          <div class="fechamento-box"><label>Tara *</label><input type="number" step="0.0001" id="puxTara" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()"></div>
-          <div class="fechamento-box"><label>Peso Líquido (Calculado)</label><input type="text" id="puxPesoLiq" readonly style="background:#ecfdf5; border-color:#86efac; color:#047857;"></div>
-          <label style="display:flex; align-items:center; gap:6px; height:42px; font-weight:800; color:#0f172a; cursor:pointer; padding:0 8px;">
+
+        <!-- Linha 2: Quantidades de Referência -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+          <div class="fechamento-box">
+            <label>Qtd. Total na Formulação</label>
+            <input type="text" id="puxQtdForm" readonly style="background:#f1f5f9;">
+          </div>
+          <div class="fechamento-box">
+            <label>Total Lote (Puxa do Recebido)</label>
+            <input type="text" id="puxTotalLote" readonly style="background:#f1f5f9;">
+          </div>
+        </div>
+
+        <!-- Linha 3: Pesagem da Puxada -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:14px; align-items:end;">
+          <div class="fechamento-box">
+            <label>Peso Bruto c/ Pallet *</label>
+            <input type="number" step="0.0001" id="puxPesoBruto" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()">
+          </div>
+          <div class="fechamento-box">
+            <label>Tara *</label>
+            <input type="number" step="0.0001" id="puxTara" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()">
+          </div>
+          <div class="fechamento-box">
+            <label>Peso Líquido (Calculado)</label>
+            <input type="text" id="puxPesoLiq" readonly style="background:#ecfdf5; border-color:#86efac; color:#047857;">
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; height:42px; font-weight:800; color:#0f172a; cursor:pointer; padding:0 10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px;">
             <input type="checkbox" id="puxFechado" style="width:20px; height:20px; accent-color:#0072B2;"> FECHADO
           </label>
         </div>
       </div>
       <div class="fechamento-foot">
-        <span style="font-size:0.78rem; color:#475569; font-weight:700;">O Peso Líquido alimenta automaticamente a Qtd. Usada da etapa e o resumo de fechamento da OP.</span>
+        <span style="font-size:0.80rem; color:#475569; font-weight:700;">O Peso Líquido alimenta automaticamente a Qtd. Usada da etapa e o resumo de fechamento da OP.</span>
         <div style="display:flex; gap:10px;">
           <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalPuxada()">Cancelar</button>
           <button class="btn-ciente btn-ciente-success" onclick="salvarDadosPuxada()">✓ Salvar Puxada</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AUXILIAR: BUSCA DE PRODUTO NA PUXADA -->
+  <div class="fechamento-overlay" id="modalBuscaProdPuxada" style="z-index: 9800;">
+    <div class="fechamento-card" style="max-width: 780px; width: 92vw;">
+      <div class="fechamento-head" style="background:#0f172a;">
+        <h3>🔍 Selecionar Produto para Puxada</h3>
+        <button style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;" onclick="fecharModalBuscaProdPuxada()">&times;</button>
+      </div>
+      <div class="fechamento-body">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="inpBuscaProdPux" class="rec-input" style="flex:1; height:42px; text-align:left; font-size:0.92rem;" placeholder="Digite parte do código ou descrição..." oninput="filtrarBuscaProdPuxada()">
+          <button type="button" class="btn-ciente btn-ciente-success" style="height:42px;" onclick="executarBuscaProdPuxadaAPI()">Pesquisar</button>
+        </div>
+        <div id="listaBuscaProdPux" style="border:1.5px solid #e2e8f0; border-radius:8px; max-height:360px; overflow-y:auto;">
+          <div style="padding:18px; text-align:center; color:#64748b;">Carregando produtos...</div>
+        </div>
+      </div>
+      <div class="fechamento-foot">
+        <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalBuscaProdPuxada()">Fechar</button>
       </div>
     </div>
   </div>
@@ -784,6 +840,7 @@
     let ACAO_APOS_CIENTE = null;
     let ACAO_SECUNDARIA_MODAL = null;
     let TIMER_POLL_CQ = null;
+    let TIMER_BUSCA_PUX = null;
     let ABA_ATIVA = 'aba-checklist';
     let IDX_PUXADA_ATUAL = null;
 
@@ -1256,7 +1313,6 @@
         const dtFimVal = etapa.dtFim || dtIniVal;
         const prepHtml = (etapa.preparacao && etapa.preparacao.trim() !== '') ? `<div><span class="prep-tag-mini">💧 Preparação: ${escaparHtml(etapa.preparacao)}</span></div>` : '';
 
-        // Campo Qtd. Usada + Botão Puxada para etapas de Material (M)
         const matControlsHtml = (etapa.tipo === 'M') ? `
           <div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;" onclick="event.stopPropagation()">
             <label style="font-size:0.72rem; font-weight:800; color:#334155;">Qtd. Usada:</label>
@@ -1304,24 +1360,125 @@
     }
 
     // ========================================================================
-    // POPUP PUXADA, SOLICITAR MP E ACIONAR LABORATÓRIO
+    // POPUP PUXADA (COM BUSCA E DESCRIÇÃO), SOLICITAR MP E ACIONAR LABORATÓRIO
     // ========================================================================
     function abrirModalPuxada(idx) {
       const et = RECEITA_ETAPAS[idx];
       if (!et) return;
       IDX_PUXADA_ATUAL = idx;
-      const compKey = (et.comp || '').trim();
-      const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
       const pux = et.puxada || {};
+      const compKey = (pux.produto || et.comp || '').trim();
+      const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
 
       document.getElementById('puxCodProd').value = compKey;
+      document.getElementById('puxDescProd').value = pux.descricao || '';
       document.getElementById('puxQtdForm').value = (parseFloat(et.kgBaseZ6 || 0)).toFixed(4);
       document.getElementById('puxTotalLote').value = recebido.toFixed(4);
       document.getElementById('puxPesoBruto').value = pux.bruto !== undefined ? pux.bruto : '';
       document.getElementById('puxTara').value = pux.tara !== undefined ? pux.tara : '';
       document.getElementById('puxFechado').checked = !!pux.fechado;
       calcularPesoLiquidoPuxada();
+
+      if (compKey && !pux.descricao) {
+        buscarDescricaoProdutoPuxada(compKey);
+      }
       document.getElementById('modalPuxada').style.display = 'flex';
+    }
+
+    async function buscarDescricaoProdutoPuxada(codigo) {
+      const cod = (codigo || '').trim().toUpperCase();
+      const elDesc = document.getElementById('puxDescProd');
+      if (!cod) { elDesc.value = ''; return; }
+
+      const mpLocal = (LISTA_MPS_PESAGEM || []).find(m => (m.produto || '').trim().toUpperCase() === cod);
+      if (mpLocal) {
+        elDesc.value = mpLocal.nome || '';
+        const rec = PESOS_SEPARADOS_Z6[cod] || parseNumBR(mpLocal.kgprev || '0') || 0;
+        document.getElementById('puxTotalLote').value = rec.toFixed(4);
+        return;
+      }
+
+      elDesc.value = 'Consultando descrição...';
+      try {
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(cod)}&modo=SG1&pai=${encodeURIComponent(currentCod)}`, { headers: reqHeaders });
+        if (resp.ok && data.produtos) {
+          const exato = data.produtos.find(p => p.codigo.trim().toUpperCase() === cod) || data.produtos[0];
+          if (exato) { elDesc.value = exato.descricao || ''; return; }
+        }
+      } catch (e) {}
+      elDesc.value = '';
+    }
+
+    function abrirModalBuscaProdPuxada() {
+      document.getElementById('inpBuscaProdPux').value = '';
+      document.getElementById('modalBuscaProdPuxada').style.display = 'flex';
+      setTimeout(() => document.getElementById('inpBuscaProdPux').focus(), 50);
+      executarBuscaProdPuxadaAPI();
+    }
+
+    function fecharModalBuscaProdPuxada() {
+      document.getElementById('modalBuscaProdPuxada').style.display = 'none';
+    }
+
+    function filtrarBuscaProdPuxada() {
+      clearTimeout(TIMER_BUSCA_PUX);
+      TIMER_BUSCA_PUX = setTimeout(() => executarBuscaProdPuxadaAPI(), 250);
+    }
+
+    async function executarBuscaProdPuxadaAPI() {
+      const termo = (document.getElementById('inpBuscaProdPux').value || '').trim().toUpperCase();
+      const container = document.getElementById('listaBuscaProdPux');
+      container.innerHTML = `<div style="padding:18px; text-align:center; color:#64748b;">Consultando produtos...</div>`;
+
+      const mapa = new Map();
+      (LISTA_MPS_PESAGEM || []).forEach(m => {
+        const c = (m.produto || '').trim();
+        const d = (m.nome || '').trim();
+        if (c && (!termo || c.toUpperCase().includes(termo) || d.toUpperCase().includes(termo))) {
+          mapa.set(c, { codigo: c, descricao: d, origem: 'Empenho OP' });
+        }
+      });
+
+      try {
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/sb1?busca=${encodeURIComponent(termo)}&modo=SG1&pai=${encodeURIComponent(currentCod)}`, { headers: reqHeaders });
+        if (resp.ok && data.status === 'OK' && Array.isArray(data.produtos)) {
+          data.produtos.forEach(p => {
+            const c = (p.codigo || '').trim();
+            if (c && !mapa.has(c)) {
+              mapa.set(c, { codigo: c, descricao: p.descricao || '', origem: 'Estrutura SG1' });
+            }
+          });
+        }
+      } catch (e) {}
+
+      const lista = Array.from(mapa.values());
+      if (lista.length === 0) {
+        container.innerHTML = `<div style="padding:18px; text-align:center; color:#D55E00; font-weight:700;">Nenhum produto encontrado para "${escaparHtml(termo)}".</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      lista.forEach(item => {
+        const div = document.createElement('div');
+        div.style.cssText = 'padding:10px 14px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; cursor:pointer;';
+        div.onmouseenter = () => div.style.background = '#f0f9ff';
+        div.onmouseleave = () => div.style.background = '#ffffff';
+        div.onclick = () => {
+          document.getElementById('puxCodProd').value = item.codigo;
+          document.getElementById('puxDescProd').value = item.descricao;
+          const rec = PESOS_SEPARADOS_Z6[item.codigo] || 0;
+          document.getElementById('puxTotalLote').value = rec.toFixed(4);
+          fecharModalBuscaProdPuxada();
+        };
+        div.innerHTML = `
+          <div>
+            <div style="font-family:ui-monospace,monospace; font-weight:800; color:#0072B2; font-size:0.88rem;">${escaparHtml(item.codigo)}</div>
+            <div style="font-weight:700; color:#1e293b; font-size:0.86rem;">${escaparHtml(item.descricao)}</div>
+          </div>
+          <span style="font-size:0.72rem; font-weight:800; color:#475569; background:#f1f5f9; padding:3px 8px; border-radius:10px;">${item.origem}</span>
+        `;
+        container.appendChild(div);
+      });
     }
 
     function calcularPesoLiquidoPuxada() {
@@ -1333,12 +1490,14 @@
     function salvarDadosPuxada() {
       if (IDX_PUXADA_ATUAL === null) return;
       const et = RECEITA_ETAPAS[IDX_PUXADA_ATUAL];
+      const produto = (document.getElementById('puxCodProd').value || '').trim();
+      const descricao = (document.getElementById('puxDescProd').value || '').trim();
       const bruto = parseNumBR(document.getElementById('puxPesoBruto').value) || 0;
       const tara = parseNumBR(document.getElementById('puxTara').value) || 0;
       const liq = Math.max(0, bruto - tara);
       const fechado = document.getElementById('puxFechado').checked;
 
-      et.puxada = { bruto, tara, liquido: liq, fechado };
+      et.puxada = { produto, descricao, bruto, tara, liquido: liq, fechado };
       et.qtdUsada = liq.toFixed(4);
       const tr = document.querySelector(`#receitaTbody tr[data-index="${IDX_PUXADA_ATUAL}"]`);
       if (tr && tr.querySelector('.inp-qtd-usada')) tr.querySelector('.inp-qtd-usada').value = et.qtdUsada;
@@ -1536,7 +1695,6 @@
     function alternarStatusEtapa(evt, badgeEl, index) {
       evt.stopPropagation();
       if (isEtapaCQ(RECEITA_ETAPAS[index])) { atualizarStatusCQLeve(true); return; }
-      const tr = badgeEl.closest('tr');
       const atual = badgeEl.innerText.trim();
       if (atual === "Pendente") { badgeEl.className = "badge-status badge-run inp-status"; badgeEl.innerText = "Em Curso"; }
       else if (atual === "Em Curso") { badgeEl.className = "badge-status badge-ok inp-status"; badgeEl.innerText = "Finalizado"; }
@@ -1708,7 +1866,6 @@
       if (VAZOES_DADOS && VAZOES_DADOS.blocos[bIdx]) VAZOES_DADOS.blocos[bIdx].linhas[lIdx][campo] = valor;
     }
 
-    // Sem arredondamento para inteiro — precisão de 4 casas decimais
     function recalcularEscalaRegressivaVazao(bIdx, valorInicialStr) {
       if (!VAZOES_DADOS || !VAZOES_DADOS.blocos[bIdx]) return;
       const valIni = parseNumBR(valorInicialStr);
@@ -1784,11 +1941,11 @@
       document.getElementById('fechQtdPerdaPA').value = "0.0000";
       document.getElementById('blocoRetencaoPD').style.display = RETER_PD_RECEITA ? 'grid' : 'grid';
 
-      // Consolida consumo apontado + resultado da Puxada por MP
       const consumoMP = {}, puxadaMP = {};
       RECEITA_ETAPAS.forEach(et => {
-        if (et.tipo === 'M' && et.comp) {
-          const k = et.comp.trim();
+        if (et.tipo === 'M') {
+          const k = ((et.puxada && et.puxada.produto) ? et.puxada.produto : (et.comp || '')).trim();
+          if (!k) return;
           const vPux = et.puxada ? (parseFloat(et.puxada.liquido) || 0) : 0;
           const vUsa = parseNumBR(et.qtdUsada || '0') || 0;
           if (vPux > 0) puxadaMP[k] = (puxadaMP[k] || 0) + vPux;
