@@ -108,12 +108,12 @@
 
     .prep-tag-mini { display: inline-block; margin-top: 3px; font-size: 0.70rem; font-weight: 800; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; padding: 1px 7px; border-radius: 10px; }
 
-    .rec-input { height: 36px; padding: 4px 8px; font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; border: 1.5px solid #cbd5e1; border-radius: 6px; width: 78px; color: #0f172a; background: #ffffff; outline: none; transition: all 0.15s ease; }
+    .rec-input { height: 36px; padding: 4px 8px; font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; border: 1.5px solid #cbd5e1; border-radius: 6px; width: 78px; color: #0f172a; background: #ffffff; outline: none; transition: all 0.15s ease; box-sizing: border-box; }
     .rec-input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.22); background: #f8fafc; }
     .rec-input::-webkit-outer-spin-button, .rec-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .rec-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
-    .rec-date { width: 118px; text-align: center; padding: 2px 4px; font-size: 0.78rem; }
-    .rec-time { width: 88px; text-align: center; padding: 2px 4px; }
+    .rec-date { width: 124px; text-align: center; padding: 2px 6px; font-size: 0.80rem; }
+    .rec-time { width: 124px; text-align: center; padding: 2px 6px; font-size: 0.84rem; }
     .rec-total { width: 68px; text-align: center; background: #f1f5f9; color: #334155; border-color: #e2e8f0; pointer-events: none; }
     .qtd-destaque { background: #fef3c7; color: #b45309; padding: 1px 6px; border-radius: 4px; font-weight: 800; border: 1px solid #fde68a; }
     .dt-hr-stack { display: flex; flex-direction: column; gap: 4px; align-items: center; }
@@ -1195,7 +1195,7 @@
     }
 
     // ========================================================================
-    // 4. RECEITA DINÂMICA (DATAS, QTD USADA, PUXADA, LAB, SEGUIR PROCESSO)
+    // 4. RECEITA DINÂMICA (DATAS, QTD USADA, PUXADA SOMENTE C/ PRODUTO, LAB)
     // ========================================================================
     async function carregarReceitaProtheus(op, produto) {
       const tbody = document.getElementById('receitaTbody');
@@ -1313,8 +1313,8 @@
         const dtFimVal = etapa.dtFim || dtIniVal;
         const prepHtml = (etapa.preparacao && etapa.preparacao.trim() !== '') ? `<div><span class="prep-tag-mini">💧 Preparação: ${escaparHtml(etapa.preparacao)}</span></div>` : '';
 
+        // Puxada e Qtd. Usada disponíveis SOMENTE quando houver produto vinculado na etapa
         const temProdutoEtapa = (etapa.tipo === 'M' && etapa.comp && etapa.comp.trim() !== '');
-
         const matControlsHtml = temProdutoEtapa ? `
           <div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;" onclick="event.stopPropagation()">
             <label style="font-size:0.72rem; font-weight:800; color:#334155;">Qtd. Usada:</label>
@@ -1364,12 +1364,13 @@
     // ========================================================================
     // POPUP PUXADA (COM BUSCA E DESCRIÇÃO), SOLICITAR MP E ACIONAR LABORATÓRIO
     // ========================================================================
-   function abrirModalPuxada(idx) {
+    function abrirModalPuxada(idx) {
       const et = RECEITA_ETAPAS[idx];
       if (!et || et.tipo !== 'M' || !et.comp || !et.comp.trim()) {
         mostrarAlerta("A Puxada só está disponível em etapas que possuem produto vinculado.", "error");
         return;
       }
+      IDX_PUXADA_ATUAL = idx;
       const pux = et.puxada || {};
       const compKey = (pux.produto || et.comp || '').trim();
       const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
