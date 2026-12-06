@@ -1313,7 +1313,9 @@
         const dtFimVal = etapa.dtFim || dtIniVal;
         const prepHtml = (etapa.preparacao && etapa.preparacao.trim() !== '') ? `<div><span class="prep-tag-mini">💧 Preparação: ${escaparHtml(etapa.preparacao)}</span></div>` : '';
 
-        const matControlsHtml = (etapa.tipo === 'M') ? `
+        const temProdutoEtapa = (etapa.tipo === 'M' && etapa.comp && etapa.comp.trim() !== '');
+
+        const matControlsHtml = temProdutoEtapa ? `
           <div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;" onclick="event.stopPropagation()">
             <label style="font-size:0.72rem; font-weight:800; color:#334155;">Qtd. Usada:</label>
             <input type="number" step="0.0001" class="rec-input inp-qtd-usada" style="width:98px; height:32px;" value="${escaparHtml(etapa.qtdUsada || '')}" placeholder="0.0000" oninput="RECEITA_ETAPAS[${index}].qtdUsada = this.value" onblur="formatarDecimalCampo(this, 4)">
@@ -1362,10 +1364,12 @@
     // ========================================================================
     // POPUP PUXADA (COM BUSCA E DESCRIÇÃO), SOLICITAR MP E ACIONAR LABORATÓRIO
     // ========================================================================
-    function abrirModalPuxada(idx) {
+   function abrirModalPuxada(idx) {
       const et = RECEITA_ETAPAS[idx];
-      if (!et) return;
-      IDX_PUXADA_ATUAL = idx;
+      if (!et || et.tipo !== 'M' || !et.comp || !et.comp.trim()) {
+        mostrarAlerta("A Puxada só está disponível em etapas que possuem produto vinculado.", "error");
+        return;
+      }
       const pux = et.puxada || {};
       const compKey = (pux.produto || et.comp || '').trim();
       const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
