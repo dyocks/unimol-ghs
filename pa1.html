@@ -1005,10 +1005,12 @@
         const { resp, data } = await fetchJsonProtheus(`${API_BASE}/ops`, { headers: reqHeaders });
         if (resp.ok && data.status === 'OK') {
           USUARIO_LOGADO = SESSAO_LOGIN || SESSAO_ID_USER || data.usuarioLogado || data.idUsuarioLogado || "";
-          const opDados = (data.ops || []).find(o => o.opCompleta === opCompleta || (o.num + o.item + o.seq) === opCompleta || o.num === opCompleta.substring(0, 6));
+          const opsList = data.ops || [];
+          const opDados = opsList.find(o => (o.opCompleta || '').trim() === opCompleta || ((o.num || '') + (o.item || '') + (o.seq || '')).trim() === opCompleta)
+            || opsList.find(o => (o.num || '').trim() === opCompleta.substring(0, 6));
           if (opDados) {
             if (!currentReator && opDados.reator) currentReator = opDados.reator.trim();
-            if (!currentCod && opDados.produto) currentCod = opDados.produto.trim();
+            if (opDados.produto) currentCod = opDados.produto.trim();
             QTD_PREVISTA_OP = parseNumBR(opDados.qtdPrev || 0) || 0;
 
             const elNomeOperador = document.getElementById('userNameLbl');
@@ -2088,7 +2090,7 @@
       const consumoMP = {}, puxadaMP = {};
       RECEITA_ETAPAS.forEach(et => {
         if (et.tipo === 'M') {
-          const k = ((et.puxada && et.puxada.produto) ? et.puxada.produto : (et.comp || '')).trim();
+          const k = ((et.puxada && et.puxada.produto) ? et.puxada.produto : (et.comp || '')).trim().toUpperCase();
           if (!k) return;
           const vPux = et.puxada ? (parseFloat(et.puxada.liquido) || 0) : 0;
           const vUsa = parseNumBR(et.qtdUsada || '0') || 0;
@@ -2097,15 +2099,31 @@
         }
       });
 
+      // Controla saldo restante de puxada/consumo quando a mesma MP aparece em mais de uma linha (lotes diferentes)
+      const saldoPuxRest = Object.assign({}, puxadaMP);
+      const saldoConsRest = Object.assign({}, consumoMP);
+
       const tbodyMP = document.getElementById('tbodyFechamentoMP');
       tbodyMP.innerHTML = "";
       document.querySelectorAll('#pesagemTbody tr[data-prod]').forEach(tr => {
-        const codMp = tr.getAttribute('data-prod') || "", nomeMp = tr.getAttribute('data-nome') || "";
+        const codMp = (tr.getAttribute('data-prod') || "").trim();
+        const codKey = codMp.toUpperCase();
+        const nomeMp = tr.getAttribute('data-nome') || "";
         const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote');
         const loteUsado = (inpLote && inpLote.value) ? inpLote.value : (tr.getAttribute('data-lote') || "");
         const kgSeparado = parseNumBR((inpPeso && inpPeso.value) ? inpPeso.value : (tr.getAttribute('data-kgprev') || "0")) || 0;
-        const qtdPux = puxadaMP[codMp] || 0;
-        const qtdUsadaSug = consumoMP[codMp] > 0 ? consumoMP[codMp] : kgSeparado;
+
+        let qtdPux = 0;
+        if (saldoPuxRest[codKey] > 0) {
+          qtdPux = Math.min(kgSeparado, saldoPuxRest[codKey]);
+          saldoPuxRest[codKey] = Math.max(0, saldoPuxRest[codKey] - qtdPux);
+        }
+
+        let qtdUsadaSug = kgSeparado;
+        if (consumoMP[codKey] > 0) {
+          qtdUsadaSug = Math.min(kgSeparado, saldoConsRest[codKey] || 0);
+          saldoConsRest[codKey] = Math.max(0, (saldoConsRest[codKey] || 0) - qtdUsadaSug);
+        }
         const qtdSobraSug = Math.max(0, kgSeparado - qtdUsadaSug);
 
         tbodyMP.insertAdjacentHTML('beforeend', `
