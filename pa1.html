@@ -190,15 +190,15 @@
     .fechamento-mp-table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     .fechamento-foot { padding: 14px 22px; background: #f8fafc; border-top: 1.5px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    /* Modal Alerta Okabe-Ito */
+    /* Modal Alerta Okabe-Ito (Ampliado para logs completos) */
     .alert-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    .alert-card { background: #ffffff; border-radius: 14px; width: 100%; max-width: 540px; box-shadow: 0 24px 48px rgba(0,0,0,0.35); overflow: hidden; display: flex; flex-direction: column; border: 3px solid #0072B2; }
+    .alert-card { background: #ffffff; border-radius: 14px; width: 92vw; max-width: 960px; max-height: 88vh; box-shadow: 0 24px 48px rgba(0,0,0,0.35); overflow: hidden; display: flex; flex-direction: column; border: 3px solid #0072B2; }
     .alert-card.card-warning { border-color: #D55E00; }
     .alert-card.card-success { border-color: #0072B2; }
-    .alert-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.3px; }
+    .alert-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.3px; flex-shrink: 0; }
     .alert-header.error { background: #D55E00; color: #ffffff; }
     .alert-header.success { background: #0072B2; color: #ffffff; }
-    .alert-body { padding: 22px 20px; font-size: 0.98rem; color: #0f172a; line-height: 1.5; font-weight: 600; white-space: pre-line; }
+    .alert-body { padding: 20px 22px; font-size: 0.94rem; color: #0f172a; line-height: 1.5; font-weight: 600; white-space: pre-wrap; word-break: break-word; overflow-y: auto; max-height: 68vh; }
     .alert-footer { padding: 14px 20px; background: #f8fafc; border-top: 1.5px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 10px; }
     .btn-ciente { height: 42px; padding: 0 22px; border-radius: 8px; font-size: 0.90rem; font-weight: 800; color: #ffffff; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
     .btn-ciente.btn-ciente-success { background: #005AB5; box-shadow: 0 3px 10px rgba(0, 90, 181, 0.3); }
