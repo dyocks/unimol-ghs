@@ -550,16 +550,16 @@
 
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:14px; align-items:end;">
           <div class="fechamento-box">
-            <label>Peso Bruto c/ Pallet *</label>
-            <input type="number" step="0.0001" id="puxPesoBruto" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()">
+            <label>Peso Bruto *</label>
+            <input type="number" step="0.0001" id="puxPesoBruto" placeholder="0.0000" oninput="calcularPesoAposAdicaoPuxada()">
           </div>
           <div class="fechamento-box">
-            <label>Tara *</label>
-            <input type="number" step="0.0001" id="puxTara" placeholder="0.0000" oninput="calcularPesoLiquidoPuxada()">
+            <label>Adição (Valor a Adicionar) *</label>
+            <input type="number" step="0.0001" id="puxAdicao" placeholder="0.0000" oninput="calcularPesoAposAdicaoPuxada()">
           </div>
           <div class="fechamento-box">
-            <label>Peso Líquido (Calculado)</label>
-            <input type="text" id="puxPesoLiq" readonly style="background:#ecfdf5; border-color:#86efac; color:#047857;">
+            <label>Peso Bruto Após Adição (Na Embalagem)</label>
+            <input type="text" id="puxPesoApos" readonly style="background:#ecfdf5; border-color:#86efac; color:#047857;">
           </div>
           <label style="display:flex; align-items:center; gap:8px; height:42px; font-weight:800; color:#0f172a; cursor:pointer; padding:0 10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px;">
             <input type="checkbox" id="puxFechado" style="width:20px; height:20px; accent-color:#0072B2;" onchange="aoAlternarFechadoPuxada(this.checked)"> FECHADO
@@ -567,7 +567,7 @@
         </div>
       </div>
       <div class="fechamento-foot">
-        <span style="font-size:0.80rem; color:#475569; font-weight:700;">Ao marcar FECHADO, usa exatamente a quantidade proporcional da etapa (sem adição). Se puxar valor diferente, o saldo restante é redistribuído proporcionalmente nas demais puxadas (Regra A).</span>
+        <span style="font-size:0.80rem; color:#475569; font-weight:700;">Informe o Peso Bruto atual e a Adição desejada para ver quanto deve restar na embalagem (Peso Bruto Após Adição). Ao marcar FECHADO, usa exatamente a quantidade proporcional da etapa.</span>
         <div style="display:flex; gap:10px;">
           <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalPuxada()">Cancelar</button>
           <button class="btn-ciente btn-ciente-success" onclick="salvarDadosPuxada()">✓ Salvar Puxada</button>
@@ -1099,6 +1099,7 @@
           atualizarBannerEmpenhoWMS(EMPENHO_100_OK, QTD_PENDENCIAS_EMPENHO, itensPesagem.length);
 
           if (itensPesagem.length > 0) {
+            PESOS_SEPARADOS_Z6 = {};
             tbody.innerHTML = "";
             itensPesagem.forEach(item => {
               const pesoSalvo = (item.kgcont !== undefined && item.kgcont !== "") ? item.kgcont : "";
@@ -1107,7 +1108,7 @@
               const isAtendido = !!item.atendido;
               const prodKey = (item.produto || "").trim();
               const kgRef = parseNumBR(pesoSalvo !== "" ? pesoSalvo : (item.kgprev || "0"));
-              if (prodKey && !isNaN(kgRef)) PESOS_SEPARADOS_Z6[prodKey] = kgRef;
+              if (prodKey && !isNaN(kgRef)) PESOS_SEPARADOS_Z6[prodKey] = (PESOS_SEPARADOS_Z6[prodKey] || 0) + kgRef;
 
               let badgeClass = "badge-wait", badgeText = "Pendente";
               if (jaPesado) {
@@ -1182,14 +1183,27 @@
       }
     }
 
+    function recalcularPesosSeparadosZ6DOM() {
+      const novoMapa = {};
+      document.querySelectorAll('#pesagemTbody tr[data-prod]').forEach(tr => {
+        const prodKey = (tr.getAttribute('data-prod') || "").trim();
+        const inpPeso = tr.querySelector('.inp-peso');
+        const kgVal = parseNumBR((inpPeso && inpPeso.value !== "") ? inpPeso.value : (tr.getAttribute('data-kgprev') || "0"));
+        if (prodKey && !isNaN(kgVal)) {
+          novoMapa[prodKey] = (novoMapa[prodKey] || 0) + kgVal;
+        }
+      });
+      PESOS_SEPARADOS_Z6 = novoMapa;
+    }
+
     function verificarStatusPesagem(inputElement) {
       const tr = inputElement.closest('tr');
       const inpPeso = tr.querySelector('.inp-peso'), badge = tr.querySelector('.badge-dinamico');
       if (!inpPeso.value) { badge.className = "badge-status badge-wait badge-dinamico"; badge.innerText = "Pendente"; return; }
-      const prodKey = (tr.getAttribute('data-prod') || "").trim();
       const kgPrev = parseNumBR(tr.getAttribute('data-kgprev') || "0");
       const kgCont = parseNumBR(inpPeso.value);
-      if (prodKey && !isNaN(kgCont)) { PESOS_SEPARADOS_Z6[prodKey] = kgCont; atualizarTextosProporcionaisReceita(); }
+      recalcularPesosSeparadosZ6DOM();
+      atualizarTextosProporcionaisReceita();
       const divergente = Math.abs(kgPrev - kgCont) > 0.0001;
       badge.className = divergente ? "badge-status badge-high badge-dinamico" : "badge-status badge-ok badge-dinamico";
       badge.innerText = divergente ? "⚠ Divergente" : "✓ Correto";
@@ -1237,7 +1251,10 @@
         let kgBase = (PESOS_SEPARADOS_Z6[compKey] > 0) ? PESOS_SEPARADOS_Z6[compKey] : (etapa.kgBaseZ6 || 0);
         let percRaw = parseNumBR(etapa.perc || "0");
         let fator = percRaw > 1 ? (percRaw / 100) : percRaw;
-        const kgProporcional = kgBase * fator;
+        let kgProporcional = kgBase * fator;
+        if (kgProporcional <= 0) {
+          kgProporcional = (etapa.qtdFormEtapa > 0) ? etapa.qtdFormEtapa : (etapa.kgCalculado || 0);
+        }
         if (kgProporcional > 0) return textoBase.replace('[99]', `<span class="qtd-destaque">${formatNumBR(kgProporcional, 4)}</span>`);
       }
       return textoBase;
@@ -1453,7 +1470,12 @@
       document.getElementById('puxQtdForm').value = calc.qtdEtapa.toFixed(4);
       document.getElementById('puxTotalLote').value = recebido.toFixed(4);
       document.getElementById('puxPesoBruto').value = (pux.bruto !== undefined && pux.bruto !== '' && !pux.fechado) ? pux.bruto : '';
-      document.getElementById('puxTara').value = (pux.tara !== undefined && pux.tara !== '' && !pux.fechado) ? pux.tara : '';
+      const adicaoSalva = (pux.adicao !== undefined && pux.adicao !== '')
+        ? pux.adicao
+        : ((pux.liquido !== undefined && pux.liquido !== '' && Number(pux.liquido) > 0 && !pux.fechado) ? pux.liquido : '');
+      const inpAdicao = document.getElementById('puxAdicao');
+      inpAdicao.value = adicaoSalva;
+      inpAdicao.placeholder = calc.qtdEtapa > 0 ? calc.qtdEtapa.toFixed(4) : '0.0000';
       document.getElementById('puxFechado').checked = !!pux.fechado;
 
       aoAlternarFechadoPuxada(!!pux.fechado);
@@ -1466,22 +1488,23 @@
 
     function aoAlternarFechadoPuxada(fechado) {
       const inpBruto = document.getElementById('puxPesoBruto');
-      const inpTara = document.getElementById('puxTara');
-      const inpLiq = document.getElementById('puxPesoLiq');
+      const inpAdicao = document.getElementById('puxAdicao');
+      const inpApos = document.getElementById('puxPesoApos');
       const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
 
       if (fechado) {
         inpBruto.disabled = true;
-        inpTara.disabled = true;
+        inpAdicao.disabled = true;
         inpBruto.style.background = '#f1f5f9';
-        inpTara.style.background = '#f1f5f9';
-        inpLiq.value = qtdForm.toFixed(4);
+        inpAdicao.style.background = '#f1f5f9';
+        inpAdicao.value = qtdForm.toFixed(4);
+        inpApos.value = '0.0000';
       } else {
         inpBruto.disabled = false;
-        inpTara.disabled = false;
+        inpAdicao.disabled = false;
         inpBruto.style.background = '#ffffff';
-        inpTara.style.background = '#ffffff';
-        calcularPesoLiquidoPuxada();
+        inpAdicao.style.background = '#ffffff';
+        calcularPesoAposAdicaoPuxada();
       }
     }
 
@@ -1597,7 +1620,8 @@
               const calcNovo = calcularQtdProporcionalPuxada(IDX_PUXADA_ATUAL, item.codigo);
               document.getElementById('puxQtdForm').value = calcNovo.qtdEtapa.toFixed(4);
               if (document.getElementById('puxFechado').checked) {
-                document.getElementById('puxPesoLiq').value = calcNovo.qtdEtapa.toFixed(4);
+                document.getElementById('puxAdicao').value = calcNovo.qtdEtapa.toFixed(4);
+                document.getElementById('puxPesoApos').value = '0.0000';
               }
             }
           }
@@ -1614,15 +1638,16 @@
       });
     }
 
-    function calcularPesoLiquidoPuxada() {
+    function calcularPesoAposAdicaoPuxada() {
       if (document.getElementById('puxFechado').checked) {
         const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
-        document.getElementById('puxPesoLiq').value = qtdForm.toFixed(4);
+        document.getElementById('puxAdicao').value = qtdForm.toFixed(4);
+        document.getElementById('puxPesoApos').value = '0.0000';
         return;
       }
       const bruto = parseNumBR(document.getElementById('puxPesoBruto').value) || 0;
-      const tara = parseNumBR(document.getElementById('puxTara').value) || 0;
-      document.getElementById('puxPesoLiq').value = Math.max(0, bruto - tara).toFixed(4);
+      const adicao = parseNumBR(document.getElementById('puxAdicao').value) || 0;
+      document.getElementById('puxPesoApos').value = Math.max(0, bruto - adicao).toFixed(4);
     }
 
     function salvarDadosPuxada() {
@@ -1633,11 +1658,11 @@
       const fechado = document.getElementById('puxFechado').checked;
       const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
       const bruto = fechado ? 0 : (parseNumBR(document.getElementById('puxPesoBruto').value) || 0);
-      const tara = fechado ? 0 : (parseNumBR(document.getElementById('puxTara').value) || 0);
-      const liq = fechado ? qtdForm : Math.max(0, bruto - tara);
+      const adicao = fechado ? qtdForm : (parseNumBR(document.getElementById('puxAdicao').value) || 0);
+      const brutoApos = fechado ? 0 : Math.max(0, bruto - adicao);
 
-      et.puxada = { produto, descricao, bruto, tara, liquido: liq, fechado };
-      et.qtdUsada = liq.toFixed(4);
+      et.puxada = { produto, descricao, bruto, adicao, brutoApos, liquido: adicao, fechado };
+      et.qtdUsada = adicao.toFixed(4);
 
       const tr = document.querySelector(`#receitaTbody tr[data-index="${IDX_PUXADA_ATUAL}"]`);
       if (tr) {
@@ -1917,10 +1942,16 @@
     async function carregarVazoesProtheus(op, produto, confirmarRecalc = false) {
       const container = document.getElementById('vazoesBlocksContainer');
       if (!container) return;
+      if (confirmarRecalc && VAZOES_SALVAS) {
+        if (!confirm("Deseja recalcular a tabela de Controle de Vazões a partir da receita atual (SZ7)? Os valores ainda não salvos ou antigos da SZA serão substituídos na tela até você salvar.")) {
+          return;
+        }
+      }
       const prodCabecalho = (document.getElementById('campoCodProd').textContent || '').trim() !== '---'
         ? document.getElementById('campoCodProd').textContent.trim() : (produto || '').trim();
+      const recalcParam = confirmarRecalc ? '&recalc=S' : '';
       try {
-        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/vazoes?op=${encodeURIComponent(op || '')}&produto=${encodeURIComponent(prodCabecalho)}`, { headers: reqHeaders });
+        const { resp, data } = await fetchJsonProtheus(`${API_BASE}/vazoes?op=${encodeURIComponent(op || '')}&produto=${encodeURIComponent(prodCabecalho)}${recalcParam}`, { headers: reqHeaders });
         if (!resp.ok || data.status !== 'OK') throw new Error(data.mensagem);
         VAZOES_DADOS = data; EXIGE_VAZOES = !!data.exigeVazoes; VAZOES_SALVAS = !!data.jaSalvo;
         atualizarPillVazoes();
@@ -2240,11 +2271,11 @@
       const linhas = document.querySelectorAll('#pesagemTbody tr[data-prod]');
       const pesagemItens = [];
       let pesoPendente = false;
+      recalcularPesosSeparadosZ6DOM();
       linhas.forEach(tr => {
         const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote');
         if (!inpPeso || !inpPeso.value) pesoPendente = true;
         const prodKey = (tr.getAttribute('data-prod') || "").trim();
-        if (prodKey && inpPeso && inpPeso.value) PESOS_SEPARADOS_Z6[prodKey] = parseNumBR(inpPeso.value);
         pesagemItens.push({
           produto: prodKey, item: tr.getAttribute('data-item'), nome: tr.getAttribute('data-nome'),
           ender: tr.getAttribute('data-ender'), perc: tr.getAttribute('data-perc'),
