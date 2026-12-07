@@ -1696,7 +1696,7 @@
           method: 'POST', headers: reqHeaders,
           body: JSON.stringify({ op: currentOP, seq: 'LAB', motivo, operador: USUARIO_LOGADO })
         });
-        if (res.status !== 'OK') throw new Error(res.mensagem);
+        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
         TRAVA_LAB_AVULSA = true;
         fecharModalAcionarLab();
         atualizarEstadoBloqueioLinhasReceita();
