@@ -1479,7 +1479,7 @@
       return { totalOP, jaPuxadoOutros, saldoRestante, qtdEtapa };
     }
 
-    let MODO_PUXADA_ATUAL = 'GRADUAL';
+    let MODO_PUXADA_ATUAL = 'VACUO';
 
     function alternarModoPuxada(modo) {
       MODO_PUXADA_ATUAL = (modo === 'VACUO') ? 'VACUO' : 'GRADUAL';
@@ -1555,7 +1555,7 @@
         : (calc.qtdEtapa > 0 ? calc.qtdEtapa.toFixed(6) : '');
       document.getElementById('puxVacuoLiq').value = vacLiqSalvo;
 
-      alternarModoPuxada(pux.modo === 'VACUO' ? 'VACUO' : 'GRADUAL');
+      alternarModoPuxada(pux.modo === 'GRADUAL' ? 'GRADUAL' : 'VACUO');
 
       if (compKey && !descInicial) {
         buscarDescricaoProduto(compKey, 'puxDescProd', 'PUXADA');
