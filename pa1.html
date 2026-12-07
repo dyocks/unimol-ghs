@@ -539,7 +539,7 @@
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
           <div class="fechamento-box">
-            <label>Qtd. Total na Formulação</label>
+            <label>Qtd. Total na Formulação (Proporcional da Etapa)</label>
             <input type="text" id="puxQtdForm" readonly style="background:#f1f5f9;">
           </div>
           <div class="fechamento-box">
@@ -562,12 +562,12 @@
             <input type="text" id="puxPesoLiq" readonly style="background:#ecfdf5; border-color:#86efac; color:#047857;">
           </div>
           <label style="display:flex; align-items:center; gap:8px; height:42px; font-weight:800; color:#0f172a; cursor:pointer; padding:0 10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px;">
-            <input type="checkbox" id="puxFechado" style="width:20px; height:20px; accent-color:#0072B2;"> FECHADO
+            <input type="checkbox" id="puxFechado" style="width:20px; height:20px; accent-color:#0072B2;" onchange="aoAlternarFechadoPuxada(this.checked)"> FECHADO
           </label>
         </div>
       </div>
       <div class="fechamento-foot">
-        <span style="font-size:0.80rem; color:#475569; font-weight:700;">O Peso Líquido alimenta automaticamente a Qtd. Usada da etapa e o resumo de fechamento da OP.</span>
+        <span style="font-size:0.80rem; color:#475569; font-weight:700;">Ao marcar FECHADO, usa exatamente a quantidade proporcional da etapa (sem adição). Se puxar valor diferente, o saldo restante é redistribuído proporcionalmente nas demais puxadas (Regra A).</span>
         <div style="display:flex; gap:10px;">
           <button class="btn-ciente btn-ciente-neutral" onclick="fecharModalPuxada()">Cancelar</button>
           <button class="btn-ciente btn-ciente-success" onclick="salvarDadosPuxada()">✓ Salvar Puxada</button>
@@ -1374,6 +1374,65 @@
     // ========================================================================
     // POPUP PUXADA, BUSCA UNIFICADA DE PRODUTOS (PUXADA + QUALQUER MP) E LAB
     // ========================================================================
+    function getFatorEtapa(et) {
+      if (!et) return 1;
+      let f = parseFloat(et.fator);
+      if (!isNaN(f) && f > 0) return f > 1 ? (f / 100) : f;
+      let p = parseNumBR(et.perc || '1');
+      if (isNaN(p) || p <= 0) return 1;
+      return p > 1 ? (p / 100) : p;
+    }
+
+    // Regra A: calcula a Qtd. Proporcional da etapa a partir de (C2_QUANT * SG1 / B1_QB) * Z7_PERC
+    // e redistribui o saldo restante proporcionalmente entre as demais puxadas do mesmo componente.
+    function calcularQtdProporcionalPuxada(idx, compOverride = '') {
+      const et = RECEITA_ETAPAS[idx];
+      if (!et) return { totalOP: 0, jaPuxadoOutros: 0, saldoRestante: 0, qtdEtapa: 0 };
+
+      const compKey = (compOverride || et.comp || '').trim().toUpperCase();
+      const fatorAtual = getFatorEtapa(et);
+
+      // Total da OP para este componente vindo da SG1 (C2_QUANT * G1_QUANT / B1_QB)
+      let totalOP = parseFloat(et.qtdFormOP || 0) || 0;
+      if (compOverride && compKey !== (et.comp || '').trim().toUpperCase()) {
+        const refEt = RECEITA_ETAPAS.find(r => (r.comp || '').trim().toUpperCase() === compKey && parseFloat(r.qtdFormOP || 0) > 0);
+        totalOP = refEt ? parseFloat(refEt.qtdFormOP) : 0;
+      }
+      if (totalOP <= 0 && QTD_PREVISTA_OP > 0 && parseFloat(et.qtdSG1 || 0) > 0) {
+        totalOP = QTD_PREVISTA_OP * parseFloat(et.qtdSG1);
+      }
+      if (totalOP <= 0) {
+        totalOP = PESOS_SEPARADOS_Z6[compKey] || parseFloat(et.kgBaseZ6 || 0) || 0;
+      }
+
+      let jaPuxadoOutros = 0;
+      let fatorRestante = 0;
+
+      RECEITA_ETAPAS.forEach((r, i) => {
+        if (r.tipo !== 'M') return;
+        const rComp = ((r.puxada && r.puxada.produto) ? r.puxada.produto : (r.comp || '')).trim().toUpperCase();
+        if (rComp !== compKey) return;
+
+        const temPuxadaSalva = !!(r.puxada && (r.puxada.fechado || parseFloat(r.puxada.liquido || 0) > 0));
+        if (i !== idx && temPuxadaSalva) {
+          jaPuxadoOutros += parseFloat(r.puxada.liquido || 0) || 0;
+        } else {
+          fatorRestante += getFatorEtapa(r);
+        }
+      });
+
+      let qtdEtapa = 0;
+      const saldoRestante = Math.max(0, totalOP - jaPuxadoOutros);
+
+      if (jaPuxadoOutros <= 0) {
+        qtdEtapa = totalOP * fatorAtual;
+      } else {
+        qtdEtapa = fatorRestante > 0 ? (saldoRestante * (fatorAtual / fatorRestante)) : 0;
+      }
+
+      return { totalOP, jaPuxadoOutros, saldoRestante, qtdEtapa };
+    }
+
     function abrirModalPuxada(idx) {
       const et = RECEITA_ETAPAS[idx];
       if (!et || et.tipo !== 'M' || !et.comp || !et.comp.trim()) {
@@ -1382,24 +1441,46 @@
       }
       IDX_PUXADA_ATUAL = idx;
       const pux = et.puxada || {};
-      // Sempre referencia o produto cadastrado na receita (et.comp), salvo se já salvo manualmente
       const compKey = (et.comp || pux.produto || '').trim();
       const descInicial = (et.compDesc || pux.descricao || '').trim();
       const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
+      const calc = calcularQtdProporcionalPuxada(idx, compKey);
 
       document.getElementById('puxCodProd').value = compKey;
       document.getElementById('puxDescProd').value = descInicial;
-      document.getElementById('puxQtdForm').value = (parseFloat(et.kgBaseZ6 || 0)).toFixed(4);
+      document.getElementById('puxQtdForm').value = calc.qtdEtapa.toFixed(4);
       document.getElementById('puxTotalLote').value = recebido.toFixed(4);
-      document.getElementById('puxPesoBruto').value = pux.bruto !== undefined ? pux.bruto : '';
-      document.getElementById('puxTara').value = pux.tara !== undefined ? pux.tara : '';
+      document.getElementById('puxPesoBruto').value = (pux.bruto !== undefined && pux.bruto !== '' && !pux.fechado) ? pux.bruto : '';
+      document.getElementById('puxTara').value = (pux.tara !== undefined && pux.tara !== '' && !pux.fechado) ? pux.tara : '';
       document.getElementById('puxFechado').checked = !!pux.fechado;
-      calcularPesoLiquidoPuxada();
+
+      aoAlternarFechadoPuxada(!!pux.fechado);
 
       if (compKey && !descInicial) {
         buscarDescricaoProduto(compKey, 'puxDescProd', 'PUXADA');
       }
       document.getElementById('modalPuxada').style.display = 'flex';
+    }
+
+    function aoAlternarFechadoPuxada(fechado) {
+      const inpBruto = document.getElementById('puxPesoBruto');
+      const inpTara = document.getElementById('puxTara');
+      const inpLiq = document.getElementById('puxPesoLiq');
+      const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
+
+      if (fechado) {
+        inpBruto.disabled = true;
+        inpTara.disabled = true;
+        inpBruto.style.background = '#f1f5f9';
+        inpTara.style.background = '#f1f5f9';
+        inpLiq.value = qtdForm.toFixed(4);
+      } else {
+        inpBruto.disabled = false;
+        inpTara.disabled = false;
+        inpBruto.style.background = '#ffffff';
+        inpTara.style.background = '#ffffff';
+        calcularPesoLiquidoPuxada();
+      }
     }
 
     async function buscarDescricaoProduto(codigo, targetDescId, contexto = 'PUXADA') {
@@ -1510,6 +1591,13 @@
             document.getElementById('puxDescProd').value = item.descricao;
             const rec = PESOS_SEPARADOS_Z6[item.codigo] || 0;
             document.getElementById('puxTotalLote').value = rec.toFixed(4);
+            if (IDX_PUXADA_ATUAL !== null) {
+              const calcNovo = calcularQtdProporcionalPuxada(IDX_PUXADA_ATUAL, item.codigo);
+              document.getElementById('puxQtdForm').value = calcNovo.qtdEtapa.toFixed(4);
+              if (document.getElementById('puxFechado').checked) {
+                document.getElementById('puxPesoLiq').value = calcNovo.qtdEtapa.toFixed(4);
+              }
+            }
           }
           fecharModalBuscaProduto();
         };
@@ -1525,6 +1613,11 @@
     }
 
     function calcularPesoLiquidoPuxada() {
+      if (document.getElementById('puxFechado').checked) {
+        const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
+        document.getElementById('puxPesoLiq').value = qtdForm.toFixed(4);
+        return;
+      }
       const bruto = parseNumBR(document.getElementById('puxPesoBruto').value) || 0;
       const tara = parseNumBR(document.getElementById('puxTara').value) || 0;
       document.getElementById('puxPesoLiq').value = Math.max(0, bruto - tara).toFixed(4);
@@ -1535,15 +1628,22 @@
       const et = RECEITA_ETAPAS[IDX_PUXADA_ATUAL];
       const produto = (document.getElementById('puxCodProd').value || '').trim();
       const descricao = (document.getElementById('puxDescProd').value || '').trim();
-      const bruto = parseNumBR(document.getElementById('puxPesoBruto').value) || 0;
-      const tara = parseNumBR(document.getElementById('puxTara').value) || 0;
-      const liq = Math.max(0, bruto - tara);
       const fechado = document.getElementById('puxFechado').checked;
+      const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
+      const bruto = fechado ? 0 : (parseNumBR(document.getElementById('puxPesoBruto').value) || 0);
+      const tara = fechado ? 0 : (parseNumBR(document.getElementById('puxTara').value) || 0);
+      const liq = fechado ? qtdForm : Math.max(0, bruto - tara);
 
       et.puxada = { produto, descricao, bruto, tara, liquido: liq, fechado };
       et.qtdUsada = liq.toFixed(4);
+
       const tr = document.querySelector(`#receitaTbody tr[data-index="${IDX_PUXADA_ATUAL}"]`);
-      if (tr && tr.querySelector('.inp-qtd-usada')) tr.querySelector('.inp-qtd-usada').value = et.qtdUsada;
+      if (tr) {
+        const inpUsa = tr.querySelector('.inp-qtd-usada');
+        if (inpUsa) inpUsa.value = et.qtdUsada;
+        const btnPux = tr.querySelector('button[onclick^="abrirModalPuxada"]');
+        if (btnPux) btnPux.textContent = fechado ? '⚖️ Puxada ✓' : '⚖️ Puxada';
+      }
       document.getElementById('modalPuxada').style.display = 'none';
     }
 
