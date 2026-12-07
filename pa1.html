@@ -1739,7 +1739,7 @@
           method: 'POST', headers: reqHeaders,
           body: JSON.stringify({ op: currentOP, seq: seqCQ, rodada, qtdAplicada: qtd, operador: USUARIO_LOGADO })
         });
-        if (res.status !== 'OK') throw new Error(res.mensagem);
+        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
         await atualizarStatusCQLeve(false);
         mostrarAlerta(res.mensagem, "success", "✓ Ajuste Aplicado");
       } catch (e) { mostrarAlerta("Erro no ajuste: " + e.message, "error"); }
@@ -1891,7 +1891,7 @@
           method: 'POST', headers: reqHeaders,
           body: JSON.stringify({ op: currentOP, operador: USUARIO_LOGADO, etapas: etapasPayload })
         });
-        if (res.status !== 'OK') throw new Error(res.mensagem);
+        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
         if (silencioso) return;
         if (!encontrouNaoFinalizada) {
           mostrarAlerta("Receita 100% concluída! Deseja abrir o fechamento da OP agora?", "success", "🏁 Receita Concluída", () => abrirModalEncerramentoOP(), "Apenas Salvar", null, "✓ Fechar OP");
@@ -2045,7 +2045,7 @@
           method: 'POST', headers: reqHeaders,
           body: JSON.stringify({ op: currentOP, operador: USUARIO_LOGADO, blocos: VAZOES_DADOS.blocos })
         });
-        if (res.status !== 'OK') throw new Error(res.mensagem);
+        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
         VAZOES_SALVAS = true; atualizarPillVazoes(); atualizarEstadoBloqueioLinhasReceita();
         mostrarAlerta("Controle de Vazões gravado com sucesso na SZA!", "success", "✓ Salvo na SZA");
       } catch (e) { mostrarAlerta("Erro ao gravar SZA: " + e.message, "error"); }
@@ -2212,7 +2212,7 @@
       if (checklistItens.length === 0 || !todoSim) { mostrarAlerta("O Checklist não está completo ou possui não-conformidades.", "error"); return; }
       try {
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/checklist`, { method: 'POST', headers: reqHeaders, body: JSON.stringify({ op: currentOP, itens: checklistItens, operador: USUARIO_LOGADO }) });
-        if (res.status !== 'OK') throw new Error(res.mensagem);
+        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
         aplicarBloqueioVisualChecklist(document.getElementById('userNameLbl').innerText, new Date().toLocaleString('pt-BR'), true);
       } catch (e) { mostrarAlerta("Falha ao gravar checklist: " + e.message, "error"); }
     }
@@ -2237,7 +2237,7 @@
       if (pesoPendente) { mostrarAlerta("Preencha todos os pesos recebidos obrigatórios.", "error", "⚠️ Pendência Identificada"); return; }
       try {
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/pesagem`, { method: 'POST', headers: reqHeaders, body: JSON.stringify({ op: currentOP, itens: pesagemItens, operador: USUARIO_LOGADO, travaEmpenho: TRAVA_EMPENHO_ATIVA }) });
-        if (res.status !== 'OK') throw new Error(res.mensagem);
+        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
         atualizarTextosProporcionaisReceita();
         await carregarVazoesProtheus(currentOP, currentCod, false);
         aplicarBloqueioVisualPesagem(document.getElementById('userNameLbl').innerText, new Date().toLocaleString('pt-BR'), true);
