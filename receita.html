@@ -874,13 +874,14 @@
             DESCRICOES_SB1_CACHE[p.codigo] = p.descricao;
             const div = document.createElement('div');
             div.className = 'picker-item';
-            div.onclick = () => confirmarSelecaoSB1(p.codigo, p.descricao);
+            div.onclick = () => confirmarSelecaoSB1(p.codigo, p.descricao, p.trt || '');
+            const trtInfo = (isSG1 && p.trt) ? ` • Seq. ${p.trt}${p.qtd ? ' (Qtd: ' + Number(p.qtd).toFixed(6) + ')' : ''}` : '';
             div.innerHTML = `
               <div>
                 <div class="picker-code">${p.codigo}</div>
                 <div class="picker-desc">${p.descricao}</div>
               </div>
-              <span class="picker-meta">${p.tipo || 'SB1'} • ${p.um || 'KG'}</span>
+              <span class="picker-meta">${p.tipo || 'SB1'} • ${p.um || 'KG'}${trtInfo}</span>
             `;
             container.appendChild(div);
           });
@@ -896,7 +897,7 @@
       }
     }
 
-    function confirmarSelecaoSB1(codigo, descricao) {
+    function confirmarSelecaoSB1(codigo, descricao, trt = '') {
       DESCRICOES_SB1_CACHE[codigo] = descricao;
 
       if (CONTEXTO_SELETOR_SB1 === 'MESTRE') {
@@ -909,6 +910,7 @@
         if (ETAPAS_Z7[idx]) {
           ETAPAS_Z7[idx].comp = codigo;
           ETAPAS_Z7[idx].compDesc = descricao;
+          ETAPAS_Z7[idx].trt = trt || '';
           renderizarGradeEtapas();
         }
       }
@@ -994,6 +996,7 @@
               aten: item.atenOrig || item.aten || '',
               tipo: tipoNorm,
               comp: tipoNorm === 'M' ? (item.comp || '') : '',
+              trt: tipoNorm === 'M' ? (item.trt || '') : '',
               compDesc: tipoNorm === 'M' ? (DESCRICOES_SB1_CACHE[item.comp] || '') : '',
               perc: tipoNorm === 'M' ? (item.perc || '') : '',
               preparacao: !isCQ ? (item.preparacao || '') : '',
@@ -1105,6 +1108,7 @@
           <td>
             <div class="comp-input-row">
               <input type="text" readonly class="comp-code-inp" placeholder="${isMat ? 'Selecione em Produto...' : (isCQ ? 'Trava CQ (Mód. 25)' : 'N/A (Ação)')}" title="${escaparAttr(etapa.compDesc || etapa.comp)}" value="${escaparAttr(etapa.comp)}" ${!isMat ? 'disabled' : ''} onclick="${isMat ? `abrirSeletorSB1({ tipo: 'COMPONENTE', index: ${idx} })` : ''}">
+              <input type="text" maxlength="3" class="z7-inp" style="width:46px; text-align:center; font-size:0.78rem;" placeholder="Seq" title="Sequência na Estrutura SG1 (Z7_TRT)" value="${escaparAttr(etapa.trt || '')}" ${!isMat ? 'disabled' : ''} oninput="ETAPAS_Z7[${idx}].trt = this.value.trim()">
               <button type="button" class="btn-mini-prod" ${!isMat ? 'disabled' : ''} onclick="abrirSeletorSB1({ tipo: 'COMPONENTE', index: ${idx} })" title="Selecionar Matéria-Prima da Estrutura SG1">🔍 Produto</button>
             </div>
           </td>
