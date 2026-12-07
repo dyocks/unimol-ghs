@@ -551,11 +551,11 @@
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:14px; align-items:end;">
           <div class="fechamento-box">
             <label>Peso Bruto *</label>
-            <input type="number" step="0.0001" id="puxPesoBruto" placeholder="0.0000" oninput="calcularPesoAposAdicaoPuxada()">
+            <input type="number" step="0.000001" id="puxPesoBruto" placeholder="0.000000" oninput="calcularPesoAposAdicaoPuxada()">
           </div>
           <div class="fechamento-box">
             <label>Adição (Valor a Adicionar) *</label>
-            <input type="number" step="0.0001" id="puxAdicao" placeholder="0.0000" oninput="calcularPesoAposAdicaoPuxada()">
+            <input type="number" step="0.000001" id="puxAdicao" placeholder="0.000000" oninput="calcularPesoAposAdicaoPuxada()">
           </div>
           <div class="fechamento-box">
             <label>Peso Bruto Após Adição (Na Embalagem)</label>
@@ -1465,20 +1465,20 @@
       const pux = et.puxada || {};
       const compKey = (et.comp || pux.produto || '').trim();
       const descInicial = (et.compDesc || pux.descricao || '').trim();
-      const recebido = PESOS_SEPARADOS_Z6[compKey] || 0;
+      const recebido = PESOS_SEPARADOS_Z6[compKey] || parseFloat(et.kgBaseZ6 || 0) || 0;
       const calc = calcularQtdProporcionalPuxada(idx, compKey);
 
       document.getElementById('puxCodProd').value = compKey;
       document.getElementById('puxDescProd').value = descInicial;
-      document.getElementById('puxQtdForm').value = calc.qtdEtapa.toFixed(4);
-      document.getElementById('puxTotalLote').value = recebido.toFixed(4);
+      document.getElementById('puxQtdForm').value = calc.qtdEtapa.toFixed(6);
+      document.getElementById('puxTotalLote').value = recebido.toFixed(6);
       document.getElementById('puxPesoBruto').value = (pux.bruto !== undefined && pux.bruto !== '' && !pux.fechado) ? pux.bruto : '';
       const adicaoSalva = (pux.adicao !== undefined && pux.adicao !== '')
         ? pux.adicao
         : ((pux.liquido !== undefined && pux.liquido !== '' && Number(pux.liquido) > 0 && !pux.fechado) ? pux.liquido : '');
       const inpAdicao = document.getElementById('puxAdicao');
       inpAdicao.value = adicaoSalva;
-      inpAdicao.placeholder = calc.qtdEtapa > 0 ? calc.qtdEtapa.toFixed(4) : '0.0000';
+      inpAdicao.placeholder = calc.qtdEtapa > 0 ? calc.qtdEtapa.toFixed(6) : '0.000000';
       document.getElementById('puxFechado').checked = !!pux.fechado;
 
       aoAlternarFechadoPuxada(!!pux.fechado);
@@ -1500,8 +1500,8 @@
         inpAdicao.disabled = true;
         inpBruto.style.background = '#f1f5f9';
         inpAdicao.style.background = '#f1f5f9';
-        inpAdicao.value = qtdForm.toFixed(4);
-        inpApos.value = '0.0000';
+        inpAdicao.value = qtdForm.toFixed(6);
+        inpApos.value = '0.000000';
       } else {
         inpBruto.disabled = false;
         inpAdicao.disabled = false;
@@ -1523,7 +1523,7 @@
         elDesc.value = mpLocal.nome || '';
         if (contexto === 'PUXADA') {
           const rec = PESOS_SEPARADOS_Z6[cod] || parseNumBR(mpLocal.kgprev || '0') || 0;
-          document.getElementById('puxTotalLote').value = rec.toFixed(4);
+          document.getElementById('puxTotalLote').value = rec.toFixed(6);
         }
         return;
       }
@@ -1618,13 +1618,13 @@
             document.getElementById('puxCodProd').value = item.codigo;
             document.getElementById('puxDescProd').value = item.descricao;
             const rec = PESOS_SEPARADOS_Z6[item.codigo] || 0;
-            document.getElementById('puxTotalLote').value = rec.toFixed(4);
+            document.getElementById('puxTotalLote').value = rec.toFixed(6);
             if (IDX_PUXADA_ATUAL !== null) {
               const calcNovo = calcularQtdProporcionalPuxada(IDX_PUXADA_ATUAL, item.codigo);
-              document.getElementById('puxQtdForm').value = calcNovo.qtdEtapa.toFixed(4);
+              document.getElementById('puxQtdForm').value = calcNovo.qtdEtapa.toFixed(6);
               if (document.getElementById('puxFechado').checked) {
-                document.getElementById('puxAdicao').value = calcNovo.qtdEtapa.toFixed(4);
-                document.getElementById('puxPesoApos').value = '0.0000';
+                document.getElementById('puxAdicao').value = calcNovo.qtdEtapa.toFixed(6);
+                document.getElementById('puxPesoApos').value = '0.000000';
               }
             }
           }
@@ -1644,13 +1644,13 @@
     function calcularPesoAposAdicaoPuxada() {
       if (document.getElementById('puxFechado').checked) {
         const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
-        document.getElementById('puxAdicao').value = qtdForm.toFixed(4);
-        document.getElementById('puxPesoApos').value = '0.0000';
+        document.getElementById('puxAdicao').value = qtdForm.toFixed(6);
+        document.getElementById('puxPesoApos').value = '0.000000';
         return;
       }
       const bruto = parseNumBR(document.getElementById('puxPesoBruto').value) || 0;
       const adicao = parseNumBR(document.getElementById('puxAdicao').value) || 0;
-      document.getElementById('puxPesoApos').value = Math.max(0, bruto - adicao).toFixed(4);
+      document.getElementById('puxPesoApos').value = Math.max(0, bruto - adicao).toFixed(6);
     }
 
     function salvarDadosPuxada() {
