@@ -19,7 +19,7 @@
     .mode-new { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .mode-edit { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 
-    .master-grid { display: grid; grid-template-columns: 2.2fr 3.1fr 1fr 1.6fr; gap: 14px; align-items: end; }
+    .master-grid { display: grid; grid-template-columns: 2.4fr 3.0fr 1fr 1.5fr; gap: 14px; align-items: end; }
     .field-box { display: flex; flex-direction: column; gap: 5px; }
     .field-box label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
 
@@ -32,7 +32,7 @@
 
     /* Input Seletor com botão "Produto" */
     .sb1-picker-group { display: flex; align-items: stretch; gap: 6px; }
-    .sb1-input { flex: 1; height: 42px; padding: 0 12px; font-size: 0.95rem; font-weight: 800; font-family: ui-monospace, monospace; color: #0f172a; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; transition: all 0.15s; }
+    .sb1-input { flex: 1; min-width: 235px; height: 42px; padding: 0 10px; font-size: 0.86rem; font-weight: 800; font-family: ui-monospace, monospace; color: #0f172a; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; transition: all 0.15s; box-sizing: border-box; }
     .sb1-input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.2); }
     .sb1-desc-readonly { height: 42px; padding: 0 14px; font-size: 0.95rem; font-weight: 700; color: #0f172a; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -87,9 +87,9 @@
     .z7-select.sel-cq { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
     .z7-perc { width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* Seletor Alinhado de Matéria-Prima (Z7_COMP) */
-    .comp-input-row { display: flex; gap: 6px; align-items: center; min-width: 225px; }
-    .comp-code-inp { flex: 1; height: 40px; padding: 0 10px; font-size: 0.80rem; font-weight: 800; font-family: ui-monospace, monospace; border: 1.5px solid #cbd5e1; border-radius: 6px; color: #0f172a; background: #ffffff; box-sizing: border-box; }
+    /* Seletor Alinhado de Matéria-Prima (Z7_COMP) - sem corte em códigos longos */
+    .comp-input-row { display: flex; gap: 6px; align-items: center; min-width: 315px; }
+    .comp-code-inp { flex: 1; min-width: 215px; height: 40px; padding: 0 8px; font-size: 0.78rem; font-weight: 800; font-family: ui-monospace, monospace; border: 1.5px solid #cbd5e1; border-radius: 6px; color: #0f172a; background: #ffffff; box-sizing: border-box; }
     .comp-code-inp:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
     .btn-mini-prod { height: 40px; padding: 0 10px; border-radius: 6px; border: none; background: #0072B2; color: #ffffff; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap; }
     .btn-mini-prod:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
@@ -298,7 +298,7 @@
                 <th style="width: 74px; text-align: center;">Etapa<br><small>(Z7_SEQ)</small></th>
                 <th style="min-width: 195px;">Operação / Descrição<br><small>(Z7_DESC)</small></th>
                 <th style="width: 144px;">Tipo<br><small>(Z7_TIPO)</small></th>
-                <th style="min-width: 230px;">Matéria-Prima (SG1)<br><small>(Z7_COMP)</small></th>
+                <th style="min-width: 325px;">Matéria-Prima (SG1)<br><small>(Z7_COMP)</small></th>
                 <th style="width: 84px; text-align: right;">Fator / %<br><small>(Z7_PERC)</small></th>
                 <th style="min-width: 235px;">Preparação (Vazões)<br><small>(Z7_PREP - Ação ou M)</small></th>
                 <th style="min-width: 240px;">Instrução / Atenção<br><small>(Z7_ATEN)</small></th>
