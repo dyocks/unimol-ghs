@@ -301,6 +301,8 @@
           </div>
         </div>
 
+        <div id="bannerBloqueioSubOp" style="display:none; background:#fef2f2; border:2px solid #dc2626; color:#991b1b; border-radius:8px; padding:10px 14px; font-weight:600; font-size:0.9rem;"></div>
+
         <div class="safety-strip">
           <div class="safety-group">
             <span class="safety-title">
@@ -1052,6 +1054,19 @@
             document.getElementById('campoQtdPrev').textContent = formatNumBR(QTD_PREVISTA_OP, 4) + " KG";
             document.getElementById('campoLoteProd').textContent = (opDados.lote && opDados.lote.trim() !== "") ? opDados.lote : "S/ Lote";
             renderizarPictogramasGHS(opDados.ghs);
+
+            window.OP_BLOQUEADA_SUBOP = !!opDados.bloqueadaSubOp;
+            window.FILHAS_ABERTAS_MSG = opDados.filhasAbertas || '';
+            const bannerSub = document.getElementById('bannerBloqueioSubOp');
+            if (bannerSub) {
+              if (window.OP_BLOQUEADA_SUBOP) {
+                bannerSub.style.display = 'block';
+                bannerSub.textContent = 'OP bloqueada: conclua antes a(s) sub-OP(s) filha(s): ' + (window.FILHAS_ABERTAS_MSG || 'pendente');
+              } else {
+                bannerSub.style.display = 'none';
+                bannerSub.textContent = '';
+              }
+            }
           }
         }
       } catch (e) { console.error("Erro detalhes OP:", e); }
@@ -2186,6 +2201,7 @@
     // 7. FECHAMENTO DA OP
     // ========================================================================
     function tentarAbrirModalEncerramentoOP() {
+      if (window.OP_BLOQUEADA_SUBOP) { mostrarAlerta("OP bloqueada: conclua antes a(s) sub-OP(s) filha(s):\n" + (window.FILHAS_ABERTAS_MSG || ''), "error"); return; }
       if (existeEtapaCQPendente()) { mostrarAlerta("Qualidade / Laboratório pendente.", "error"); return; }
       if (EXIGE_VAZOES && !VAZOES_SALVAS) { mostrarAlerta("Salve o Controle de Vazões antes de encerrar.", "error"); return; }
       abrirModalEncerramentoOP();
