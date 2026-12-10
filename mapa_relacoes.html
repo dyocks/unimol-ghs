@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Relacionamento de Documentos — Unimol Protheus</title>
+  <!--
+    ARQUITETURA AUTOCONTIDA (ZERO CDN OBRIGATORIA):
+    Risco de CDN em TWebEngine / Estacoes Industriais:
+      Carregar vis-network ou Cytoscape via CDN externo (unpkg/jsdelivr/cdnjs) pode falhar
+      em estacoes sem acesso a internet aberta, firewall corporativo ou restricoes de proxy no T-Cloud.
+    Solucao adotada neste arquivo:
+      Motor de layout hierarquico DAG (Sugiyama / Longest-Path Layering) + renderizador SVG Bezier + Cards HTML
+      100% EMBUTIDO neste unico index.html (zero dependencia externa, funciona inclusive offline via GetTempPath()).
+  -->
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sec: #475569;
+      --text-muted: #64748b;
+      --teal: #009ca6;
+      --teal-dark: #007a82;
+      --blue: #0284c7;
+      --amber: #d97706;
+      --slate: #64748b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      color: var(--text-main);
+      overflow: hidden;
+      user-select: none;
+      font-size: 13px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: #ffffff;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      min-height: 56px;
+      padding: 8px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #009ca6, #0284c7);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .title-wrap {
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-row h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-filial {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+
+    .subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-sec);
+      font-size: 12px;
+    }
+
+    .ctrl-box select, .ctrl-box input[type="text"] {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #009ca6, #0284c7);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-teal:hover {
+      opacity: 0.93;
+    }
+
+    .btn-outline-teal {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: #f0fdfa;
+    }
+
+    .btn-outline-teal:hover {
+      background: #ccfbf1;
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .zoom-group button {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+
+    .zoom-group button:hover {
+      background: #f1f5f9;
+    }
+
+    .zoom-readout {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11.5px;
+      padding: 0 6px;
+      color: var(--text-muted);
+    }
+
+    /* BANNER DE ERRO / REDE / TIMEOUT / CORS */
+    .alert-banner {
+      display: none;
+      padding: 9px 16px;
+      background: #fef2f2;
+      border-bottom: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 25;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    /* WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #ffffff;
+      background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 22px 22px;
+      cursor: grab;
+    }
+
+    .viewport:active {
+      cursor: grabbing;
+    }
+
+    .hint-chip {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      z-index: 10;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      font-size: 11.5px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      pointer-events: none;
+    }
+
+    .toast {
+      display: none;
+      position: absolute;
+      top: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      padding: 9px 15px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid var(--teal);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .toast.visible {
+      display: block;
+    }
+
+    .stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      width: 3200px;
+      height: 1800px;
+    }
+
+    .edges-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .nodes-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* CARD DO DOCUMENTO */
+    .node-card {
+      position: absolute;
+      width: 262px;
+      height: 140px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.13s ease, box-shadow 0.13s ease, border-color 0.13s ease;
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
+    }
+
+    .node-card.selected {
+      border: 2px solid var(--teal);
+    }
+
+    .node-card.origin {
+      box-shadow: 0 0 0 3px rgba(0, 156, 166, 0.22), 0 2px 8px rgba(15, 23, 42, 0.07);
+    }
+
+    .node-bar {
+      height: 4px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .node-body {
+      padding: 9px 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .node-tab {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+    }
+
+    .badge-origin {
+      background: #e6f6f7;
+      color: #007a82;
+    }
+
+    .node-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .node-tipo {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .node-num {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* LINHA OBRIGATORIA DO CLIENTE / FORNECEDOR NO CARD */
+    .node-partner {
+      margin-top: 6px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .partner-role {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .partner-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e293b;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .node-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 5px;
+      border-top: 1px solid #f1f5f9;
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    .node-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .node-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .group-toggle-btn {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+
+    .group-toggle-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* RODAPE LEGENDA */
+    .legend-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .legend-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      font-size: 11.5px;
+      color: var(--text-sec);
+      pointer-events: auto;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* DRAWER LATERAL DIREITO */
+    .drawer {
+      width: 370px;
+      max-width: 100%;
+      background: #ffffff;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .drawer.hidden {
+      display: none;
+    }
+
+    .drawer-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-meta {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .meta-tile {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .meta-tile.full {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .meta-val {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .drawer-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      background: #ffffff;
+    }
+
+    .item-card {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .drawer-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* MODAL RELACIONAR DOCUMENTO */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+      padding: 18px;
+    }
+
+    .form-group {
+      margin-top: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sec);
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .loading-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.76);
+      z-index: 28;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    .loading-overlay.visible {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge">RM</div>
+        <div class="title-wrap">
+          <div class="title-row">
+            <h1>Mapa de Relacionamento de Documentos</h1>
+            <span id="filialBadge" class="pill-filial">Filial --</span>
+          </div>
+          <div id="originSubtitle" class="subtitle">Carregando documento de origem...</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="ctrl-box" style="cursor:pointer;">
+          <input type="checkbox" id="chkDevolucoes" checked onchange="renderCurrentGraph()" />
+          <span>Devoluções/Sobras</span>
+        </label>
+
+        <div class="ctrl-box">
+          <span>Profundidade:</span>
+          <select id="selDepth" onchange="reloadFromServer()">
+            <option value="2">2</option>
+            <option value="4" selected>4 (Padrão)</option>
+            <option value="6">6 (Completa)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-outline-teal" onclick="openLinkModal()">+ Relacionar Doc.</button>
+        <button class="btn" onclick="reloadFromServer()">Atualizar</button>
+
+        <div class="zoom-group">
+          <button onclick="zoomBy(-0.12)" title="Reduzir zoom">−</button>
+          <span id="zoomLabel" class="zoom-readout">100%</span>
+          <button onclick="zoomBy(0.12)" title="Aumentar zoom">+</button>
+          <button onclick="fitGraph()" style="border-left:1px solid var(--border);font-weight:600;font-size:11.5px;">Ajustar</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BANNER DE ERRO EXPLICITO (REDE / TIMEOUT / CORS / HTTP) -->
+    <div id="errorBanner" class="alert-banner">
+      <span id="errorText"></span>
+      <button class="btn" onclick="reloadFromServer()">Tentar novamente</button>
+    </div>
+
+    <!-- AREA PRINCIPAL -->
+    <div class="workspace">
+      <main id="viewport" class="viewport">
+        <div class="hint-chip">
+          <strong>1 clique:</strong> inspecionar itens · <strong>Duplo clique no card:</strong> abrir documento no Protheus
+        </div>
+
+        <div id="toastBox" class="toast"></div>
+        <div id="loadingBox" class="loading-overlay">Consultando cadeia de documentos no Protheus...</div>
+
+        <div id="stage" class="stage">
+          <svg id="edgesSvg" class="edges-svg">
+            <defs>
+              <marker id="arrNorm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+              </marker>
+              <marker id="arrActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#009ca6" />
+              </marker>
+              <marker id="arrDev" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706" />
+              </marker>
+              <marker id="arrCustom" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+          </svg>
+          <div id="nodesLayer" class="nodes-layer"></div>
+        </div>
+
+        <footer class="legend-bar">
+          <div class="legend-box">
+            <strong>Status:</strong>
+            <span><i class="dot" style="background:#0284c7"></i>ABERTO</span>
+            <span><i class="dot" style="background:#d97706"></i>PARCIAL</span>
+            <span><i class="dot" style="background:#64748b"></i>FECHADO</span>
+            <span><i class="dot" style="background:#16a34a"></i>PAGO</span>
+            <span><i class="dot" style="background:#dc2626"></i>VENCIDO</span>
+            <span style="border-left:1px solid var(--border);padding-left:10px;">
+              <span style="display:inline-block;width:14px;border-top:2px dashed #7c3aed;vertical-align:middle;margin-right:4px;"></span>Vínculo PE/Método
+            </span>
+            <span>
+              <span style="display:inline-block;width:14px;border-top:2px dashed #d97706;vertical-align:middle;margin-right:4px;"></span>Devolução
+            </span>
+          </div>
+          <div id="statsBox" class="legend-box" style="font-family:Consolas,monospace;">0 documento(s)</div>
+        </footer>
+      </main>
+
+      <!-- PAINEL LATERAL DE DETALHE E ITENS -->
+      <aside id="detailDrawer" class="drawer hidden">
+        <div class="drawer-head">
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span id="detTabela" class="pill-filial"></span>
+              <span id="detStatus" class="badge"></span>
+              <span id="detOrigin" class="badge badge-origin" style="display:none;">ORIGEM</span>
+            </div>
+            <h2 id="detTitulo" style="font-size:15px;font-weight:700;margin-top:6px;word-break:break-word;"></h2>
+            <div id="detParceiro" style="font-size:12px;font-weight:700;color:#334155;margin-top:4px;"></div>
+            <div id="detObs" style="font-size:11.5px;color:#64748b;margin-top:2px;"></div>
+          </div>
+          <button class="btn" style="padding:3px 8px;" onclick="closeDrawer()">✕</button>
+        </div>
+
+        <div class="drawer-meta">
+          <div class="meta-tile">
+            <div class="meta-lbl">Emissão / Venc.</div>
+            <div id="detData" class="meta-val"></div>
+          </div>
+          <div class="meta-tile">
+            <div class="meta-lbl">Valor / Qtd</div>
+            <div id="detValor" class="meta-val"></div>
+          </div>
+          <div class="meta-tile full">
+            <span class="meta-lbl">Chave</span>
+            <span id="detId" class="meta-val" style="font-size:11px;"></span>
+          </div>
+        </div>
+
+        <div class="drawer-items">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;">Itens do Documento</span>
+            <span id="detItensCount" style="font-size:11px;color:#64748b;font-family:Consolas,monospace;"></span>
+          </div>
+          <div id="detItensList"></div>
+        </div>
+
+        <div class="drawer-foot">
+          <button class="btn btn-teal" style="width:100%;padding:9px;" onclick="triggerOpenInProtheus()">
+            Abrir Documento no Protheus (Duplo Clique) ↗
+          </button>
+          <button class="btn" style="width:100%;" onclick="recenterGraphOnSelected()">
+            Tornar este documento a nova Origem
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL PARA VINCULAR DOCUMENTOS EXPLICITAMENTE (SZR / U_RelDocVinc) -->
+  <div id="linkModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:14px;font-weight:700;">Relacionar Documento ao Processo</h3>
+        <button class="btn" style="padding:2px 7px;" onclick="closeLinkModal()">✕</button>
+      </div>
+      <p style="font-size:11.5px;color:#64748b;margin-top:4px;">
+        Cria vínculo explícito na filial ativa (ex.: Cobertura Fiscal 5.906 ↔ 1.901/1.920 ou Pedido BN ↔ OP/Retorno).
+      </p>
+
+      <div class="form-group">
+        <label>Documento de Origem</label>
+        <input type="text" id="lnkOrigId" readonly style="background:#f8fafc;font-family:Consolas,monospace;" />
+      </div>
+
+      <div class="form-group">
+        <label>Tipo do Documento Alvo</label>
+        <select id="lnkDestTipo">
+          <option value="SC5">SC5 — Pedido de Venda / Beneficiamento (Chave: Número)</option>
+          <option value="SF1">SF1 — NF Entrada / 1.901 / 1.905 / 1.920 (DOC|SERIE|FORN|LOJA|TIPO)</option>
+          <option value="SF2">SF2 — NF Saída / 5.906 / 5.902 / 5.124 (DOC|SERIE|CLI|LOJA)</option>
+          <option value="SC2">SC2 — Ordem de Produção (NUM+ITEM+SEQUEN)</option>
+          <option value="SC7">SC7 — Pedido de Compra (Número)</option>
+          <option value="SC1">SC1 — Solicitação de Compra (Número)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Chave do Documento Alvo (na mesma filial)</label>
+        <input type="text" id="lnkDestChave" placeholder="Ex.: 046100 ou 000015200|1|000120|01|B" style="font-family:Consolas,monospace;" />
+      </div>
+
+      <div class="form-group">
+        <label>Natureza do Vínculo</label>
+        <select id="lnkNatureza">
+          <option value="COBERTURA_FISCAL">COBERTURA_FISCAL (5.906 ↔ 1.901 / 1.920)</option>
+          <option value="RET_ARMAZ_FEFO">RET_ARMAZ_FEFO (Pedido BN ↔ Retorno 5.906)</option>
+          <option value="REM_BENEF_OP">REM_BENEF_OP (Remessa 1.901/1.920 ↔ OP)</option>
+          <option value="DEV_ARMAZ">DEV_ARMAZ (Devolução de Armazenagem)</option>
+          <option value="MANUAL">MANUAL (Vínculo Geral de Processo)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Observação (opcional)</label>
+        <input type="text" id="lnkObs" placeholder="Motivo ou referência do processo..." />
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn" onclick="closeLinkModal()">Cancelar</button>
+        <button class="btn btn-teal" onclick="submitDocLink()">Salvar Vínculo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       TOTVS TWEBCHANNEL EMBUTIDO (SUPORTE DESKTOP WEBSOCKET + WEBAPP REMOTE=5)
+       ========================================================================= */
+    (function() {
+      function QObject(e,n,t){function o(e,n){var o=e[0],r=e[1];i[o]={connect:function(e){return"function"!=typeof e?void 0:(i.__objectSignals__[r]=i.__objectSignals__[r]||[],i.__objectSignals__[r].push(e),void(n||"destroyed"===o||t.exec({type:QWebChannelMessageTypes.connectToSignal,object:i.__id__,signal:r})))},disconnect:function(e){if("function"!=typeof e)return;i.__objectSignals__[r]=i.__objectSignals__[r]||[];var a=i.__objectSignals__[r].indexOf(e);-1!==a&&(i.__objectSignals__[r].splice(a,1),n||0!==i.__objectSignals__[r].length||t.exec({type:QWebChannelMessageTypes.disconnectFromSignal,object:i.__id__,signal:r}))}}}function r(e,n){var t=i.__objectSignals__[e];t&&t.forEach(function(e){e.apply(e,n)})}function a(e){var n=e[0],o=e[1];i[n]=function(){for(var e,n=[],r=0;r<arguments.length;++r)"function"==typeof arguments[r]?e=arguments[r]:n.push(arguments[r]);t.exec({type:QWebChannelMessageTypes.invokeMethod,object:i.__id__,method:o,args:n},function(n){if(void 0!==n){var t=i.unwrapQObject(n);e&&e(t)}})}}function s(e){var n=e[0],r=e[1],a=e[2];i.__propertyCache__[n]=e[3],a&&(1===a[0]&&(a[0]=r+"Changed"),o(a,!0)),Object.defineProperty(i,r,{get:function(){return i.__propertyCache__[n]},set:function(e){void 0!==e&&(i.__propertyCache__[n]=e,t.exec({type:QWebChannelMessageTypes.setProperty,object:i.__id__,property:n,value:e}))}})}this.__id__=e,t.objects[e]=this,this.__objectSignals__={},this.__propertyCache__={};var i=this;this.unwrapQObject=function(e){if(e instanceof Array){for(var n=new Array(e.length),o=0;o<e.length;++o)n[o]=i.unwrapQObject(e[o]);return n}if(!e||!e["__QObject*__"]||void 0===e.id)return e;var r=e.id;if(t.objects[r])return t.objects[r];if(!e.data)return;var a=new QObject(r,e.data,t);return a.destroyed.connect(function(){if(t.objects[r]===a){delete t.objects[r];for(var e in a)delete a[e]}}),a.unwrapProperties(),a},this.unwrapProperties=function(){for(var e in i.__propertyCache__)i.__propertyCache__[e]=i.unwrapQObject(i.__propertyCache__[e])},this.propertyUpdate=function(e,n){for(var t in n)i.__propertyCache__[t]=n[t];for(var a in e)r(a,e[a])},this.signalEmitted=function(e,n){r(e,n)},n.methods.forEach(a),n.properties.forEach(s),n.signals.forEach(function(e){o(e,!1)});for(var e in n.enums)i[e]=n.enums[e]}
+      var QWebChannelMessageTypes={signal:1,propertyUpdate:2,init:3,idle:4,debug:5,invokeMethod:6,connectToSignal:7,disconnectFromSignal:8,setProperty:9,response:10};
+      var QWebChannel=function(e,n){if("object"!=typeof e||"function"!=typeof e.send)return;var t=this;this.transport=e,this.send=function(e){"string"!=typeof e&&(e=JSON.stringify(e)),t.transport.send(e)},this.transport.onmessage=function(e){var n=e.data;switch("string"==typeof n&&(n=JSON.parse(n)),n.type){case QWebChannelMessageTypes.signal:t.handleSignal(n);break;case QWebChannelMessageTypes.response:t.handleResponse(n);break;case QWebChannelMessageTypes.propertyUpdate:t.handlePropertyUpdate(n)}},this.execCallbacks={},this.execId=0,this.exec=function(e,n){return n?(e.id=t.execId++,t.execCallbacks[e.id]=n,void t.send(e)):void t.send(e)},this.objects={},this.handleSignal=function(e){var n=t.objects[e.object];n&&n.signalEmitted(e.signal,e.args)},this.handleResponse=function(e){e.hasOwnProperty("id")&&(t.execCallbacks[e.id](e.data),delete t.execCallbacks[e.id])},this.handlePropertyUpdate=function(e){for(var n in e.data){var o=e.data[n],r=t.objects[o.object];r&&r.propertyUpdate(o.signals,o.properties)}t.exec({type:QWebChannelMessageTypes.idle})},t.exec({type:QWebChannelMessageTypes.init},function(e){for(var o in e)new QObject(o,e[o],t);for(var o in t.objects)t.objects[o].unwrapProperties();n&&n(t),t.exec({type:QWebChannelMessageTypes.idle})})};
+      function getQParam(k){var m=new RegExp("[?&]"+k+"(=([^&#]*)|&|#|$)","i").exec(window.location.href);return m?(m[2]?decodeURIComponent(m[2].replace(/\+/g," ")):""):null}
+      var remOrigin=getQParam("totvstec_remote_origin")||"*";
+      window.twebchannel={
+        internalPort:0,remoteType:0,threadId:null,connected:false,
+        hasTransportParams:function(){return !!(getQParam("totvstec_websocket_port")||getQParam("totvstec_remote_type"))},
+        connect:function(cb){
+          if(!this.hasTransportParams())return;
+          var p=getQParam("totvstec_websocket_port"),rt=getQParam("totvstec_remote_type"),tid=getQParam("totvstec_threadId");
+          this.internalPort=Number(p);this.remoteType=Number(rt);this.threadId=tid;
+          var self=this,done=function(){self.connected=true;if(typeof cb==="function")cb()};
+          if(this.remoteType!==5){
+            if(!this.internalPort)return;
+            var sock=new WebSocket("ws://127.0.0.1:"+this.internalPort);
+            sock.onopen=function(){new QWebChannel(sock,function(ch){window.dialog=ch.objects.mainDialog;window.dialog.advplToJs.connect(function(k,v){self.advplToJs(k,v)});done()})};
+          }else{
+            this.channel=new MessageChannel();
+            this.channel.port1.onmessage=function(ev){
+              var d=ev.data||{},mt=String(d.type||"").toUpperCase();
+              if(mt==="CONNECTED"){window.dialog=window.dialog||{};window.dialog.jsToAdvpl=self.sendMessageChannel.bind(self);done()}
+              else if(mt==="EXEC"&&d.value){self.advplToJs(d.value.type,d.value.content)}
+            };
+            window.parent.postMessage({type:"CONNECT",port:this.internalPort,threadId:this.threadId},remOrigin,[this.channel.port2]);
+          }
+        },
+        jsToAdvpl:function(k,v){if(!this.connected)return false;if(this.remoteType!==5&&window.dialog){window.dialog.jsToAdvpl(k,v);return true}if(this.channel){this.sendMessageChannel(k,v);return true}return false},
+        sendMessageChannel:function(k,v){this.channel.port1.postMessage({type:k,content:v,port:this.internalPort})},
+        advplToJs:function(){}
+      };
+    })();
+
+    /* =========================================================================
+       CONFIGURACAO, PARAMETROS E PONTE SEGURA TWEBCHANNEL + REST
+       ========================================================================= */
+    const STATUS_STYLE = {
+      ABERTO:  { bar: '#0284c7', bg: '#e0f2fe', fg: '#0369a1', prio: 3 },
+      PARCIAL: { bar: '#f59e0b', bg: '#fef3c7', fg: '#b45309', prio: 4 },
+      FECHADO: { bar: '#64748b', bg: '#f1f5f9', fg: '#475569', prio: 2 },
+      PAGO:    { bar: '#16a34a', bg: '#dcfce7', fg: '#15803d', prio: 1 },
+      VENCIDO: { bar: '#dc2626', bg: '#fee2e2', fg: '#b91c1c', prio: 5 }
+    };
+
+    const STAGE_ORDER = {
+      SCJ: 0, SC1: 0,
+      SC8: 1, SC5: 1,
+      SC7: 2, SC9: 2, SC2: 2,
+      SF1: 3, SF2: 3, QEK: 4,
+      SE1: 5, SE2: 5
+    };
+
+    const CARD_W = 262;
+    const CARD_H = 140;
+    const COL_GAP = 316;
+    const ROW_GAP = 168;
+    const FETCH_TIMEOUT_MS = 15000;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+
+    const state = {
+      apiBase: urlParams.get('api') || '',
+      token: hashParams.get('tok') || sessionStorage.getItem('reldoc_tok') || '',
+      tipo: (urlParams.get('tipo') || '').toUpperCase(),
+      filial: urlParams.get('filial') || '',
+      chave: urlParams.get('chave') || '',
+      originId: '',
+      rawNodes: [],
+      rawEdges: [],
+      expandedGroups: {},
+      selectedId: '',
+      itemsCache: {},
+      scale: 0.9,
+      panX: 36,
+      panY: 64,
+      webChannelReady: false,
+      pendingCallbacks: {}
+    };
+
+    if (state.token) {
+      sessionStorage.setItem('reldoc_tok', state.token);
+    }
+
+    /* =========================================================================
+       INTEGRACAO TWEBCHANNEL (TOTVS PROTHEUS TWEBENGINE)
+       ========================================================================= */
+    function initProtheusBridge() {
+      if (typeof twebchannel !== 'undefined' && twebchannel && typeof twebchannel.connect === 'function') {
+        twebchannel.connect(() => {
+          state.webChannelReady = true;
+          twebchannel.advplToJs = handleAdvplMessage;
+          sendToAdvpl('READY', '');
+        });
+      } else if (window.qt && window.qt.webChannelTransport) {
+        // Suporte direto ao transporte Qt WebChannel embutido no SmartClient
+        try {
+          window.qt.webChannelTransport.onmessage = function(evt) {
+            try {
+              const msg = typeof evt.data === 'string' ? JSON.parse(evt.data) : evt.data;
+              if (msg && msg.args) {
+                handleAdvplMessage(msg.args[0], msg.args[1]);
+              }
+            } catch (_) {}
+          };
+        } catch (_) {}
+      }
+    }
+
+    function sendToAdvpl(codeType, content) {
+      if (typeof twebchannel !== 'undefined' && twebchannel && typeof twebchannel.jsToAdvpl === 'function') {
+        twebchannel.jsToAdvpl(codeType, content);
+        return true;
+      }
+      return false;
+    }
+
+    function handleAdvplMessage(codeType, content) {
+      try {
+        if (codeType === 'INIT_CTX') {
+          const ctx = JSON.parse(content);
+          if (ctx.token) {
+            state.token = ctx.token;
+            sessionStorage.setItem('reldoc_tok', ctx.token);
+          }
+          if (ctx.api) state.apiBase = ctx.api;
+          if (ctx.tipo) state.tipo = ctx.tipo;
+          if (ctx.filial) state.filial = ctx.filial;
+          if (ctx.chave) state.chave = ctx.chave;
+          if (ctx.graph) {
+            applyGraphPayload(ctx.graph);
+          } else {
+            reloadFromServer();
+          }
+        } else if (codeType === 'GRAPH_RESP') {
+          setLoading(false);
+          applyGraphPayload(JSON.parse(content));
+        } else if (codeType === 'ITEMS_RESP') {
+          const data = JSON.parse(content);
+          if (data && data.id) {
+            state.itemsCache[data.id] = data.itens || [];
+            if (state.selectedId === data.id) {
+              renderDrawerItems(state.itemsCache[data.id]);
+            }
+          }
+        } else if (codeType === 'LINK_RESP') {
+          const res = JSON.parse(content);
+          if (res.status === 'OK') {
+            showToast(res.mensagem || 'Vínculo gravado com sucesso.');
+            closeLinkModal();
+            reloadFromServer();
+          } else {
+            showError(res.mensagem || 'Falha ao gravar vínculo.');
+          }
+        }
+      } catch (err) {
+        showError('Erro ao processar resposta do Protheus: ' + err.message);
+      }
+    }
+
+    /* =========================================================================
+       CLIENTE HTTP REST COM TIMEOUT EXPLICITO, TRATAMENTO DE REDE E CORS
+       ========================================================================= */
+    async function apiFetchJson(path, options = {}) {
+      if (!state.apiBase) {
+        throw new Error('URL da API REST (parâmetro api) não configurada e TWebChannel indisponível.');
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+      const headers = Object.assign({ 'Accept': 'application/json' }, options.headers || {});
+      if (state.token) {
+        headers['X-RelDoc-Token'] = state.token;
+      }
+
+      try {
+        const resp = await fetch(state.apiBase.replace(/\/$/, '') + path, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body || undefined,
+          signal: controller.signal,
+          mode: 'cors'
+        });
+
+        clearTimeout(timer);
+
+        if (resp.status === 401 || resp.status === 403) {
+          throw new Error(`Acesso negado (${resp.status}): sessão expirada ou documento fora da filial ativa.`);
+        }
+        if (!resp.ok) {
+          const txt = await resp.text().catch(() => '');
+          throw new Error(`Erro HTTP ${resp.status} no servidor Protheus${txt ? ': ' + txt.slice(0, 140) : '.'}`);
+        }
+
+        const buffer = await resp.arrayBuffer();
+        let text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+        if (text.includes('\uFFFD')) {
+          text = new TextDecoder('windows-1252').decode(buffer);
+        }
+        return JSON.parse(text);
+      } catch (err) {
+        clearTimeout(timer);
+        if (err.name === 'AbortError') {
+          throw new Error(`Timeout de rede (${FETCH_TIMEOUT_MS / 1000}s excedidos) ao consultar WSRELDOC.`);
+        }
+        if (err instanceof TypeError) {
+          throw new Error('Falha de rede ou bloqueio de CORS ao acessar o AppServer REST. Verifique conectividade HTTPS e headers CORS.');
+        }
+        throw err;
+      }
+    }
+
+    async function reloadFromServer() {
+      hideError();
+      const depth = parseInt(document.getElementById('selDepth').value, 10) || 4;
+
+      if (window.__RELDOC_BOOTSTRAP__ && !state.apiBase && !state.webChannelReady) {
+        applyGraphPayload(window.__RELDOC_BOOTSTRAP__);
+        return;
+      }
+
+      if (state.webChannelReady) {
+        setLoading(true);
+        sendToAdvpl('GET_GRAPH', JSON.stringify({
+          tipo: state.tipo,
+          filial: state.filial,
+          chave: state.chave,
+          profundidade: depth
+        }));
+        return;
+      }
+
+      if (!state.apiBase || !state.tipo || !state.chave) {
+        showError('Aguardando contexto do documento Protheus (parâmetros tipo/filial/chave ou conexão TWebChannel).');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const qs = new URLSearchParams({
+          tipo: state.tipo,
+          filial: state.filial,
+          chave: state.chave,
+          profundidade: String(depth)
+        });
+        const data = await apiFetchJson('/grafo?' + qs.toString());
+        setLoading(false);
+        applyGraphPayload(data);
+      } catch (err) {
+        setLoading(false);
+        showError(err.message);
+      }
+    }
+
+    function applyGraphPayload(data) {
+      if (!data || data.status === 'ERRO') {
+        showError((data && data.mensagem) ? data.mensagem : 'Não foi possível carregar o Mapa de Relacionamento.');
+        return;
+      }
+
+      state.originId = data.originId || '';
+      state.rawNodes = Array.isArray(data.nodes) ? data.nodes : [];
+      state.rawEdges = Array.isArray(data.edges) ? data.edges : [];
+      if (data.filial) {
+        state.filial = data.filial;
+      }
+      document.getElementById('filialBadge').textContent = 'Filial ' + (state.filial || '--');
+
+      const orig = state.rawNodes.find(n => n.id === state.originId) || state.rawNodes[0];
+      if (orig) {
+        document.getElementById('originSubtitle').textContent =
+          `Origem: ${orig.tipo} #${orig.numero} · ${orig.parceiro || ''}` + (data.truncado ? ' (Limite de segurança atingido)' : '');
+        state.selectedId = orig.id;
+      }
+
+      renderCurrentGraph(true);
+      if (state.selectedId) {
+        selectNodeById(state.selectedId);
+      }
+    }
+
+    /* =========================================================================
+       AGRUPAMENTO AUTOMATICO (3+ PARCELAS / DEVOLUCOES) E LAYOUT DAG
+       ========================================================================= */
+    function buildDisplayGraph() {
+      const showDev = document.getElementById('chkDevolucoes').checked;
+
+      const devTargetIds = new Set();
+      state.rawEdges.forEach(e => {
+        if (e.tipoVinculo === 'DEVOLUCAO') {
+          devTargetIds.add(e.to);
+        }
+      });
+
+      let nodes = state.rawNodes.filter(n => showDev || !devTargetIds.has(n.id) || n.id === state.originId);
+      const validSet = new Set(nodes.map(n => n.id));
+      let edges = state.rawEdges.filter(e => validSet.has(e.from) && validSet.has(e.to));
+
+      // Detecta grupos foliares (3+ filhos SE1, SE2 ou devolucoes do mesmo pai sem outros filhos proprios)
+      const outDegree = {};
+      const inDegree = {};
+      edges.forEach(e => {
+        outDegree[e.from] = (outDegree[e.from] || 0) + 1;
+        inDegree[e.to] = (inDegree[e.to] || 0) + 1;
+      });
+
+      const nodeById = {};
+      nodes.forEach(n => { nodeById[n.id] = n; });
+
+      const buckets = {};
+      edges.forEach(e => {
+        const child = nodeById[e.to];
+        if (!child || child.id === state.originId) return;
+        if ((outDegree[child.id] || 0) === 0 && (inDegree[child.id] || 0) === 1) {
+          if (child.tabela === 'SE1' || child.tabela === 'SE2' || e.tipoVinculo === 'DEVOLUCAO') {
+            const gKey = `${e.from}::${child.tabela}::${e.tipoVinculo || 'NATIVO'}`;
+            buckets[gKey] = buckets[gKey] || { parentId: e.from, tabela: child.tabela, edgeType: e.tipoVinculo, children: [] };
+            buckets[gKey].children.push(child);
+          }
+        }
+      });
+
+      const hiddenChildIds = new Set();
+      const syntheticNodes = [];
+      const syntheticEdges = [];
+      const expandControls = [];
+
+      Object.keys(buckets).forEach(gKey => {
+        const b = buckets[gKey];
+        if (b.children.length < 3) return;
+        const groupId = 'GRP|' + gKey;
+        if (state.expandedGroups[groupId]) {
+          expandControls.push({ groupId, firstChildId: b.children[0].id, count: b.children.length, tabela: b.tabela });
+          return;
+        }
+
+        let totalVal = 0;
+        let worstStatus = 'PAGO';
+        b.children.forEach(c => {
+          hiddenChildIds.add(c.id);
+          totalVal += Number(c.valor || 0);
+          const pCurr = (STATUS_STYLE[c.status] || STATUS_STYLE.ABERTO).prio;
+          const pWorst = (STATUS_STYLE[worstStatus] || STATUS_STYLE.ABERTO).prio;
+          if (pCurr > pWorst) worstStatus = c.status;
+        });
+
+        const sample = b.children[0];
+        const grpNode = {
+          id: groupId,
+          isGroup: true,
+          groupCount: b.children.length,
+          tabela: `${b.tabela} (${b.children.length}x)`,
+          tipo: `${sample.tipo} (Grupo)`,
+          numero: `${b.children.length} documentos`,
+          papelParceiro: sample.papelParceiro || 'Parceiro',
+          parceiro: sample.parceiro || '',
+          dataFmt: sample.dataFmt || '',
+          valor: totalVal,
+          valorFmt: formatBRL(totalVal),
+          status: worstStatus,
+          rotina: sample.rotina,
+          obs: `Agrupamento automático de ${b.children.length} registros. Clique em "${b.children.length}x" ou dê duplo clique para expandir.`,
+          groupItems: b.children.map((c, idx) => ({
+            item: String(idx + 1).padStart(2, '0'),
+            codigo: `${c.tabela} #${c.numero}`,
+            descricao: `${c.status} · Data/Venc: ${c.dataFmt || '-'} · ${c.obs || ''}`,
+            quantidade: 1,
+            um: 'DOC',
+            valorFmt: c.valorFmt || ''
+          }))
+        };
+        syntheticNodes.push(grpNode);
+        syntheticEdges.push({ from: b.parentId, to: groupId, tipoVinculo: b.edgeType || 'NATIVO', rotulo: 'GRUPO' });
+      });
+
+      nodes = nodes.filter(n => !hiddenChildIds.has(n.id)).concat(syntheticNodes);
+      const finalSet = new Set(nodes.map(n => n.id));
+      edges = edges.filter(e => finalSet.has(e.from) && finalSet.has(e.to)).concat(syntheticEdges);
+
+      return { nodes, edges, expandControls };
+    }
+
+    function computeDagPositions(nodes, edges) {
+      const colOf = {};
+      const adj = {};
+      const indeg = {};
+
+      nodes.forEach(n => {
+        const baseTab = String(n.tabela || '').split(' ')[0];
+        colOf[n.id] = STAGE_ORDER[baseTab] !== undefined ? STAGE_ORDER[baseTab] : 2;
+        adj[n.id] = [];
+        indeg[n.id] = 0;
+      });
+
+      edges.forEach(e => {
+        if (adj[e.from] && indeg[e.to] !== undefined) {
+          adj[e.from].push(e.to);
+          indeg[e.to]++;
+        }
+      });
+
+      // Relaxamento topologico (garante setas fluindo da esquerda para a direita sem ciclos)
+      const visited = new Set();
+      const queue = nodes.filter(n => indeg[n.id] === 0).map(n => n.id);
+      if (queue.length === 0 && nodes.length > 0) {
+        queue.push(nodes[0].id);
+      }
+
+      let guard = 0;
+      while (queue.length > 0 && guard < nodes.length * 6) {
+        guard++;
+        const u = queue.shift();
+        visited.add(u);
+        (adj[u] || []).forEach(v => {
+          if (colOf[v] <= colOf[u]) {
+            colOf[v] = colOf[u] + 1;
+          }
+          indeg[v]--;
+          if (indeg[v] <= 0 && !visited.has(v)) {
+            queue.push(v);
+          }
+        });
+      }
+
+      // Normaliza colunas compactas (0, 1, 2, ...)
+      const uniqueCols = Array.from(new Set(Object.values(colOf))).sort((a, b) => a - b);
+      const colRemap = {};
+      uniqueCols.forEach((c, idx) => { colRemap[c] = idx; });
+
+      const byCol = {};
+      nodes.forEach(n => {
+        const c = colRemap[colOf[n.id]] || 0;
+        byCol[c] = byCol[c] || [];
+        byCol[c].push(n);
+      });
+
+      const maxRows = Math.max(1, ...Object.values(byCol).map(arr => arr.length));
+      const positions = {};
+
+      Object.keys(byCol).forEach(cKey => {
+        const colIdx = Number(cKey);
+        const list = byCol[cKey];
+        const offsetRow = (maxRows - list.length) * 0.5;
+        list.forEach((n, rIdx) => {
+          positions[n.id] = {
+            x: colIdx * COL_GAP,
+            y: (offsetRow + rIdx) * ROW_GAP,
+            node: n
+          };
+        });
+      });
+
+      return positions;
+    }
+
+    function renderCurrentGraph(autoFit = false) {
+      const { nodes, edges, expandControls } = buildDisplayGraph();
+      const positions = computeDagPositions(nodes, edges);
+      const layer = document.getElementById('nodesLayer');
+      const svg = document.getElementById('edgesSvg');
+
+      layer.innerHTML = '';
+      Array.from(svg.querySelectorAll('.edge-g')).forEach(el => el.remove());
+
+      nodes.forEach(n => {
+        const pos = positions[n.id];
+        if (!pos) return;
+        const st = STATUS_STYLE[n.status] || STATUS_STYLE.ABERTO;
+        const isOrigin = n.id === state.originId;
+        const isSel = n.id === state.selectedId;
+
+        const card = document.createElement('div');
+        card.className = 'node-card' + (isSel ? ' selected' : '') + (isOrigin ? ' origin' : '');
+        card.style.left = pos.x + 'px';
+        card.style.top = pos.y + 'px';
+
+        card.onclick = (ev) => {
+          ev.stopPropagation();
+          selectNodeById(n.id);
+        };
+
+        card.ondblclick = (ev) => {
+          ev.stopPropagation();
+          if (n.isGroup) {
+            state.expandedGroups[n.id] = true;
+            renderCurrentGraph(false);
+          } else {
+            selectNodeById(n.id);
+            triggerOpenInProtheus(n);
+          }
+        };
+
+        const roleTxt = escapeHtml(n.papelParceiro || 'Parceiro');
+        const partTxt = escapeHtml(n.parceiro || 'NÃO INFORMADO');
+
+        card.innerHTML = `
+          <div class="node-bar" style="background:${st.bar};"></div>
+          <div class="node-body">
+            <div>
+              <div class="node-top">
+                <span class="node-tab">${escapeHtml(n.tabela || '')}</span>
+                <div class="badges">
+                  ${n.isGroup ? `<button class="group-toggle-btn" data-grp="${escapeHtml(n.id)}">${n.groupCount}x ▾</button>` : ''}
+                  ${isOrigin ? '<span class="badge badge-origin">ORIGEM</span>' : ''}
+                  <span class="badge" style="background:${st.bg};color:${st.fg};">${escapeHtml(n.status || 'ABERTO')}</span>
+                </div>
+              </div>
+              <div class="node-title-row">
+                <span class="node-tipo" title="${escapeHtml(n.tipo || '')}">${escapeHtml(n.tipo || '')}</span>
+                <span class="node-num">#${escapeHtml(n.numero || '')}</span>
+              </div>
+              <div class="node-partner" title="${roleTxt}: ${partTxt}">
+                <span class="partner-role">${roleTxt}:</span>
+                <span class="partner-name">${partTxt}</span>
+              </div>
+            </div>
+            <div class="node-foot">
+              <span class="node-date">${escapeHtml(n.dataFmt || n.data || '')}</span>
+              <span class="node-val">${escapeHtml(n.valorFmt || '')}</span>
+            </div>
+          </div>
+        `;
+
+        const grpBtn = card.querySelector('.group-toggle-btn');
+        if (grpBtn) {
+          grpBtn.onclick = (e) => {
+            e.stopPropagation();
+            state.expandedGroups[n.id] = true;
+            renderCurrentGraph(false);
+          };
+        }
+
+        layer.appendChild(card);
+      });
+
+      expandControls.forEach(ctrl => {
+        const firstPos = positions[ctrl.firstChildId];
+        if (!firstPos) return;
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.style.position = 'absolute';
+        btn.style.left = firstPos.x + 'px';
+        btn.style.top = (firstPos.y - 34) + 'px';
+        btn.style.fontSize = '11px';
+        btn.textContent = `− Agrupar ${ctrl.tabela} (${ctrl.count})`;
+        btn.onclick = () => {
+          delete state.expandedGroups[ctrl.groupId];
+          state.selectedId = ctrl.groupId;
+          renderCurrentGraph(false);
+          selectNodeById(ctrl.groupId);
+        };
+        layer.appendChild(btn);
+      });
+
+      if (nodes.length === 1 && edges.length === 0) {
+        const p0 = positions[nodes[0].id];
+        const note = document.createElement('div');
+        note.style.position = 'absolute';
+        note.style.left = p0.x + 'px';
+        note.style.top = (p0.y + CARD_H + 14) + 'px';
+        note.style.width = CARD_W + 'px';
+        note.style.padding = '8px 10px';
+        note.style.borderRadius = '8px';
+        note.style.background = '#f8fafc';
+        note.style.border = '1px solid #e2e8f0';
+        note.style.fontSize = '11.5px';
+        note.style.color = '#64748b';
+        note.textContent = 'Documento isolado: sem vínculos anteriores ou posteriores encontrados na filial.';
+        layer.appendChild(note);
+      }
+
+      edges.forEach(e => {
+        const a = positions[e.from];
+        const b = positions[e.to];
+        if (!a || !b) return;
+
+        const leftToRight = b.x >= a.x;
+        const x1 = leftToRight ? (a.x + CARD_W) : a.x;
+        const y1 = a.y + CARD_H * 0.5;
+        const x2 = leftToRight ? (b.x - 4) : (b.x + CARD_W + 4);
+        const y2 = b.y + CARD_H * 0.5;
+        const dx = Math.max(55, Math.abs(x2 - x1) * 0.45) * (leftToRight ? 1 : -1);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'edge-g');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+
+        const active = (e.from === state.selectedId || e.to === state.selectedId);
+        if (e.tipoVinculo === 'DEVOLUCAO') {
+          path.setAttribute('stroke', '#d97706');
+          path.setAttribute('stroke-dasharray', '6 4');
+          path.setAttribute('stroke-width', active ? '2.5' : '1.8');
+          path.setAttribute('marker-end', 'url(#arrDev)');
+        } else if (e.tipoVinculo === 'VINCULO_PE') {
+          path.setAttribute('stroke', '#7c3aed');
+          path.setAttribute('stroke-dasharray', '5 4');
+          path.setAttribute('stroke-width', active ? '2.5' : '1.8');
+          path.setAttribute('marker-end', 'url(#arrCustom)');
+        } else {
+          path.setAttribute('stroke', active ? '#009ca6' : '#94a3b8');
+          path.setAttribute('stroke-width', active ? '2.5' : '1.7');
+          path.setAttribute('marker-end', active ? 'url(#arrActive)' : 'url(#arrNorm)');
+        }
+
+        g.appendChild(path);
+        svg.appendChild(g);
+      });
+
+      document.getElementById('statsBox').textContent =
+        `${nodes.length} documento(s) · ${edges.length} vínculo(s)`;
+
+      state._lastPositions = positions;
+      if (autoFit) {
+        fitGraph();
+      }
+    }
+
+    /* =========================================================================
+       PAINEL DE ITENS, DUPLO CLIQUE PROTHEUS E MODAL DE VINCULO
+       ========================================================================= */
+    async function selectNodeById(nodeId) {
+      const { nodes } = buildDisplayGraph();
+      const node = nodes.find(n => n.id === nodeId);
+      if (!node) return;
+
+      state.selectedId = node.id;
+      renderCurrentGraph(false);
+
+      const drawer = document.getElementById('detailDrawer');
+      drawer.classList.remove('hidden');
+
+      const st = STATUS_STYLE[node.status] || STATUS_STYLE.ABERTO;
+      document.getElementById('detTabela').textContent = node.tabela || '';
+      const stEl = document.getElementById('detStatus');
+      stEl.textContent = node.status || 'ABERTO';
+      stEl.style.background = st.bg;
+      stEl.style.color = st.fg;
+
+      document.getElementById('detOrigin').style.display = (node.id === state.originId) ? 'inline-block' : 'none';
+      document.getElementById('detTitulo').textContent = `${node.tipo} #${node.numero}`;
+      document.getElementById('detParceiro').textContent = `${node.papelParceiro || 'Parceiro'}: ${node.parceiro || ''}`;
+      document.getElementById('detObs').textContent = node.obs || '';
+      document.getElementById('detData').textContent = node.dataFmt || node.data || '-';
+      document.getElementById('detValor').textContent = node.valorFmt || '-';
+      document.getElementById('detId').textContent = node.id;
+
+      if (node.isGroup) {
+        renderDrawerItems(node.groupItems || []);
+        return;
+      }
+
+      if (state.itemsCache[node.id]) {
+        renderDrawerItems(state.itemsCache[node.id]);
+        return;
+      }
+
+      document.getElementById('detItensList').innerHTML =
+        '<div style="font-size:12px;color:#64748b;padding:8px 0;">Carregando itens...</div>';
+      document.getElementById('detItensCount').textContent = '';
+
+      if (state.webChannelReady) {
+        sendToAdvpl('GET_ITEMS', node.id);
+        return;
+      }
+
+      if (state.apiBase) {
+        try {
+          const res = await apiFetchJson('/itens?id=' + encodeURIComponent(node.id));
+          state.itemsCache[node.id] = res.itens || [];
+          if (state.selectedId === node.id) {
+            renderDrawerItems(state.itemsCache[node.id]);
+          }
+        } catch (err) {
+          document.getElementById('detItensList').innerHTML =
+            `<div style="font-size:12px;color:#b91c1c;">${escapeHtml(err.message)}</div>`;
+        }
+      }
+    }
+
+    function renderDrawerItems(items) {
+      const box = document.getElementById('detItensList');
+      document.getElementById('detItensCount').textContent = `${items.length} item(ns)`;
+      if (!items.length) {
+        box.innerHTML = '<div style="font-size:12px;color:#64748b;">Nenhum item detalhado disponível.</div>';
+        return;
+      }
+      box.innerHTML = items.map(it => `
+        <div class="item-card">
+          <div style="display:flex;justify-content:space-between;font-family:Consolas,monospace;font-weight:700;">
+            <span>${escapeHtml(it.item || '-')} · ${escapeHtml(it.codigo || '')}</span>
+            <span>${escapeHtml(it.valorFmt || '')}</span>
+          </div>
+          <div style="color:#334155;margin-top:3px;line-height:1.35;">${escapeHtml(it.descricao || '')}</div>
+          <div style="color:#64748b;font-size:11px;font-family:Consolas,monospace;margin-top:3px;">
+            Qtd: ${escapeHtml(String(it.quantidade ?? ''))} ${escapeHtml(it.um || '')} ${it.detalhe ? '· ' + escapeHtml(it.detalhe) : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function closeDrawer() {
+      document.getElementById('detailDrawer').classList.add('hidden');
+    }
+
+    function triggerOpenInProtheus(targetNode) {
+      const { nodes } = buildDisplayGraph();
+      const node = targetNode || nodes.find(n => n.id === state.selectedId);
+      if (!node || node.isGroup) return;
+
+      if (sendToAdvpl('OPEN_DOC', node.id)) {
+        showToast(`Abrindo ${node.tipo} #${node.numero} no Protheus...`);
+      } else {
+        showToast(`Comando Protheus (${node.rotina || node.tabela}): ${node.id} — disponível dentro do SmartClient TWebEngine.`);
+      }
+    }
+
+    function recenterGraphOnSelected() {
+      if (!state.selectedId || state.selectedId.startsWith('GRP|')) return;
+      const parts = splitCanonicalId(state.selectedId);
+      if (!parts) return;
+      state.tipo = parts.tipo;
+      state.filial = parts.filial;
+      state.chave = parts.chave;
+      reloadFromServer();
+    }
+
+    function openLinkModal() {
+      const orig = (state.selectedId && !state.selectedId.startsWith('GRP|')) ? state.selectedId : state.originId;
+      document.getElementById('lnkOrigId').value = orig || '';
+      document.getElementById('lnkDestChave').value = '';
+      document.getElementById('lnkObs').value = '';
+      document.getElementById('linkModal').classList.add('visible');
+    }
+
+    function closeLinkModal() {
+      document.getElementById('linkModal').classList.remove('visible');
+    }
+
+    async function submitDocLink() {
+      const origemId = document.getElementById('lnkOrigId').value.trim();
+      const destTipo = document.getElementById('lnkDestTipo').value.trim();
+      const destChave = document.getElementById('lnkDestChave').value.trim();
+      const tipoVinculo = document.getElementById('lnkNatureza').value.trim();
+      const obs = document.getElementById('lnkObs').value.trim();
+
+      if (!origemId || !destChave) {
+        showError('Informe o documento de origem e a chave do documento alvo.');
+        return;
+      }
+
+      const destinoId = `${destTipo}|${state.filial}|${destChave}`;
+      const payload = { origemId, destinoId, tipoVinculo, obs };
+
+      if (state.webChannelReady) {
+        sendToAdvpl('ADD_LINK', JSON.stringify(payload));
+        return;
+      }
+
+      try {
+        const res = await apiFetchJson('/vinculo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.status === 'OK') {
+          showToast(res.mensagem || 'Vínculo registrado com sucesso.');
+          closeLinkModal();
+          reloadFromServer();
+        } else {
+          showError(res.mensagem || 'Não foi possível salvar o vínculo.');
+        }
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    /* =========================================================================
+       VIEWPORT PAN / ZOOM / UTILITARIOS
+       ========================================================================= */
+    function applyTransform() {
+      document.getElementById('stage').style.transform =
+        `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      document.getElementById('zoomLabel').textContent = Math.round(state.scale * 100) + '%';
+    }
+
+    function zoomBy(delta) {
+      state.scale = Math.min(1.6, Math.max(0.38, +(state.scale + delta).toFixed(2)));
+      applyTransform();
+    }
+
+    function fitGraph() {
+      const pos = state._lastPositions || {};
+      const keys = Object.keys(pos);
+      if (!keys.length) return;
+
+      let maxX = 0, maxY = 0;
+      keys.forEach(k => {
+        maxX = Math.max(maxX, pos[k].x + CARD_W);
+        maxY = Math.max(maxY, pos[k].y + CARD_H);
+      });
+
+      const vp = document.getElementById('viewport');
+      const availW = Math.max(360, vp.clientWidth - 70);
+      const availH = Math.max(260, vp.clientHeight - 120);
+      const fitScale = Math.min(1.0, availW / Math.max(1, maxX), availH / Math.max(1, maxY));
+
+      state.scale = Math.max(0.45, +fitScale.toFixed(2));
+      state.panX = 32;
+      state.panY = 58;
+      applyTransform();
+    }
+
+    (function bindPanZoom() {
+      const vp = document.getElementById('viewport');
+      let dragging = false, sx = 0, sy = 0;
+
+      vp.addEventListener('mousedown', e => {
+        if (e.target.closest('.node-card') || e.target.closest('button')) return;
+        dragging = true;
+        sx = e.clientX - state.panX;
+        sy = e.clientY - state.panY;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        state.panX = e.clientX - sx;
+        state.panY = e.clientY - sy;
+        applyTransform();
+      });
+      window.addEventListener('mouseup', () => { dragging = false; });
+
+      vp.addEventListener('wheel', e => {
+        e.preventDefault();
+        zoomBy(e.deltaY < 0 ? 0.08 : -0.08);
+      }, { passive: false });
+    })();
+
+    function splitCanonicalId(id) {
+      const p1 = id.indexOf('|');
+      if (p1 <= 0) return null;
+      const rest = id.slice(p1 + 1);
+      const p2 = rest.indexOf('|');
+      if (p2 < 0) return null;
+      return { tipo: id.slice(0, p1), filial: rest.slice(0, p2), chave: rest.slice(p2 + 1) };
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setLoading(flag) {
+      document.getElementById('loadingBox').classList.toggle('visible', !!flag);
+    }
+
+    function showError(msg) {
+      document.getElementById('errorText').textContent = msg;
+      document.getElementById('errorBanner').classList.add('visible');
+    }
+
+    function hideError() {
+      document.getElementById('errorBanner').classList.remove('visible');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.add('visible');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.remove('visible'), 3400);
+    }
+
+    // Inicializacao
+    initProtheusBridge();
+    setTimeout(() => {
+      if (!state.rawNodes.length) {
+        reloadFromServer();
+      }
+    }, 180);
+  </script>
+</body>
+</html>

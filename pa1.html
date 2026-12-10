@@ -733,6 +733,23 @@
           </div>
         </div>
 
+        <div id="blocoLacresOP" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px 16px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.82rem; font-weight:800; text-transform:uppercase; color:#0f172a;">🔒 Números dos Lacres por Embalagem</span>
+              <span id="badgeStatusLacreOP" style="font-size:0.72rem; font-weight:800; padding:3px 8px; border-radius:999px; background:#e2e8f0; color:#334155;">OPCIONAL</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-ciente btn-ciente-neutral" style="padding:5px 10px; font-size:0.76rem;" onclick="adicionarCampoLacreOP('')">+ Adicionar Lacre</button>
+              <button type="button" class="btn-ciente btn-ciente-neutral" style="padding:5px 10px; font-size:0.76rem;" onclick="sincronizarQtdLacresOP(true)">Sugerir p/ Qtd. Produzida</button>
+            </div>
+          </div>
+          <div id="infoRegraLacreOP" style="font-size:0.78rem; color:#475569; font-weight:600;">
+            Informe 1 número de lacre individual para cada IBC / Tambor envasado nesta OP.
+          </div>
+          <div id="gridInputsLacresOP" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(185px, 1fr)); gap:8px;"></div>
+        </div>
+
         <div>
           <div style="font-size: 0.80rem; font-weight: 800; text-transform: uppercase; color: #334155; margin-bottom: 8px;">
             Resumo de Consumo das Matérias-Primas (Apontamento + Resultado da Puxada — 4 casas decimais)
@@ -860,6 +877,10 @@
     let currentReator = "";
     let QTD_PREVISTA_OP = 0;
     let RETER_PD_RECEITA = false;
+    let EXIGE_LACRE_IBC = false;
+    let TIPO_EMBALAGEM_PA = "";
+    let CAP_EMBALAGEM_PA = 0;
+    let LACRES_SALVOS_OP = [];
     let RECEITA_ETAPAS = [];
     let LISTA_MPS_PESAGEM = [];
     let PESOS_SEPARADOS_Z6 = {};
@@ -1275,6 +1296,10 @@
           EXIGE_VAZOES = !!data.exigeVazoes;
           VAZOES_SALVAS = !!data.vazoesSalvas;
           RETER_PD_RECEITA = (data.reterPD === 'S' || data.reterPD === true || RECEITA_ETAPAS.some(r => r.reterPD === 'S'));
+          EXIGE_LACRE_IBC = !!data.exigeLacreIBC;
+          TIPO_EMBALAGEM_PA = (data.tipoEmbalagem || '').trim();
+          CAP_EMBALAGEM_PA = parseFloat(data.capEmbalagem || 0) || 0;
+          LACRES_SALVOS_OP = Array.isArray(data.lacresSalvos) ? data.lacresSalvos : [];
           atualizarPillVazoes();
           renderizarTabelaReceita();
         } else {
@@ -2221,6 +2246,113 @@
       const inpProd = document.getElementById('fechQtdProdPA'), inpPerda = document.getElementById('fechQtdPerdaPA');
       if (origem === 'perda') inpProd.value = Math.max(0, prev - (parseNumBR(inpPerda.value) || 0)).toFixed(4);
       else inpPerda.value = Math.max(0, prev - (parseNumBR(inpProd.value) || 0)).toFixed(4);
+      if (EXIGE_LACRE_IBC) sincronizarQtdLacresOP(false);
+    }
+
+    function detectarIBCNoCabecalho() {
+      if (EXIGE_LACRE_IBC) return true;
+      const desc = ((document.getElementById('campoDescProd') && document.getElementById('campoDescProd').textContent) || '').toUpperCase();
+      return desc.includes('IBC') || desc.includes('CONTENTOR');
+    }
+
+    function calcularQtdEmbEsperadaOP() {
+      const qtdProd = parseNumBR(document.getElementById('fechQtdProdPA').value || '0') || 0;
+      const ehIBC = detectarIBCNoCabecalho();
+      let cap = CAP_EMBALAGEM_PA > 0 ? CAP_EMBALAGEM_PA : (ehIBC ? 1000 : 200);
+      if (qtdProd <= 0) return ehIBC ? 1 : 0;
+      return Math.max(1, Math.ceil(qtdProd / cap));
+    }
+
+    function atualizarCabecalhoLacresOP() {
+      const ehIBC = detectarIBCNoCabecalho();
+      const bloco = document.getElementById('blocoLacresOP');
+      const badge = document.getElementById('badgeStatusLacreOP');
+      const info = document.getElementById('infoRegraLacreOP');
+      const qtdEsp = calcularQtdEmbEsperadaOP();
+      const tpRotulo = TIPO_EMBALAGEM_PA || (ehIBC ? 'IBC' : 'TAMBOR/EMB.');
+      const cap = CAP_EMBALAGEM_PA > 0 ? CAP_EMBALAGEM_PA : (ehIBC ? 1000 : 200);
+
+      if (ehIBC) {
+        bloco.style.background = '#fff7ed';
+        bloco.style.borderColor = '#fb923c';
+        badge.style.background = '#ea580c';
+        badge.style.color = '#ffffff';
+        badge.textContent = `OBRIGATÓRIO (IBC • MÍN. ${qtdEsp} LACRE${qtdEsp > 1 ? 'S' : ''})`;
+        info.innerHTML = `Produto em <strong>IBC (${cap} KG)</strong>: informe obrigatoriamente o número do lacre de cada IBC envasado (<strong>${qtdEsp}</strong> esperado(s)).`;
+      } else {
+        bloco.style.background = '#f8fafc';
+        bloco.style.borderColor = '#cbd5e1';
+        badge.style.background = '#e0f2fe';
+        badge.style.color = '#0369a1';
+        badge.textContent = `OPCIONAL (${tpRotulo})`;
+        info.innerHTML = `Embalagem <strong>${escaparHtml(tpRotulo)}</strong>: caso aplicável, registre 1 lacre individual por tambor/embalagem.`;
+      }
+    }
+
+    function renumerarLabelsLacresOP() {
+      const ehIBC = detectarIBCNoCabecalho();
+      const rot = TIPO_EMBALAGEM_PA || (ehIBC ? 'IBC' : 'Emb.');
+      document.querySelectorAll('#gridInputsLacresOP .lacre-item-wrap').forEach((div, idx) => {
+        const lbl = div.querySelector('.lacre-seq-lbl');
+        if (lbl) lbl.textContent = `Lacre ${rot} #${String(idx + 1).padStart(2, '0')}${ehIBC ? ' *' : ''}`;
+      });
+    }
+
+    function adicionarCampoLacreOP(valorInicial) {
+      const grid = document.getElementById('gridInputsLacresOP');
+      if (!grid) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'fechamento-box lacre-item-wrap';
+      wrap.style.position = 'relative';
+      wrap.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label class="lacre-seq-lbl" style="font-size:0.73rem;">Lacre #01</label>
+          <button type="button" title="Remover campo" onclick="removerCampoLacreOP(this)" style="background:none; border:none; color:#dc2626; font-weight:800; cursor:pointer; font-size:0.85rem; line-height:1;">&times;</button>
+        </div>
+        <input type="text" class="inp-lacre-op" maxlength="30" placeholder="Nº do Lacre" value="${escaparHtml(valorInicial || '')}" style="text-transform:uppercase; font-weight:700; text-align:center;">
+      `;
+      grid.appendChild(wrap);
+      renumerarLabelsLacresOP();
+    }
+
+    function removerCampoLacreOP(btnEl) {
+      const wrap = btnEl.closest('.lacre-item-wrap');
+      if (wrap) wrap.remove();
+      renumerarLabelsLacresOP();
+      atualizarCabecalhoLacresOP();
+    }
+
+    function sincronizarQtdLacresOP(forcarParaNaoIBC) {
+      const ehIBC = detectarIBCNoCabecalho();
+      const grid = document.getElementById('gridInputsLacresOP');
+      if (!grid) return;
+      atualizarCabecalhoLacresOP();
+      if (!ehIBC && !forcarParaNaoIBC) return;
+
+      const qtdEsp = calcularQtdEmbEsperadaOP();
+      const atuais = Array.from(grid.querySelectorAll('.inp-lacre-op'));
+      if (atuais.length < qtdEsp) {
+        for (let i = atuais.length; i < qtdEsp; i++) {
+          adicionarCampoLacreOP(LACRES_SALVOS_OP[i] || '');
+        }
+      } else if (ehIBC && atuais.length > qtdEsp) {
+        for (let i = atuais.length - 1; i >= qtdEsp; i--) {
+          if (!(atuais[i].value || '').trim()) {
+            atuais[i].closest('.lacre-item-wrap').remove();
+          }
+        }
+        renumerarLabelsLacresOP();
+      }
+    }
+
+    function inicializarLacresModalOP() {
+      const grid = document.getElementById('gridInputsLacresOP');
+      if (!grid) return;
+      grid.innerHTML = '';
+      if (LACRES_SALVOS_OP.length > 0) {
+        LACRES_SALVOS_OP.forEach(l => adicionarCampoLacreOP(l));
+      }
+      sincronizarQtdLacresOP(false);
     }
 
     function abrirModalEncerramentoOP() {
@@ -2285,6 +2417,7 @@
       });
 
       document.getElementById('modalFechamentoOP').style.display = 'flex';
+      inicializarLacresModalOP();
     }
 
     function fecharModalEncerramentoOP() { document.getElementById('modalFechamentoOP').style.display = 'none'; }
@@ -2296,6 +2429,28 @@
       const obsRetencaoPD = (document.getElementById('fechObsRetPD').value || '').trim();
 
       if (isNaN(qtdProdPA) || qtdProdPA <= 0) { mostrarAlerta("Informe Qtd. Produzida Boa > 0.", "error"); return; }
+
+      const ehIBC = detectarIBCNoCabecalho();
+      const qtdLacEsp = calcularQtdEmbEsperadaOP();
+      const lacresPayload = [];
+      const setLacres = new Set();
+      let erroDuplicado = "";
+      document.querySelectorAll('#gridInputsLacresOP .inp-lacre-op').forEach(inp => {
+        const val = (inp.value || '').trim().toUpperCase();
+        if (val) {
+          if (setLacres.has(val)) erroDuplicado = val;
+          setLacres.add(val);
+          lacresPayload.push(val);
+        }
+      });
+      if (erroDuplicado) {
+        mostrarAlerta(`O número de lacre "${erroDuplicado}" foi informado em duplicidade.`, "error", "⚠️ Lacre Duplicado");
+        return;
+      }
+      if (ehIBC && lacresPayload.length < qtdLacEsp) {
+        mostrarAlerta(`Produto em IBC exige informar 1 número de lacre por unidade envasada.\n\nEsperado: ${qtdLacEsp} lacre(s)\nInformado: ${lacresPayload.length} lacre(s)`, "error", "🔒 Lacre IBC Obrigatório");
+        return;
+      }
 
       const linhasProd = Array.from(document.querySelectorAll('#receitaTbody .receita-row[data-iscq="N"]'));
       const dataIni = linhasProd.length > 0 ? (linhasProd[0].querySelector('.inp-dtini').value || hojeISO()) : hojeISO();
@@ -2326,6 +2481,7 @@
             qtdProduzida: qtdProdPA, qtdPerda: qtdPerdaPA,
             qtdRetencaoPD, obsRetencaoPD,
             dataIni, dataFim, horaIni, horaFim,
+            lacres: lacresPayload,
             materiasPrimas: mpsPayload
           })
         });
