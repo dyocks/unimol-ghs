@@ -192,6 +192,62 @@
       background: #7f1d1d;
       border-left: 6px solid #ef4444;
     }
+
+    /* TABELA ROLAGEM */
+    .table-card {
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .table-toolbar {
+      padding: 16px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box input {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      width: 250px;
+    }
+    .search-box svg {
+      color: #94a3b8;
+    }
+    .table-scroll {
+      max-height: calc(100vh - 238px);
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #94a3b8 #f1f5f9;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    th {
+      background: #f9fafb;
+      color: #111827;
+      font-weight: 600;
+    }
+    tr:hover {
+      background: #f1f5f9;
+    }
   </style>
 </head>
 <body>
@@ -290,28 +346,30 @@
           </div>
         </div>
 
-        <table id="tabelaOPs">
-          <thead>
-            <tr>
-              <th style="width: 30px;"></th>
-              <th>Número da OP</th>
-              <th style="text-align: center;">Item</th>
-              <th style="text-align: center;">Sequência</th>
-              <th>Produto</th>
-              <th>Desc. Produto</th>
-              <th style="text-align: center;">Armazém</th>
-              <th style="text-align: center;">Tipo OP</th>
-              <th>Lote UNIMOL</th>
-              <th>Responsável</th>
-              <th style="text-align: center;">Ação</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyOPs">
-            <tr>
-              <td colspan="11" class="loading-row">Carregando ordens de produção do Protheus...</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table id="tabelaOPs">
+            <thead>
+              <tr>
+                <th style="width: 30px;"></th>
+                <th>Número da OP</th>
+                <th style="text-align: center;">Item</th>
+                <th style="text-align: center;">Sequência</th>
+                <th>Produto</th>
+                <th>Desc. Produto</th>
+                <th style="text-align: center;">Armazém</th>
+                <th style="text-align: center;">Tipo OP</th>
+                <th>Lote UNIMOL</th>
+                <th>Responsável</th>
+                <th style="text-align: center;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyOPs">
+              <tr>
+                <td colspan="11" class="loading-row">Carregando ordens de produção do Protheus...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>

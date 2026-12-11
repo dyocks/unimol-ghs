@@ -1,4 +1,3 @@
-
 :root {
   --bg-app: #f3f6f9;
   --sidebar-bg: #0f1c2e;
@@ -295,4 +294,46 @@ tbody tr:hover {
 
 .btn-apontar:active {
   transform: scale(0.96);
+}
+
+/* ÁREA DE ROLAGEM DAS LISTAS */
+.table-scroll {
+  max-height: calc(100vh - 238px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+  overscroll-behavior: contain;
+}
+
+.table-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-left: 1px solid var(--border);
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border: 2px solid #f1f5f9;
+  border-radius: 10px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f8fafc;
+  box-shadow: 0 1px 0 #e2e8f0;
+}
+
+/* Mantém o card compacto quando a lista não ocupa toda a altura */
+.table-card {
+  min-width: 0;
 }
