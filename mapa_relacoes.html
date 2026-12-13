@@ -16,11 +16,11 @@
   <!--
     ARQUITETURA AUTOCONTIDA (ZERO CDN OBRIGATORIA):
     Risco de CDN em TWebEngine / Estacoes Industriais:
-      Carregar vis-network ou Cytoscape via CDN externo (unpkg/jsdelivr/cdnjs) pode falhar
-      em estacoes sem acesso a internet aberta, firewall corporativo ou restricoes de proxy no T-Cloud.
+    Carregar vis-network ou Cytoscape via CDN externo (unpkg/jsdelivr/cdnjs) pode falhar
+    em estacoes sem acesso a internet aberta, firewall corporativo ou restricoes de proxy no T-Cloud.
     Solucao adotada neste arquivo:
-      Motor de layout hierarquico DAG (Sugiyama / Longest-Path Layering) + renderizador SVG Bezier + Cards HTML
-      100% EMBUTIDO neste unico index.html (zero dependencia externa, funciona inclusive offline via GetTempPath()).
+    Motor de layout hierarquico DAG (Sugiyama / Longest-Path Layering) + renderizador SVG Bezier + Cards HTML
+    100% EMBUTIDO neste unico index.html (zero dependencia externa, funciona inclusive offline via GetTempPath()).
   -->
   <style>
     :root {
@@ -314,8 +314,8 @@
       top: 0;
       left: 0;
       transform-origin: 0 0;
-      width: 3200px;
-      height: 1800px;
+      width: 3600px;
+      height: 2400px;
     }
 
     .edges-svg {
@@ -344,13 +344,20 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.13s ease, box-shadow 0.13s ease, border-color 0.13s ease;
+      cursor: grab;
+      transition: box-shadow 0.13s ease, border-color 0.13s ease;
+      z-index: 2;
     }
 
     .node-card:hover {
-      transform: translateY(-2px);
       box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
+    }
+
+    .node-card.dragging {
+      cursor: grabbing;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+      border-color: var(--teal);
+      z-index: 15;
     }
 
     .node-card.selected {
@@ -727,7 +734,7 @@
           <button onclick="zoomBy(-0.12)" title="Reduzir zoom">−</button>
           <span id="zoomLabel" class="zoom-readout">100%</span>
           <button onclick="zoomBy(0.12)" title="Aumentar zoom">+</button>
-          <button onclick="fitGraph()" style="border-left:1px solid var(--border);font-weight:600;font-size:11.5px;">Ajustar</button>
+          <button onclick="resetCustomLayoutAndFit()" style="border-left:1px solid var(--border);font-weight:600;font-size:11.5px;">Ajustar</button>
         </div>
       </div>
     </header>
@@ -742,7 +749,7 @@
     <div class="workspace">
       <main id="viewport" class="viewport">
         <div class="hint-chip">
-          <strong>1 clique:</strong> inspecionar itens · <strong>Duplo clique no card:</strong> abrir documento no Protheus
+          <strong>Arrastar:</strong> mover caixa · <strong>1 clique:</strong> inspecionar itens · <strong>Duplo clique:</strong> abrir no Protheus
         </div>
 
         <div id="toastBox" class="toast"></div>
@@ -899,7 +906,7 @@
        TOTVS TWEBCHANNEL EMBUTIDO (SUPORTE DESKTOP WEBSOCKET + WEBAPP REMOTE=5)
        ========================================================================= */
     (function() {
-      function QObject(e,n,t){function o(e,n){var o=e[0],r=e[1];i[o]={connect:function(e){return"function"!=typeof e?void 0:(i.__objectSignals__[r]=i.__objectSignals__[r]||[],i.__objectSignals__[r].push(e),void(n||"destroyed"===o||t.exec({type:QWebChannelMessageTypes.connectToSignal,object:i.__id__,signal:r})))},disconnect:function(e){if("function"!=typeof e)return;i.__objectSignals__[r]=i.__objectSignals__[r]||[];var a=i.__objectSignals__[r].indexOf(e);-1!==a&&(i.__objectSignals__[r].splice(a,1),n||0!==i.__objectSignals__[r].length||t.exec({type:QWebChannelMessageTypes.disconnectFromSignal,object:i.__id__,signal:r}))}}}function r(e,n){var t=i.__objectSignals__[e];t&&t.forEach(function(e){e.apply(e,n)})}function a(e){var n=e[0],o=e[1];i[n]=function(){for(var e,n=[],r=0;r<arguments.length;++r)"function"==typeof arguments[r]?e=arguments[r]:n.push(arguments[r]);t.exec({type:QWebChannelMessageTypes.invokeMethod,object:i.__id__,method:o,args:n},function(n){if(void 0!==n){var t=i.unwrapQObject(n);e&&e(t)}})}}function s(e){var n=e[0],r=e[1],a=e[2];i.__propertyCache__[n]=e[3],a&&(1===a[0]&&(a[0]=r+"Changed"),o(a,!0)),Object.defineProperty(i,r,{get:function(){return i.__propertyCache__[n]},set:function(e){void 0!==e&&(i.__propertyCache__[n]=e,t.exec({type:QWebChannelMessageTypes.setProperty,object:i.__id__,property:n,value:e}))}})}this.__id__=e,t.objects[e]=this,this.__objectSignals__={},this.__propertyCache__={};var i=this;this.unwrapQObject=function(e){if(e instanceof Array){for(var n=new Array(e.length),o=0;o<e.length;++o)n[o]=i.unwrapQObject(e[o]);return n}if(!e||!e["__QObject*__"]||void 0===e.id)return e;var r=e.id;if(t.objects[r])return t.objects[r];if(!e.data)return;var a=new QObject(r,e.data,t);return a.destroyed.connect(function(){if(t.objects[r]===a){delete t.objects[r];for(var e in a)delete a[e]}}),a.unwrapProperties(),a},this.unwrapProperties=function(){for(var e in i.__propertyCache__)i.__propertyCache__[e]=i.unwrapQObject(i.__propertyCache__[e])},this.propertyUpdate=function(e,n){for(var t in n)i.__propertyCache__[t]=n[t];for(var a in e)r(a,e[a])},this.signalEmitted=function(e,n){r(e,n)},n.methods.forEach(a),n.properties.forEach(s),n.signals.forEach(function(e){o(e,!1)});for(var e in n.enums)i[e]=n.enums[e]}
+      function QObject(e,n,t){function o(e,n){var o=e[0],r=e[1];i[o]={connect:function(e){return"function"!=typeof e?void 0:(i.__objectSignals__[r]=i.__objectSignals__[r]||[],i.__objectSignals__[r].push(e),void(n||"destroyed"===o||t.exec({type:QWebChannelMessageTypes.connectToSignal,object:i.__id__,signal:r})))},disconnect:function(e){if("function"!=typeof e)return;i.__objectSignals__[r]=i.__objectSignals__[r]||[];var a=i.__objectSignals__[r].indexOf(e);-1!==a&&(i.__objectSignals__[r].splice(a,1),n||0!==i.__objectSignals__[r].length||t.exec({type:QWebChannelMessageTypes.disconnectFromSignal,object:i.__id__,signal:r}))}}}function r(e,n){var t=i.__objectSignals__[e];t&&t.forEach(function(e){e.apply(e,n)})}function a(e){var n=e[0],o=e[1];i[n]=function(){for(var e,n=[],r=0;r<arguments.length;++r)"function"==typeof arguments[r]?e=arguments[r]:n.push(arguments[r]);t.exec({type:QWebChannelMessageTypes.invokeMethod,object:i.__id__,method:o,args:n},function(n){if(void 0!==n){var t=i.unwrapQObject(n);e&&e(t)}})}}function s(e){var n=e[0],r=e[1],a=e[2];i.__propertyCache__[n]=e[3],a&&(1===a[0]&&(a[0]=r+"Changed"),o(a,!0)),Object.defineProperty(i,r,{get:function(){return i.__propertyCache__[n]},set:function(e){void 0!==e&&(i.__propertyCache__[n]=e,t.exec({type:QWebChannelMessageTypes.setProperty,object:i.__id__,property:n,value:e}))}})}this.__id__=e,t.objects[e]=this,this.__objectSignals__={},this.__propertyCache__={};var i=this;this.unwrapQObject=function(e){if(e instanceof Array){for(var n=new Array(e.length),o=0;o<e.length;++o)n[o]=i.unwrapQObject(e[o]);return n}if(!e||!e["__QObject__*"]||void 0===e.id)return e;var r=e.id;if(t.objects[r])return t.objects[r];if(!e.data)return;var a=new QObject(r,e.data,t);return a.destroyed.connect(function(){if(t.objects[r]===a){delete t.objects[r];for(var e in a)delete a[e]}}),a.unwrapProperties(),a},this.unwrapProperties=function(){for(var e in i.__propertyCache__)i.__propertyCache__[e]=i.unwrapQObject(i.__propertyCache__[e])},this.propertyUpdate=function(e,n){for(var t in n)i.__propertyCache__[t]=n[t];for(var a in e)r(a,e[a])},this.signalEmitted=function(e,n){r(e,n)},n.methods.forEach(a),n.properties.forEach(s),n.signals.forEach(function(e){o(e,!1)});for(var e in n.enums)i[e]=n.enums[e]}
       var QWebChannelMessageTypes={signal:1,propertyUpdate:2,init:3,idle:4,debug:5,invokeMethod:6,connectToSignal:7,disconnectFromSignal:8,setProperty:9,response:10};
       var QWebChannel=function(e,n){if("object"!=typeof e||"function"!=typeof e.send)return;var t=this;this.transport=e,this.send=function(e){"string"!=typeof e&&(e=JSON.stringify(e)),t.transport.send(e)},this.transport.onmessage=function(e){var n=e.data;switch("string"==typeof n&&(n=JSON.parse(n)),n.type){case QWebChannelMessageTypes.signal:t.handleSignal(n);break;case QWebChannelMessageTypes.response:t.handleResponse(n);break;case QWebChannelMessageTypes.propertyUpdate:t.handlePropertyUpdate(n)}},this.execCallbacks={},this.execId=0,this.exec=function(e,n){return n?(e.id=t.execId++,t.execCallbacks[e.id]=n,void t.send(e)):void t.send(e)},this.objects={},this.handleSignal=function(e){var n=t.objects[e.object];n&&n.signalEmitted(e.signal,e.args)},this.handleResponse=function(e){e.hasOwnProperty("id")&&(t.execCallbacks[e.id](e.data),delete t.execCallbacks[e.id])},this.handlePropertyUpdate=function(e){for(var n in e.data){var o=e.data[n],r=t.objects[o.object];r&&r.propertyUpdate(o.signals,o.properties)}t.exec({type:QWebChannelMessageTypes.idle})},t.exec({type:QWebChannelMessageTypes.init},function(e){for(var o in e)new QObject(o,e[o],t);for(var o in t.objects)t.objects[o].unwrapProperties();n&&n(t),t.exec({type:QWebChannelMessageTypes.idle})})};
       function getQParam(k){var m=new RegExp("[?&]"+k+"(=([^&#]*)|&|#|$)","i").exec(window.location.href);return m?(m[2]?decodeURIComponent(m[2].replace(/\+/g," ")):""):null}
@@ -970,13 +977,16 @@
       rawNodes: [],
       rawEdges: [],
       expandedGroups: {},
+      customPositions: {},
       selectedId: '',
       itemsCache: {},
       scale: 0.9,
       panX: 36,
       panY: 64,
       webChannelReady: false,
-      pendingCallbacks: {}
+      pendingCallbacks: {},
+      _lastPositions: {},
+      _lastGraph: { nodes: [], edges: [] }
     };
 
     if (state.token) {
@@ -994,7 +1004,6 @@
           sendToAdvpl('READY', '');
         });
       } else if (window.qt && window.qt.webChannelTransport) {
-        // Suporte direto ao transporte Qt WebChannel embutido no SmartClient
         try {
           window.qt.webChannelTransport.onmessage = function(evt) {
             try {
@@ -1162,6 +1171,7 @@
       state.originId = data.originId || '';
       state.rawNodes = Array.isArray(data.nodes) ? data.nodes : [];
       state.rawEdges = Array.isArray(data.edges) ? data.edges : [];
+      state.customPositions = {};
       if (data.filial) {
         state.filial = data.filial;
       }
@@ -1176,12 +1186,12 @@
 
       renderCurrentGraph(true);
       if (state.selectedId) {
-        selectNodeById(state.selectedId);
+        selectNodeById(state.selectedId, false);
       }
     }
 
     /* =========================================================================
-       AGRUPAMENTO AUTOMATICO (3+ PARCELAS / DEVOLUCOES) E LAYOUT DAG
+       PARCELAS INDIVIDUAIS (SEM AGRUPAR SE2) E LAYOUT DAG
        ========================================================================= */
     function buildDisplayGraph() {
       const showDev = document.getElementById('chkDevolucoes').checked;
@@ -1197,7 +1207,8 @@
       const validSet = new Set(nodes.map(n => n.id));
       let edges = state.rawEdges.filter(e => validSet.has(e.from) && validSet.has(e.to));
 
-      // Detecta grupos foliares (3+ filhos SE1, SE2 ou devolucoes do mesmo pai sem outros filhos proprios)
+      // Mantem cada parcela da SE2 como card individual para abertura direta no Protheus.
+      // Agrupa apenas quando nao for SE2 (ex.: devolucoes ou SE1).
       const outDegree = {};
       const inDegree = {};
       edges.forEach(e => {
@@ -1212,8 +1223,9 @@
       edges.forEach(e => {
         const child = nodeById[e.to];
         if (!child || child.id === state.originId) return;
+        if (child.tabela === 'SE2') return;
         if ((outDegree[child.id] || 0) === 0 && (inDegree[child.id] || 0) === 1) {
-          if (child.tabela === 'SE1' || child.tabela === 'SE2' || e.tipoVinculo === 'DEVOLUCAO') {
+          if (child.tabela === 'SE1' || e.tipoVinculo === 'DEVOLUCAO') {
             const gKey = `${e.from}::${child.tabela}::${e.tipoVinculo || 'NATIVO'}`;
             buckets[gKey] = buckets[gKey] || { parentId: e.from, tabela: child.tabela, edgeType: e.tipoVinculo, children: [] };
             buckets[gKey].children.push(child);
@@ -1300,7 +1312,6 @@
         }
       });
 
-      // Relaxamento topologico (garante setas fluindo da esquerda para a direita sem ciclos)
       const visited = new Set();
       const queue = nodes.filter(n => indeg[n.id] === 0).map(n => n.id);
       if (queue.length === 0 && nodes.length > 0) {
@@ -1323,7 +1334,6 @@
         });
       }
 
-      // Normaliza colunas compactas (0, 1, 2, ...)
       const uniqueCols = Array.from(new Set(Object.values(colOf))).sort((a, b) => a - b);
       const colRemap = {};
       uniqueCols.forEach((c, idx) => { colRemap[c] = idx; });
@@ -1343,9 +1353,12 @@
         const list = byCol[cKey];
         const offsetRow = (maxRows - list.length) * 0.5;
         list.forEach((n, rIdx) => {
+          const baseX = colIdx * COL_GAP;
+          const baseY = (offsetRow + rIdx) * ROW_GAP;
+          const custom = state.customPositions[n.id];
           positions[n.id] = {
-            x: colIdx * COL_GAP,
-            y: (offsetRow + rIdx) * ROW_GAP,
+            x: custom ? custom.x : baseX,
+            y: custom ? custom.y : baseY,
             node: n
           };
         });
@@ -1354,14 +1367,135 @@
       return positions;
     }
 
+    function renderEdges(edges, positions) {
+      const svg = document.getElementById('edgesSvg');
+      Array.from(svg.querySelectorAll('.edge-g')).forEach(el => el.remove());
+
+      edges.forEach(e => {
+        const a = positions[e.from];
+        const b = positions[e.to];
+        if (!a || !b) return;
+
+        const leftToRight = b.x >= a.x;
+        const x1 = leftToRight ? (a.x + CARD_W) : a.x;
+        const y1 = a.y + CARD_H * 0.5;
+        const x2 = leftToRight ? (b.x - 4) : (b.x + CARD_W + 4);
+        const y2 = b.y + CARD_H * 0.5;
+        const dx = Math.max(55, Math.abs(x2 - x1) * 0.45) * (leftToRight ? 1 : -1);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'edge-g');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+
+        const active = (e.from === state.selectedId || e.to === state.selectedId);
+        if (e.tipoVinculo === 'DEVOLUCAO') {
+          path.setAttribute('stroke', '#d97706');
+          path.setAttribute('stroke-dasharray', '6 4');
+          path.setAttribute('stroke-width', active ? '2.5' : '1.8');
+          path.setAttribute('marker-end', 'url(#arrDev)');
+        } else if (e.tipoVinculo === 'VINCULO_PE') {
+          path.setAttribute('stroke', '#7c3aed');
+          path.setAttribute('stroke-dasharray', '5 4');
+          path.setAttribute('stroke-width', active ? '2.5' : '1.8');
+          path.setAttribute('marker-end', 'url(#arrCustom)');
+        } else {
+          path.setAttribute('stroke', active ? '#009ca6' : '#94a3b8');
+          path.setAttribute('stroke-width', active ? '2.5' : '1.7');
+          path.setAttribute('marker-end', active ? 'url(#arrActive)' : 'url(#arrNorm)');
+        }
+
+        g.appendChild(path);
+        svg.appendChild(g);
+      });
+    }
+
+    function attachCardDragAndClick(card, nodeId, pos) {
+      let pointerDown = false;
+      let moved = false;
+      let startClientX = 0;
+      let startClientY = 0;
+      let startNodeX = 0;
+      let startNodeY = 0;
+
+      card.addEventListener('mousedown', (ev) => {
+        if (ev.button !== 0 || ev.target.closest('button')) return;
+        ev.stopPropagation();
+
+        pointerDown = true;
+        moved = false;
+        startClientX = ev.clientX;
+        startClientY = ev.clientY;
+        startNodeX = pos.x;
+        startNodeY = pos.y;
+
+        const onMouseMove = (moveEv) => {
+          if (!pointerDown) return;
+          const dxClient = moveEv.clientX - startClientX;
+          const dyClient = moveEv.clientY - startClientY;
+          if (!moved && Math.hypot(dxClient, dyClient) > 6) {
+            moved = true;
+            card.classList.add('dragging');
+          }
+          if (moved) {
+            const newX = Math.max(0, Math.round(startNodeX + dxClient / state.scale));
+            const newY = Math.max(0, Math.round(startNodeY + dyClient / state.scale));
+            pos.x = newX;
+            pos.y = newY;
+            state.customPositions[nodeId] = { x: newX, y: newY };
+            card.style.left = newX + 'px';
+            card.style.top = newY + 'px';
+            renderEdges(state._lastGraph.edges, state._lastPositions);
+          }
+        };
+
+        const onMouseUp = () => {
+          pointerDown = false;
+          card.classList.remove('dragging');
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+
+          if (moved) {
+            card.dataset.skipClick = '1';
+            setTimeout(() => { delete card.dataset.skipClick; }, 60);
+          }
+        };
+
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+      });
+
+      card.onclick = (ev) => {
+        ev.stopPropagation();
+        if (card.dataset.skipClick) return;
+        selectNodeById(nodeId, false);
+      };
+
+      card.ondblclick = (ev) => {
+        ev.stopPropagation();
+        if (card.dataset.skipClick) return;
+        const n = pos.node;
+        if (n && n.isGroup) {
+          state.expandedGroups[n.id] = true;
+          renderCurrentGraph(false);
+        } else if (n) {
+          selectNodeById(n.id, false);
+          triggerOpenInProtheus(n);
+        }
+      };
+    }
+
     function renderCurrentGraph(autoFit = false) {
       const { nodes, edges, expandControls } = buildDisplayGraph();
       const positions = computeDagPositions(nodes, edges);
       const layer = document.getElementById('nodesLayer');
-      const svg = document.getElementById('edgesSvg');
+
+      state._lastPositions = positions;
+      state._lastGraph = { nodes, edges };
 
       layer.innerHTML = '';
-      Array.from(svg.querySelectorAll('.edge-g')).forEach(el => el.remove());
 
       nodes.forEach(n => {
         const pos = positions[n.id];
@@ -1374,22 +1508,6 @@
         card.className = 'node-card' + (isSel ? ' selected' : '') + (isOrigin ? ' origin' : '');
         card.style.left = pos.x + 'px';
         card.style.top = pos.y + 'px';
-
-        card.onclick = (ev) => {
-          ev.stopPropagation();
-          selectNodeById(n.id);
-        };
-
-        card.ondblclick = (ev) => {
-          ev.stopPropagation();
-          if (n.isGroup) {
-            state.expandedGroups[n.id] = true;
-            renderCurrentGraph(false);
-          } else {
-            selectNodeById(n.id);
-            triggerOpenInProtheus(n);
-          }
-        };
 
         const roleTxt = escapeHtml(n.papelParceiro || 'Parceiro');
         const partTxt = escapeHtml(n.parceiro || 'NÃO INFORMADO');
@@ -1431,6 +1549,7 @@
           };
         }
 
+        attachCardDragAndClick(card, n.id, pos);
         layer.appendChild(card);
       });
 
@@ -1448,7 +1567,7 @@
           delete state.expandedGroups[ctrl.groupId];
           state.selectedId = ctrl.groupId;
           renderCurrentGraph(false);
-          selectNodeById(ctrl.groupId);
+          selectNodeById(ctrl.groupId, false);
         };
         layer.appendChild(btn);
       });
@@ -1470,65 +1589,38 @@
         layer.appendChild(note);
       }
 
-      edges.forEach(e => {
-        const a = positions[e.from];
-        const b = positions[e.to];
-        if (!a || !b) return;
-
-        const leftToRight = b.x >= a.x;
-        const x1 = leftToRight ? (a.x + CARD_W) : a.x;
-        const y1 = a.y + CARD_H * 0.5;
-        const x2 = leftToRight ? (b.x - 4) : (b.x + CARD_W + 4);
-        const y2 = b.y + CARD_H * 0.5;
-        const dx = Math.max(55, Math.abs(x2 - x1) * 0.45) * (leftToRight ? 1 : -1);
-
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('class', 'edge-g');
-
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
-        path.setAttribute('fill', 'none');
-
-        const active = (e.from === state.selectedId || e.to === state.selectedId);
-        if (e.tipoVinculo === 'DEVOLUCAO') {
-          path.setAttribute('stroke', '#d97706');
-          path.setAttribute('stroke-dasharray', '6 4');
-          path.setAttribute('stroke-width', active ? '2.5' : '1.8');
-          path.setAttribute('marker-end', 'url(#arrDev)');
-        } else if (e.tipoVinculo === 'VINCULO_PE') {
-          path.setAttribute('stroke', '#7c3aed');
-          path.setAttribute('stroke-dasharray', '5 4');
-          path.setAttribute('stroke-width', active ? '2.5' : '1.8');
-          path.setAttribute('marker-end', 'url(#arrCustom)');
-        } else {
-          path.setAttribute('stroke', active ? '#009ca6' : '#94a3b8');
-          path.setAttribute('stroke-width', active ? '2.5' : '1.7');
-          path.setAttribute('marker-end', active ? 'url(#arrActive)' : 'url(#arrNorm)');
-        }
-
-        g.appendChild(path);
-        svg.appendChild(g);
-      });
+      renderEdges(edges, positions);
 
       document.getElementById('statsBox').textContent =
         `${nodes.length} documento(s) · ${edges.length} vínculo(s)`;
 
-      state._lastPositions = positions;
       if (autoFit) {
         fitGraph();
       }
     }
 
+    function resetCustomLayoutAndFit() {
+      state.customPositions = {};
+      renderCurrentGraph(true);
+    }
+
     /* =========================================================================
        PAINEL DE ITENS, DUPLO CLIQUE PROTHEUS E MODAL DE VINCULO
        ========================================================================= */
-    async function selectNodeById(nodeId) {
+    async function selectNodeById(nodeId, shouldRerender = true) {
       const { nodes } = buildDisplayGraph();
       const node = nodes.find(n => n.id === nodeId);
       if (!node) return;
 
       state.selectedId = node.id;
-      renderCurrentGraph(false);
+      if (shouldRerender) {
+        renderCurrentGraph(false);
+      } else {
+        document.querySelectorAll('.node-card').forEach(el => {
+          el.classList.toggle('selected', el.style.left === (state._lastPositions[node.id]?.x + 'px') && el.style.top === (state._lastPositions[node.id]?.y + 'px'));
+        });
+        renderEdges(state._lastGraph.edges, state._lastPositions);
+      }
 
       const drawer = document.getElementById('detailDrawer');
       drawer.classList.remove('hidden');
