@@ -28,6 +28,7 @@
       --c-nfsai: #db2777;
       --c-fin: #059669;
       --c-wms-rec: #0891b2;
+      --c-wms-arm: #0f766e;
       --c-wms-sep: #ea580c;
       --c-wms-exp: #9333ea;
     }
@@ -174,6 +175,7 @@
     .t-FIN_PAG,
     .t-FIN_REC       { border-left-color: var(--c-fin); }
     .t-WMS_RECEB     { border-left-color: var(--c-wms-rec); }
+    .t-WMS_ARMAZ     { border-left-color: var(--c-wms-arm); }
     .t-WMS_SEPAR     { border-left-color: var(--c-wms-sep); }
     .t-WMS_EXPED     { border-left-color: var(--c-wms-exp); }
 
@@ -240,6 +242,7 @@
   <span class="legend-item"><i class="dot" style="background:var(--c-cq)"></i>Baixa CQ (SD7)</span>
   <span class="legend-item"><i class="dot" style="background:var(--c-fin)"></i>Financeiro</span>
   <span class="legend-item"><i class="dot" style="background:var(--c-wms-rec)"></i>WMS Recebimento</span>
+  <span class="legend-item"><i class="dot" style="background:var(--c-wms-arm)"></i>WMS Armazenagem</span>
   <span class="legend-item"><i class="dot" style="background:var(--c-wms-sep)"></i>WMS Separacao</span>
   <span class="legend-item"><i class="dot" style="background:var(--c-wms-exp)"></i>WMS Expedicao</span>
   <span style="margin-left:auto;">Duplo clique no card abre a rotina no Protheus</span>
@@ -305,6 +308,7 @@
     FIN_PAG: 3,
     FIN_REC: 5,
     WMS_RECEB: 3,
+    WMS_ARMAZ: 4,
     WMS_SEPAR: 4,
     WMS_EXPED: 5
   };
@@ -324,6 +328,7 @@
     FIN_PAG: "Contas a Pagar",
     FIN_REC: "Contas a Receber",
     WMS_RECEB: "WMS Recebimento",
+    WMS_ARMAZ: "WMS Armazenagem",
     WMS_SEPAR: "WMS Separacao",
     WMS_EXPED: "WMS Expedicao"
   };
@@ -498,7 +503,7 @@
 
   function statusClass(st) {
     const s = (st || "").toUpperCase();
-    if (["APROVADO", "LIBERADO", "CLASSIFICADA", "TRANSMITIDA", "BAIXADO", "RECEBIDO", "ATENDIDO", "ATENDIDA", "EMITIDO", "EMITIDA", "CONCLUIDO", "INTEGRADO"].includes(s)) return "st-ok";
+    if (["APROVADO", "LIBERADO", "CLASSIFICADA", "TRANSMITIDA", "BAIXADO", "RECEBIDO", "ATENDIDO", "ATENDIDA", "EMITIDO", "EMITIDA", "CONCLUIDO", "INTEGRADO", "ARMAZENADO"].includes(s)) return "st-ok";
     if (["REPROVADO", "REJEITADO", "ERRO"].includes(s)) return "st-err";
     if (["ESTORNADO"].includes(s)) return "st-muted";
     if (["EM_ANALISE", "A_INSPECIONAR", "CONDICIONAL", "LIB_URGENTE", "PARCIAL", "PRE_NOTA", "PENDENTE", "EM_ANDAMENTO"].includes(s)) return "st-warn";
