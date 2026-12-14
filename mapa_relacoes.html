@@ -21,9 +21,9 @@
       --c-pc: #2563eb;
       --c-nfent: #0284c7;
       --c-op: #7c3aed;
-      --c-qie: #d97706;        /* Inspecao QIE/QIP */
-      --c-res: #0d9488;        /* Resultados / Laudo */
-      --c-cq: #16a34a;         /* Baixa CQ */
+      --c-qie: #d97706; /* Inspecao QIE/QIP */
+      --c-res: #0d9488; /* Resultados / Laudo */
+      --c-cq: #16a34a;  /* Baixa CQ */
       --c-pv: #4f46e5;
       --c-nfsai: #db2777;
       --c-fin: #059669;
@@ -146,38 +146,43 @@
     .node-sub { font-size: 11.5px; color: #334155; margin-bottom: 6px; line-height: 1.35; }
     .node-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; }
 
-    /* Status Badges (tema claro) */
+    /* Status Badges (alinhados a legenda do QIP + Protheus) */
     .badge {
       font-size: 10px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
-    .st-ok    { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .st-warn  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .st-err   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .st-muted { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; text-decoration: line-through; }
-    .st-info  { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .st-ok     { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .st-warn   { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .st-yellow { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .st-err    { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .st-gray   { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .st-muted  { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; text-decoration: line-through; }
+    .st-info   { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .st-cyan   { background: #ecfeff; color: #155e75; border: 1px solid #67e8f9; }
+    .st-purple { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
 
     /* Cores da borda esquerda por tipo */
-    .t-SC            { border-left-color: var(--c-sc); }
-    .t-PC            { border-left-color: var(--c-pc); }
-    .t-NF_ENT        { border-left-color: var(--c-nfent); }
-    .t-OP            { border-left-color: var(--c-op); }
+    .t-SC { border-left-color: var(--c-sc); }
+    .t-PC { border-left-color: var(--c-pc); }
+    .t-NF_ENT { border-left-color: var(--c-nfent); }
+    .t-OP { border-left-color: var(--c-op); }
     .t-INSPECAO_QIE,
-    .t-INSPECAO_QIP  { border-left-color: var(--c-qie); }
+    .t-INSPECAO_QIP { border-left-color: var(--c-qie); }
     .t-RESULTADO_QIE,
     .t-RESULTADO_QIP { border-left-color: var(--c-res); }
-    .t-BAIXA_CQ      { border-left-color: var(--c-cq); }
-    .t-PV            { border-left-color: var(--c-pv); }
-    .t-NF_SAI        { border-left-color: var(--c-nfsai); }
+    .t-BAIXA_CQ { border-left-color: var(--c-cq); }
+    .t-PV { border-left-color: var(--c-pv); }
+    .t-NF_SAI { border-left-color: var(--c-nfsai); }
     .t-FIN_PAG,
-    .t-FIN_REC       { border-left-color: var(--c-fin); }
-    .t-WMS_RECEB     { border-left-color: var(--c-wms-rec); }
-    .t-WMS_ARMAZ     { border-left-color: var(--c-wms-arm); }
-    .t-WMS_SEPAR     { border-left-color: var(--c-wms-sep); }
-    .t-WMS_EXPED     { border-left-color: var(--c-wms-exp); }
+    .t-FIN_REC { border-left-color: var(--c-fin); }
+    .t-WMS_RECEB { border-left-color: var(--c-wms-rec); }
+    .t-WMS_ARMAZ { border-left-color: var(--c-wms-arm); }
+    .t-WMS_SEPAR { border-left-color: var(--c-wms-sep); }
+    .t-WMS_EXPED { border-left-color: var(--c-wms-exp); }
 
     /* Painel lateral de detalhes */
     aside#detail-panel {
@@ -303,7 +308,7 @@
     RESULTADO_QIE: 4,
     RESULTADO_QIP: 4,
     BAIXA_CQ: 5,
-    PV: 3,
+    PV: 1,
     NF_SAI: 4,
     FIN_PAG: 3,
     FIN_REC: 5,
@@ -333,10 +338,22 @@
     WMS_EXPED: "WMS Expedicao"
   };
 
+  const STATUS_LABELS = {
+    NAO_INICIADA: "NAO INICIADA",
+    LAUDO_PENDENTE: "LAUDO PENDENTE",
+    LAUDO_PARCIAL: "LAUDO PARCIAL",
+    LIB_URGENTE: "LIB. URGENTE",
+    MOV_EST_PEND: "MOV. EST. PEND.",
+    PRE_NOTA: "PRE-NOTA",
+    EM_ANALISE: "EM ANALISE",
+    A_INSPECIONAR: "A INSPECIONAR",
+    EM_ANDAMENTO: "EM ANDAMENTO"
+  };
+
   const canvasLayer = document.getElementById("canvas-layer");
-  const edgesSvg    = document.getElementById("edges-svg");
-  const viewport    = document.getElementById("viewport");
-  const statusBar   = document.getElementById("status-bar");
+  const edgesSvg = document.getElementById("edges-svg");
+  const viewport = document.getElementById("viewport");
+  const statusBar = document.getElementById("status-bar");
   const detailPanel = document.getElementById("detail-panel");
 
   // =========================================================================
@@ -419,10 +436,10 @@
   }
 
   async function fetchMapa() {
-    const tipo   = document.getElementById("inp-tipo").value;
+    const tipo = document.getElementById("inp-tipo").value;
     const filial = document.getElementById("inp-filial").value.trim();
-    const doc    = document.getElementById("inp-doc").value.trim();
-    const serie  = document.getElementById("inp-serie").value.trim();
+    const doc = document.getElementById("inp-doc").value.trim();
+    const serie = document.getElementById("inp-serie").value.trim();
 
     if (!doc) {
       statusBar.textContent = "Informe o documento, lote ou OP.";
@@ -431,13 +448,11 @@
 
     statusBar.textContent = "Carregando mapa...";
 
-    // 1) Se estiver dentro do SmartClient HTML, usa TWebChannel direto (zero 404/CORS)
     if (twebReady && typeof twebchannel !== "undefined") {
       twebchannel.jsToAdvpl("FETCH_MAPA", JSON.stringify({ tipo, documento: doc, filial, serie }));
       return;
     }
 
-    // 2) Fallback HTTP REST (apontando para servidor Protheus, nunca GitHub Pages)
     const qs = new URLSearchParams({ tipo, documento: doc, filial, serie });
     const url = `${state.restBase.replace(/\/$/, "")}/WSRELDOC/mapa?${qs.toString()}`;
 
@@ -485,7 +500,15 @@
     state.positions = {};
 
     state.nodes.forEach((n) => {
-      const col = COLUMN_ORDER[n.tipo] ?? 3;
+      let col = COLUMN_ORDER[n.tipo] ?? 3;
+      // OPs filhas (seq > 001) ficam uma coluna a direita da OP mae para leitura clara
+      if (n.tipo === "OP" && n.meta && n.meta.seqOp && n.meta.seqOp !== "001") {
+        col = 3;
+      }
+      // NF Entrada vinculada a OP fica a direita da OP
+      if (n.tipo === "NF_ENT" && state.edges.some((e) => e.to === n.id && e.from.startsWith("OP_"))) {
+        col = 4;
+      }
       if (!cols[col]) cols[col] = [];
       cols[col].push(n);
     });
@@ -503,11 +526,21 @@
 
   function statusClass(st) {
     const s = (st || "").toUpperCase();
-    if (["APROVADO", "LIBERADO", "CLASSIFICADA", "TRANSMITIDA", "BAIXADO", "RECEBIDO", "ATENDIDO", "ATENDIDA", "EMITIDO", "EMITIDA", "CONCLUIDO", "INTEGRADO", "ARMAZENADO"].includes(s)) return "st-ok";
+    if (["APROVADO", "LIBERADO", "CLASSIFICADA", "TRANSMITIDA", "BAIXADO", "RECEBIDO", "ATENDIDO", "ATENDIDA", "EMITIDO", "EMITIDA", "CONCLUIDO", "INTEGRADO", "ARMAZENADO", "ENCERRADA", "FATURADO"].includes(s)) return "st-ok";
     if (["REPROVADO", "REJEITADO", "ERRO"].includes(s)) return "st-err";
     if (["ESTORNADO"].includes(s)) return "st-muted";
-    if (["EM_ANALISE", "A_INSPECIONAR", "CONDICIONAL", "LIB_URGENTE", "PARCIAL", "PRE_NOTA", "PENDENTE", "EM_ANDAMENTO"].includes(s)) return "st-warn";
+    if (["NAO_INICIADA", "PRE_NOTA"].includes(s)) return "st-gray";
+    if (["LIB_URGENTE"].includes(s)) return "st-yellow";
+    if (["LAUDO_PARCIAL"].includes(s)) return "st-cyan";
+    if (["MOV_EST_PEND"].includes(s)) return "st-purple";
+    if (["LAUDO_PENDENTE", "ABERTO", "ABERTA"].includes(s)) return "st-info";
+    if (["EM_ANALISE", "A_INSPECIONAR", "CONDICIONAL", "PARCIAL", "PENDENTE", "EM_ANDAMENTO"].includes(s)) return "st-warn";
     return "st-info";
+  }
+
+  function formatStatus(st) {
+    const s = (st || "").toUpperCase();
+    return STATUS_LABELS[s] || s;
   }
 
   function renderGraph() {
@@ -519,12 +552,12 @@
       card.className = `node-card t-${node.tipo}` + (node.status === "ESTORNADO" ? " estornado" : "");
       card.dataset.id = node.id;
       card.style.left = pos.x + "px";
-      card.style.top  = pos.y + "px";
+      card.style.top = pos.y + "px";
 
       card.innerHTML = `
         <div class="node-header">
           <span class="node-type">${TYPE_LABELS[node.tipo] || node.tipo}</span>
-          <span class="badge ${statusClass(node.status)}">${node.status || ""}</span>
+          <span class="badge ${statusClass(node.status)}">${formatStatus(node.status)}</span>
         </div>
         <div class="node-title">${node.titulo || ""}</div>
         <div class="node-sub">${node.subtitulo || ""}</div>
@@ -539,14 +572,14 @@
         selectNode(node, card);
         const startX = e.clientX;
         const startY = e.clientY;
-        const origX  = state.positions[node.id].x;
-        const origY  = state.positions[node.id].y;
+        const origX = state.positions[node.id].x;
+        const origY = state.positions[node.id].y;
 
         function onMove(ev) {
           state.positions[node.id].x = origX + (ev.clientX - startX) / state.scale;
           state.positions[node.id].y = origY + (ev.clientY - startY) / state.scale;
           card.style.left = state.positions[node.id].x + "px";
-          card.style.top  = state.positions[node.id].y + "px";
+          card.style.top = state.positions[node.id].y + "px";
           renderEdges();
         }
         function onUp() {
@@ -608,7 +641,7 @@
 
     let html = `
       <div class="detail-kv"><span class="k">Tipo</span><span class="v">${TYPE_LABELS[node.tipo] || node.tipo}</span></div>
-      <div class="detail-kv"><span class="k">Status</span><span class="v">${node.status || "-"}</span></div>
+      <div class="detail-kv"><span class="k">Status</span><span class="v">${formatStatus(node.status) || "-"}</span></div>
       <div class="detail-kv"><span class="k">Data</span><span class="v">${node.data || "-"}</span></div>
       <div class="detail-kv"><span class="k">Tabela / RECNO</span><span class="v">${node.tabela} / ${node.recno}</span></div>
       <div class="detail-kv"><span class="k">Filial</span><span class="v">${node.filial || "-"}</span></div>
@@ -683,13 +716,11 @@
     openInProtheus(state.selectedNode);
   });
 
-  // Auto-preenchimento via QueryString (vindo do RELDOCUI.PRW)
   if (params.get("filial")) document.getElementById("inp-filial").value = params.get("filial");
-  if (params.get("tipo"))   document.getElementById("inp-tipo").value   = params.get("tipo");
-  if (params.get("serie"))  document.getElementById("inp-serie").value  = params.get("serie");
+  if (params.get("tipo")) document.getElementById("inp-tipo").value = params.get("tipo");
+  if (params.get("serie")) document.getElementById("inp-serie").value = params.get("serie");
   if (params.get("doc")) {
     document.getElementById("inp-doc").value = params.get("doc");
-    // Se abriu via SmartClient HTML, aguarda TWebChannel conectar (com fallback em 800ms)
     if (hasWebSocketPort && !twebReady) {
       state.pendingInitialFetch = true;
       setTimeout(() => {
