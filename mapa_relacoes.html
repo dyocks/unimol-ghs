@@ -235,6 +235,7 @@
   <input id="inp-serie" class="small" placeholder="Serie" />
   <button id="btn-buscar">Buscar</button>
   <button id="btn-reset" class="secondary">Centralizar</button>
+  <button id="btn-reset-layout" class="secondary" title="Limpa as posicoes salvas deste documento">Resetar Layout</button>
   <span id="status-bar">Pronto</span>
 </header>
 
@@ -357,6 +358,63 @@
   const detailPanel = document.getElementById("detail-panel");
 
   // =========================================================================
+  // PERSISTENCIA DO DRAG AND DROP (LOCALSTORAGE POR DOCUMENTO)
+  // =========================================================================
+  function getLayoutKey() {
+    const tipo   = (document.getElementById("inp-tipo").value || "").trim().toUpperCase();
+    const filial = (document.getElementById("inp-filial").value || "").trim().toUpperCase();
+    const doc    = (document.getElementById("inp-doc").value || "").trim().toUpperCase();
+    const serie  = (document.getElementById("inp-serie").value || "").trim().toUpperCase();
+    if (!doc) return "";
+    return `reldoc_layout_v1|${tipo}|${filial}|${doc}|${serie}`;
+  }
+
+  function saveLayout(showFeedback = false) {
+    const key = getLayoutKey();
+    if (!key || state.nodes.length === 0) return;
+    try {
+      const payload = {
+        positions: state.positions,
+        panX: state.panX,
+        panY: state.panY,
+        scale: state.scale,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(key, JSON.stringify(payload));
+      if (showFeedback) {
+        statusBar.textContent = `${state.nodes.length} no(s) | ${state.edges.length} vinculo(s) • Layout salvo`;
+      }
+    } catch (e) {}
+  }
+
+  function loadLayout() {
+    const key = getLayoutKey();
+    if (!key) return null;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearLayout() {
+    const key = getLayoutKey();
+    if (key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+    state.scale = 1;
+    state.panX = 40;
+    state.panY = 40;
+    computeLayout(true);
+    renderGraph();
+    if (state.nodes.length > 0) {
+      statusBar.textContent = `${state.nodes.length} no(s) | ${state.edges.length} vinculo(s) • Layout resetado`;
+    }
+  }
+
+  // =========================================================================
   // INTEGRACAO TWEBCHANNEL (SMARTCLIENT HTML) - CANAL DIRETO SEM 404/CORS
   // =========================================================================
   let twebReady = false;
@@ -426,12 +484,12 @@
   function applyGraphData(data) {
     state.nodes = data.nodes || [];
     state.edges = data.edges || [];
-    computeLayout();
+    const restored = computeLayout(false);
     renderGraph();
     if (state.nodes.length === 0) {
       statusBar.textContent = "Nenhum documento encontrado para os filtros informados.";
     } else {
-      statusBar.textContent = `${state.nodes.length} no(s) | ${state.edges.length} vinculo(s)`;
+      statusBar.textContent = `${state.nodes.length} no(s) | ${state.edges.length} vinculo(s)` + (restored ? " • Layout restaurado" : "");
     }
   }
 
@@ -493,19 +551,17 @@
   }
 
   // =========================================================================
-  // LAYOUT AUTOMATICO EM COLUNAS + RENDERIZACAO SVG
+  // LAYOUT AUTOMATICO EM COLUNAS + RESTAURACAO DO DRAG AND DROP
   // =========================================================================
-  function computeLayout() {
+  function computeLayout(ignoreSaved = false) {
     const cols = {};
     state.positions = {};
 
     state.nodes.forEach((n) => {
       let col = COLUMN_ORDER[n.tipo] ?? 3;
-      // OPs filhas (seq > 001) ficam uma coluna a direita da OP mae para leitura clara
       if (n.tipo === "OP" && n.meta && n.meta.seqOp && n.meta.seqOp !== "001") {
         col = 3;
       }
-      // NF Entrada vinculada a OP fica a direita da OP
       if (n.tipo === "NF_ENT" && state.edges.some((e) => e.to === n.id && e.from.startsWith("OP_"))) {
         col = 4;
       }
@@ -522,6 +578,27 @@
         };
       });
     });
+
+    if (ignoreSaved) return false;
+
+    const saved = loadLayout();
+    if (!saved || !saved.positions) return false;
+
+    let applied = false;
+    state.nodes.forEach((n) => {
+      const p = saved.positions[n.id];
+      if (p && typeof p.x === "number" && typeof p.y === "number") {
+        state.positions[n.id] = { x: p.x, y: p.y };
+        applied = true;
+      }
+    });
+
+    if (applied) {
+      if (typeof saved.panX === "number") state.panX = saved.panX;
+      if (typeof saved.panY === "number") state.panY = saved.panY;
+      if (typeof saved.scale === "number") state.scale = saved.scale;
+    }
+    return applied;
   }
 
   function statusClass(st) {
@@ -574,8 +651,12 @@
         const startY = e.clientY;
         const origX = state.positions[node.id].x;
         const origY = state.positions[node.id].y;
+        let moved = false;
 
         function onMove(ev) {
+          if (Math.abs(ev.clientX - startX) > 2 || Math.abs(ev.clientY - startY) > 2) {
+            moved = true;
+          }
           state.positions[node.id].x = origX + (ev.clientX - startX) / state.scale;
           state.positions[node.id].y = origY + (ev.clientY - startY) / state.scale;
           card.style.left = state.positions[node.id].x + "px";
@@ -585,6 +666,7 @@
         function onUp() {
           window.removeEventListener("mousemove", onMove);
           window.removeEventListener("mouseup", onUp);
+          if (moved) saveLayout(true);
         }
         window.addEventListener("mousemove", onMove);
         window.addEventListener("mouseup", onUp);
@@ -675,6 +757,8 @@
   // =========================================================================
   // PAN & ZOOM DO VIEWPORT
   // =========================================================================
+  let zoomSaveTimer = null;
+
   function applyTransform() {
     canvasLayer.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
   }
@@ -682,7 +766,9 @@
   viewport.addEventListener("mousedown", (e) => {
     const startX = e.clientX - state.panX;
     const startY = e.clientY - state.panY;
+    let panned = false;
     function onMove(ev) {
+      panned = true;
       state.panX = ev.clientX - startX;
       state.panY = ev.clientY - startY;
       applyTransform();
@@ -690,6 +776,7 @@
     function onUp() {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
+      if (panned) saveLayout(false);
     }
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
@@ -700,6 +787,8 @@
     const delta = e.deltaY < 0 ? 0.1 : -0.1;
     state.scale = Math.min(2, Math.max(0.4, state.scale + delta));
     applyTransform();
+    clearTimeout(zoomSaveTimer);
+    zoomSaveTimer = setTimeout(() => saveLayout(false), 300);
   });
 
   // =========================================================================
@@ -708,7 +797,9 @@
   document.getElementById("btn-buscar").addEventListener("click", fetchMapa);
   document.getElementById("btn-reset").addEventListener("click", () => {
     state.scale = 1; state.panX = 40; state.panY = 40; applyTransform();
+    saveLayout(false);
   });
+  document.getElementById("btn-reset-layout").addEventListener("click", clearLayout);
   document.getElementById("btn-close-det").addEventListener("click", () => {
     detailPanel.classList.remove("open");
   });
