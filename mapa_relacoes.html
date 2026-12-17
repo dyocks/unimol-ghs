@@ -562,95 +562,151 @@
   function computeLayout(ignoreSaved = false) {
     const nodeMap = new Map();
     const outAdj = new Map();
-    const inDeg = new Map();
+    const inAdj  = new Map();
     state.nodes.forEach((n) => {
       nodeMap.set(n.id, n);
       outAdj.set(n.id, []);
-      inDeg.set(n.id, 0);
+      inAdj.set(n.id, []);
     });
 
     state.edges.forEach((e) => {
       if (nodeMap.has(e.from) && nodeMap.has(e.to) && e.from !== e.to) {
         outAdj.get(e.from).push(e.to);
-        inDeg.set(e.to, (inDeg.get(e.to) || 0) + 1);
-      }
-    });
-
-    // Atribui camadas (colunas) seguindo o fluxo real das arestas (longest path DAG-safe)
-    const level = {};
-    state.nodes.forEach((n) => {
-      level[n.id] = (inDeg.get(n.id) || 0) === 0 ? 0 : -1;
-    });
-    // Caso todos os nos tenham grau de entrada > 0 (ciclo), inicia pelo primeiro no
-    if (state.nodes.length > 0 && Object.values(level).every((v) => v < 0)) {
-      level[state.nodes[0].id] = 0;
-    }
-
-    const maxIter = Math.max(1, state.nodes.length);
-    for (let iter = 0; iter < maxIter; iter++) {
-      let changed = false;
-      state.edges.forEach((e) => {
-        if (!nodeMap.has(e.from) || !nodeMap.has(e.to) || e.from === e.to) return;
-        const lf = level[e.from];
-        if (lf >= 0 && lf + 1 > (level[e.to] ?? -1)) {
-          level[e.to] = Math.min(maxIter, lf + 1);
-          changed = true;
-        }
-      });
-      if (!changed) break;
-    }
-
-    state.nodes.forEach((n) => {
-      if ((level[n.id] ?? -1) < 0) {
-        level[n.id] = COLUMN_ORDER[n.tipo] ?? 0;
-      }
-    });
-
-    const cols = {};
-    state.nodes.forEach((n) => {
-      const c = level[n.id];
-      if (!cols[c]) cols[c] = [];
-      cols[c].push(n);
-    });
-
-    // Ordena cada coluna minimizando cruzamentos (baricentro dos pais na coluna anterior)
-    const inAdj = new Map();
-    state.nodes.forEach((n) => inAdj.set(n.id, []));
-    state.edges.forEach((e) => {
-      if (nodeMap.has(e.from) && nodeMap.has(e.to) && e.from !== e.to) {
         inAdj.get(e.to).push(e.from);
       }
     });
 
-    const rowIndexMap = {};
-    const colKeys = Object.keys(cols).map(Number).sort((a, b) => a - b);
-    colKeys.forEach((col) => {
-      cols[col].sort((a, b) => {
-        const pa = (inAdj.get(a.id) || []).filter((pid) => rowIndexMap[pid] !== undefined);
-        const pb = (inAdj.get(b.id) || []).filter((pid) => rowIndexMap[pid] !== undefined);
-        const avgA = pa.length ? pa.reduce((s, pid) => s + rowIndexMap[pid], 0) / pa.length : Number.MAX_SAFE_INTEGER;
-        const avgB = pb.length ? pb.reduce((s, pid) => s + rowIndexMap[pid], 0) / pb.length : Number.MAX_SAFE_INTEGER;
-        if (Math.abs(avgA - avgB) > 0.01) return avgA - avgB;
-        const ta = COLUMN_ORDER[a.tipo] ?? 99;
-        const tb = COLUMN_ORDER[b.tipo] ?? 99;
-        if (ta !== tb) return ta - tb;
-        return String(a.id).localeCompare(String(b.id));
+    // 1. BFS bidirecional ancorado no rootId para que origens (ex.: NF Entrada) fiquem
+    //    adjacentes aos documentos que originam, em vez de irem parar na coluna 0 longe de tudo
+    const rootId = (state.rootId && nodeMap.has(state.rootId))
+      ? state.rootId
+      : (state.nodes[0] ? state.nodes[0].id : null);
+
+    const colRaw = {};
+    const treeParent = {};
+    const treeChildren = new Map();
+    state.nodes.forEach((n) => treeChildren.set(n.id, []));
+
+    if (rootId) {
+      colRaw[rootId] = 0;
+      const queue = [rootId];
+      let head = 0;
+
+      // Ordena vizinhos para manter fluxo principal (OP/PV/NF) abaixo de ramos auxiliares (Credito/QIP)
+      const rankTipo = (t) => {
+        if (t === "FIN_REC" || t === "FIN_PAG") return 0; // Credito acima
+        if (t === "INSPECAO_QIP" || t === "RESULTADO_QIP") return 1; // QIP acima
+        if (t === "OP" || t === "PV" || t === "NF_SAI") return 2; // Fluxo principal no meio
+        if (t === "NF_ENT") return 3;
+        if (t === "INSPECAO_QIE" || t === "RESULTADO_QIE" || t === "BAIXA_CQ") return 4;
+        return 5; // WMS etc. abaixo
+      };
+
+      while (head < queue.length) {
+        const curr = queue[head++];
+        const currNode = nodeMap.get(curr);
+
+        // Saidas diretas (curr -> next)
+        const outs = (outAdj.get(curr) || []).slice().sort((a, b) => rankTipo(nodeMap.get(a).tipo) - rankTipo(nodeMap.get(b).tipo));
+        outs.forEach((nxt) => {
+          if (colRaw[nxt] === undefined) {
+            const nxtNode = nodeMap.get(nxt);
+            // WMS de NF Entrada vai para a esquerda se a NF Entrada veio de fluxo reverso, evitando cruzar QIE
+            if (currNode && currNode.tipo === "NF_ENT" && (nxtNode.tipo === "WMS_RECEB" || nxtNode.tipo === "WMS_ARMAZ")) {
+              colRaw[nxt] = colRaw[curr] - 1;
+            } else if (currNode && currNode.tipo === "WMS_RECEB" && nxtNode.tipo === "WMS_ARMAZ") {
+              colRaw[nxt] = colRaw[curr] - 1;
+            } else {
+              colRaw[nxt] = colRaw[curr] + 1;
+            }
+            treeParent[nxt] = curr;
+            treeChildren.get(curr).push(nxt);
+            queue.push(nxt);
+          }
+        });
+
+        // Entradas reversas (prev -> curr): posiciona prev logo a esquerda de curr
+        const ins = (inAdj.get(curr) || []).slice().sort((a, b) => rankTipo(nodeMap.get(a).tipo) - rankTipo(nodeMap.get(b).tipo));
+        ins.forEach((prv) => {
+          if (colRaw[prv] === undefined) {
+            colRaw[prv] = colRaw[curr] - 1;
+            treeParent[prv] = curr;
+            treeChildren.get(curr).push(prv);
+            queue.push(prv);
+          }
+        });
+      }
+
+      // Nos desconexos (se houver)
+      state.nodes.forEach((n) => {
+        if (colRaw[n.id] === undefined) {
+          colRaw[n.id] = COLUMN_ORDER[n.tipo] ?? 0;
+          treeChildren.get(rootId).push(n.id);
+        }
       });
-      cols[col].forEach((n, idx) => {
-        rowIndexMap[n.id] = idx;
-      });
+    }
+
+    const minCol = Math.min(0, ...Object.values(colRaw));
+    const colNorm = {};
+    Object.keys(colRaw).forEach((id) => {
+      colNorm[id] = colRaw[id] - minCol;
     });
+
+    // 2. Alocacao hierarquica de linhas em arvore (cada ramo recebe faixa vertical propria)
+    const rowAssigned = {};
+    const usedInCol = {};
+    let nextFreeRow = 0;
+
+    function occupyFreeRow(col, preferredRow) {
+      if (!usedInCol[col]) usedInCol[col] = new Set();
+      let r = preferredRow;
+      while (usedInCol[col].has(r)) r++;
+      usedInCol[col].add(r);
+      return r;
+    }
+
+    function layoutTree(nodeId, startRow) {
+      const children = treeChildren.get(nodeId) || [];
+      if (children.length === 0) {
+        const r = occupyFreeRow(colNorm[nodeId], startRow);
+        rowAssigned[nodeId] = r;
+        nextFreeRow = Math.max(nextFreeRow, r + 1);
+        return { minR: r, maxR: r };
+      }
+
+      let curRow = startRow;
+      let firstChildRow = null;
+      let lastChildRow = null;
+
+      children.forEach((cid, idx) => {
+        const res = layoutTree(cid, curRow);
+        if (firstChildRow === null) firstChildRow = res.minR;
+        lastChildRow = res.maxR;
+        curRow = Math.max(curRow + 1, res.maxR + 1);
+      });
+
+      // Posiciona o pai alinhado ao centro dos primeiros ramos (ou startRow) sem colidir na sua coluna
+      const targetRow = children.length === 1 ? firstChildRow : Math.round((firstChildRow + Math.min(lastChildRow, firstChildRow + 1)) / 2);
+      const r = occupyFreeRow(colNorm[nodeId], Math.max(startRow, targetRow));
+      rowAssigned[nodeId] = r;
+      nextFreeRow = Math.max(nextFreeRow, r + 1);
+      return { minR: Math.min(r, firstChildRow), maxR: Math.max(r, lastChildRow) };
+    }
+
+    if (rootId) {
+      layoutTree(rootId, 0);
+    }
 
     state.positions = {};
     const COL_STEP = 390;
-    const ROW_STEP = 185;
-    colKeys.forEach((col, colIdx) => {
-      cols[col].forEach((n, rowIdx) => {
-        state.positions[n.id] = {
-          x: 60 + colIdx * COL_STEP,
-          y: 60 + rowIdx * ROW_STEP
-        };
-      });
+    const ROW_STEP = 175;
+    state.nodes.forEach((n) => {
+      const c = colNorm[n.id] ?? 0;
+      const r = rowAssigned[n.id] ?? 0;
+      state.positions[n.id] = {
+        x: 60 + c * COL_STEP,
+        y: 60 + r * ROW_STEP
+      };
     });
 
     if (ignoreSaved) return false;
@@ -824,16 +880,17 @@
 
       let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
       if (isReverse) {
-        // Seta reversa (da direita para esquerda): sai pela esquerda ou por baixo contornando
+        // Seta para a esquerda (ex.: NF Entrada -> WMS Recebimento -> WMS Armazenagem):
+        // sai da borda esquerda de p1 e entra direto na borda direita de p2
         x1 = p1.x;
         y1 = p1.y + y1Off;
         x2 = p2.x + CARD_W;
         y2 = p2.y + y2Off;
-        const arcY = Math.max(y1, y2) + 85 + Math.abs(pairOff);
-        cx1 = x1 - 70;
-        cy1 = arcY;
-        cx2 = x2 + 70;
-        cy2 = arcY;
+        const dx = Math.max(65, Math.abs(x1 - x2) * 0.45);
+        cx1 = x1 - dx;
+        cy1 = y1 + pairOff;
+        cx2 = x2 + dx;
+        cy2 = y2 + pairOff;
       } else {
         x1 = p1.x + CARD_W;
         y1 = p1.y + y1Off;
