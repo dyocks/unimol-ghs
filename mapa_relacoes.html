@@ -642,8 +642,8 @@
     });
 
     state.positions = {};
-    const COL_STEP = 340;
-    const ROW_STEP = 175;
+    const COL_STEP = 390;
+    const ROW_STEP = 185;
     colKeys.forEach((col, colIdx) => {
       cols[col].forEach((n, rowIdx) => {
         state.positions[n.id] = {
@@ -783,26 +783,94 @@
   function renderEdges() {
     const defs = edgesSvg.querySelector("defs").outerHTML;
     let svgHtml = defs;
+    const CARD_W = 248;
 
-    state.edges.forEach((edge) => {
+    // Conta arestas saindo/entrando em cada no e arestas entre o mesmo par para distribuir sem sobrepor
+    const outGroups = {};
+    const inGroups  = {};
+    const pairGroups = {};
+
+    state.edges.forEach((edge, i) => {
+      if (!state.positions[edge.from] || !state.positions[edge.to]) return;
+      (outGroups[edge.from] ||= []).push(i);
+      (inGroups[edge.to]    ||= []).push(i);
+      const pk = edge.from < edge.to ? `${edge.from}|${edge.to}` : `${edge.to}|${edge.from}`;
+      (pairGroups[pk]       ||= []).push(i);
+    });
+
+    const placedLabels = [];
+
+    state.edges.forEach((edge, i) => {
       const p1 = state.positions[edge.from];
       const p2 = state.positions[edge.to];
       if (!p1 || !p2) return;
 
-      const x1 = p1.x + 245;
-      const y1 = p1.y + 52;
-      const x2 = p2.x;
-      const y2 = p2.y + 52;
-      const dx = Math.max(60, Math.abs(x2 - x1) * 0.45);
+      const outArr = outGroups[edge.from] || [i];
+      const inArr  = inGroups[edge.to]    || [i];
+      const outPos = outArr.indexOf(i);
+      const inPos  = inArr.indexOf(i);
 
-      const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      const pk      = edge.from < edge.to ? `${edge.from}|${edge.to}` : `${edge.to}|${edge.from}`;
+      const pairArr = pairGroups[pk] || [i];
+      const pairPos = pairArr.indexOf(i);
+      const pairOff = pairArr.length > 1 ? (pairPos - (pairArr.length - 1) / 2) * 36 : 0;
+
+      // Distribui portas de saida e entrada ao longo da altura do card (entre 26px e 90px)
+      const y1Off = outArr.length > 1 ? 26 + (outPos / (outArr.length - 1)) * 64 : 55;
+      const y2Off = inArr.length  > 1 ? 26 + (inPos  / (inArr.length  - 1)) * 64 : 55;
+
+      const isReverse = p2.x + 20 < p1.x;
+      const isLongJump = Math.abs(p2.x - p1.x) > 450;
+
+      let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
+      if (isReverse) {
+        // Seta reversa (da direita para esquerda): sai pela esquerda ou por baixo contornando
+        x1 = p1.x;
+        y1 = p1.y + y1Off;
+        x2 = p2.x + CARD_W;
+        y2 = p2.y + y2Off;
+        const arcY = Math.max(y1, y2) + 85 + Math.abs(pairOff);
+        cx1 = x1 - 70;
+        cy1 = arcY;
+        cx2 = x2 + 70;
+        cy2 = arcY;
+      } else {
+        x1 = p1.x + CARD_W;
+        y1 = p1.y + y1Off;
+        x2 = p2.x;
+        y2 = p2.y + y2Off;
+        const dx = Math.max(65, Math.abs(x2 - x1) * 0.45);
+        const jumpArc = isLongJump ? (y1 <= y2 ? -55 : 55) : 0;
+        cx1 = x1 + dx;
+        cy1 = y1 + pairOff + jumpArc;
+        cx2 = x2 - dx;
+        cy2 = y2 + pairOff + jumpArc;
+      }
+
+      const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
       const dash = edge.style === "dashed" ? 'stroke-dasharray="6,4"' : "";
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2 - 7;
 
-      svgHtml += `<path d="${d}" fill="none" stroke="#64748b" stroke-width="2" ${dash} marker-end="url(#arrow)" />`;
+      // Ponto medio real (t = 0.5) da curva cubica de Bezier
+      let mx = 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2;
+      let my = 0.125 * y1 + 0.375 * cy1 + 0.375 * cy2 + 0.125 * y2;
+
+      svgHtml += `<path d="${d}" fill="none" stroke="#64748b" stroke-width="1.8" ${dash} marker-end="url(#arrow)" />`;
+
       if (edge.label) {
-        svgHtml += `<text x="${mx}" y="${my}" fill="#475569" font-size="11" font-weight="600" text-anchor="middle">${edge.label}</text>`;
+        const lbl = edge.label;
+        const estW = Math.max(44, lbl.length * 6.4 + 14);
+        const estH = 18;
+
+        // Evita sobreposicao entre duas legendas proximas
+        let guard = 0;
+        while (guard < 8 && placedLabels.some((pl) => Math.abs(pl.x - mx) < (pl.w + estW) * 0.5 && Math.abs(pl.y - my) < estH + 4)) {
+          my += (guard % 2 === 0 ? 22 : -22) * (Math.floor(guard / 2) + 1);
+          guard++;
+        }
+        placedLabels.push({ x: mx, y: my, w: estW });
+
+        svgHtml += `<rect x="${mx - estW / 2}" y="${my - 12}" width="${estW}" height="${estH}" rx="4" fill="rgba(255,255,255,0.94)" stroke="#cbd5e1" stroke-width="0.8" />`;
+        svgHtml += `<text x="${mx}" y="${my}" fill="#334155" font-size="10.5" font-weight="600" text-anchor="middle">${lbl}</text>`;
       }
     });
 
