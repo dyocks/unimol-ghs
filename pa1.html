@@ -89,6 +89,8 @@
     .receita-row.selected-row { background: #f0f9ff !important; border-left: 4px solid #0072B2; }
     .receita-row.alert-row.selected-row { background: #fff7ed !important; border-left: 4px solid #D55E00; }
     .receita-row.row-locked { opacity: 0.50; background: #f8fafc; }
+    .receita-row.row-cq-frozen { opacity: 0.78; background: #faf5ff !important; }
+    .receita-row.row-cq-frozen .inp-status { cursor: not-allowed !important; }
 
     .receita-row.cq-row { background: #f5f3ff !important; border-left: 6px solid #7c3aed !important; }
     .receita-row.cq-row.cq-liberado { background: #f0fdf4 !important; border-left: 6px solid #16a34a !important; }
@@ -909,6 +911,7 @@
     let CONTEXTO_BUSCA_PROD = 'PUXADA';
     let ABA_ATIVA = 'aba-checklist';
     let IDX_PUXADA_ATUAL = null;
+    let IDX_ETAPA_FOCO_ATUAL = -1;
 
     function hojeISO() {
       const d = new Date();
@@ -1364,6 +1367,8 @@
       let ajusteHtml = '';
       if (!liberado && statusCQ === 'AJUSTE' && ajuste) {
         const qtdSolNum = parseFloat(ajuste.qtdSolicitada || 0);
+        const mpRef = (LISTA_MPS_PESAGEM || []).find(m => (m.produto || '').trim().toUpperCase() === String(ajuste.produtoMp || '').trim().toUpperCase());
+        const loteSug = (ajuste.lote && String(ajuste.lote).trim() !== '') ? String(ajuste.lote).trim() : ((mpRef && (mpRef.loteConf || mpRef.lote)) ? String(mpRef.loteConf || mpRef.lote).trim() : '');
         ajusteHtml = `
           <div class="cq-ajuste-card" onclick="event.stopPropagation()">
             <div class="cq-ajuste-grid">
@@ -1373,6 +1378,7 @@
                 ${ajuste.obs ? `<div><strong>Obs. CQ:</strong> ${escaparHtml(ajuste.obs)}</div>` : ''}
               </div>
               <div class="cq-ajuste-form">
+                <input type="text" id="inpLoteAjuste_${index}" class="rec-input" style="width:130px; text-align:center; border-color:#D55E00;" placeholder="Lote MP" title="Lote da Matéria-Prima aplicada no ajuste" value="${escaparHtml(loteSug)}">
                 <input type="number" step="0.0001" id="inpQtdAjuste_${index}" class="rec-input" style="width:115px; border-color:#D55E00;" value="${qtdSolNum.toFixed(4)}">
                 <button type="button" class="btn-aplicar-ajuste" onclick="confirmarAplicacaoAjusteCQ(${index}, '${escaparHtml(etapa.seq)}', '${escaparHtml(ajuste.rodada || '')}')">⚗️ Registrar Ajuste</button>
               </div>
@@ -1441,29 +1447,32 @@
             </td>
             <td style="text-align: center;">
               <div class="dt-hr-stack">
-                <input type="date" class="rec-input rec-date inp-dtini" value="${escaparHtml(dtIniVal)}" oninput="calcularTempoTotalLinha(this, ${index})">
-                <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="calcularTempoTotalLinha(this, ${index})">
+                <input type="date" class="rec-input rec-date inp-dtini" value="${escaparHtml(dtIniVal)}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].dtIni = this.value; calcularTempoTotalLinha(this, ${index})">
+                <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].hrIni = this.value; calcularTempoTotalLinha(this, ${index})">
               </div>
             </td>
             <td style="text-align: center;">
               <div class="dt-hr-stack">
-                <input type="date" class="rec-input rec-date inp-dtfim" value="${escaparHtml(dtFimVal)}" oninput="calcularTempoTotalLinha(this, ${index})">
-                <input type="time" class="rec-input rec-time inp-hrfim" value="${escaparHtml(etapa.hrFim || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="calcularTempoTotalLinha(this, ${index})">
+                <input type="date" class="rec-input rec-date inp-dtfim" value="${escaparHtml(dtFimVal)}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].dtFim = this.value; calcularTempoTotalLinha(this, ${index})">
+                <input type="time" class="rec-input rec-time inp-hrfim" value="${escaparHtml(etapa.hrFim || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].hrFim = this.value; calcularTempoTotalLinha(this, ${index})">
               </div>
             </td>
             <td style="text-align: center;"><input type="text" class="rec-input rec-total inp-total" value="${escaparHtml(etapa.total || '--:--')}" readonly tabindex="-1"></td>
-            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-topo" placeholder="0.0" value="${escaparHtml(etapa.topo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
-            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-fundo" placeholder="0.0" value="${escaparHtml(etapa.fundo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
-            <td style="text-align: right;"><input type="number" step="0.01" class="rec-input inp-press" placeholder="0.00" value="${escaparHtml(etapa.press || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 2)"></td>
-            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-veloc" placeholder="0.0" value="${escaparHtml(etapa.veloc || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
-            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-corr" placeholder="0.0" value="${escaparHtml(etapa.corr || '')}" onfocus="aoFocarCampoReceita(event, ${index})" onblur="formatarDecimalCampo(this, 1)"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-topo" placeholder="0.0" value="${escaparHtml(etapa.topo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].topo = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].topo = this.value"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-fundo" placeholder="0.0" value="${escaparHtml(etapa.fundo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].fundo = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].fundo = this.value"></td>
+            <td style="text-align: right;"><input type="number" step="0.01" class="rec-input inp-press" placeholder="0.00" value="${escaparHtml(etapa.press || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].press = this.value" onblur="formatarDecimalCampo(this, 2); RECEITA_ETAPAS[${index}].press = this.value"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-veloc" placeholder="0.0" value="${escaparHtml(etapa.veloc || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].veloc = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].veloc = this.value"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-corr" placeholder="0.0" value="${escaparHtml(etapa.corr || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].corr = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].corr = this.value"></td>
             <td style="text-align: center;"><span class="badge-status ${badgeCls} inp-status" onclick="alternarStatusEtapa(event, this, ${index})">${statusAtual}</span></td>
           </tr>
         `);
       });
 
       atualizarEstadoBloqueioLinhasReceita();
-      if (RECEITA_ETAPAS.length > 0) selecionarLinhaReceita(0, false, true);
+      if (RECEITA_ETAPAS.length > 0) {
+        const idxManter = (IDX_ETAPA_FOCO_ATUAL >= 0 && IDX_ETAPA_FOCO_ATUAL < RECEITA_ETAPAS.length) ? IDX_ETAPA_FOCO_ATUAL : 0;
+        selecionarLinhaReceita(idxManter, false, true);
+      }
     }
 
     // ========================================================================
@@ -1573,6 +1582,16 @@
     }
 
     function abrirModalPuxada(idx) {
+      const bloqueioCQ = obterEtapaCQBloqueandoAtiva();
+      if (bloqueioCQ) {
+        mostrarAlerta(`OP aguardando liberação da Qualidade (${bloqueioCQ.seq}). Os valores da receita estão bloqueados para alteração até a liberação.`, "error", "🔒 OP Aguardando Inspeção CQ");
+        return;
+      }
+      const validacao = validarEtapaAnteriorConcluida(idx);
+      if (!validacao.ok) {
+        mostrarAlerta(validacao.isCQ ? "Processo travado aguardando Qualidade / Laboratório." : `Conclua primeiro a Etapa ${validacao.seqPendente}.`, "error");
+        return;
+      }
       const et = RECEITA_ETAPAS[idx];
       if (!et || et.tipo !== 'M' || !et.comp || !et.comp.trim()) {
         mostrarAlerta("A Puxada só está disponível em etapas que possuem produto vinculado.", "error");
@@ -1881,8 +1900,62 @@
     // ========================================================================
     // STATUS CQ, BLOQUEIO SEQUENCIAL E CÁLCULO DE TEMPO MULTI-DIA
     // ========================================================================
+    function sincronizarDOMParaReceitaEtapas() {
+      const linhas = document.querySelectorAll('#receitaTbody .receita-row');
+      linhas.forEach((tr, i) => {
+        const et = RECEITA_ETAPAS[i];
+        if (!et) return;
+        const isCQ = tr.getAttribute('data-iscq') === 'S';
+        const stEl = tr.querySelector('.inp-status');
+        if (stEl) et.status = stEl.innerText.trim();
+        if (isCQ) return;
+
+        const dtIniEl = tr.querySelector('.inp-dtini');
+        const dtFimEl = tr.querySelector('.inp-dtfim');
+        const hrIniEl = tr.querySelector('.inp-hrini');
+        const hrFimEl = tr.querySelector('.inp-hrfim');
+        const totalEl = tr.querySelector('.inp-total');
+        const topoEl  = tr.querySelector('.inp-topo');
+        const fundoEl = tr.querySelector('.inp-fundo');
+        const pressEl = tr.querySelector('.inp-press');
+        const velocEl = tr.querySelector('.inp-veloc');
+        const corrEl  = tr.querySelector('.inp-corr');
+        const qtdEl   = tr.querySelector('.inp-qtd-usada');
+
+        if (dtIniEl) et.dtIni = dtIniEl.value;
+        if (dtFimEl) et.dtFim = dtFimEl.value;
+        if (hrIniEl) et.hrIni = hrIniEl.value;
+        if (hrFimEl) et.hrFim = hrFimEl.value;
+        if (totalEl) et.total = (totalEl.value && totalEl.value !== '--:--') ? totalEl.value : (et.total || '');
+        if (topoEl)  et.topo  = topoEl.value;
+        if (fundoEl) et.fundo = fundoEl.value;
+        if (pressEl) et.press = pressEl.value;
+        if (velocEl) et.veloc = velocEl.value;
+        if (corrEl)  et.corr  = corrEl.value;
+        if (qtdEl)   et.qtdUsada = qtdEl.value;
+      });
+    }
+
+    function obterEtapaCQBloqueandoAtiva() {
+      if (TRAVA_LAB_AVULSA) return { seq: 'LAB', index: 0, isLab: true };
+      const linhas = document.querySelectorAll('#receitaTbody .receita-row');
+      if (linhas.length === 0) return null;
+      let anteriorFinalizada = true;
+      for (let i = 0; i < linhas.length; i++) {
+        const tr = linhas[i];
+        const isCQ = tr.getAttribute('data-iscq') === 'S';
+        const st = (tr.querySelector('.inp-status')?.innerText || '').trim();
+        if (anteriorFinalizada && isCQ && st !== 'Finalizado') {
+          return { seq: tr.getAttribute('data-seq') || (RECEITA_ETAPAS[i]?.seq || 'CQ'), index: i, etapa: RECEITA_ETAPAS[i] };
+        }
+        if (st !== 'Finalizado') anteriorFinalizada = false;
+      }
+      return null;
+    }
+
     async function atualizarStatusCQLeve(exibirFeedback = false) {
       if (!currentOP) return;
+      sincronizarDOMParaReceitaEtapas();
       try {
         const { resp, data } = await fetchJsonProtheus(`${API_BASE}/cq_status?op=${encodeURIComponent(currentOP)}`, { headers: reqHeaders });
         if (!resp.ok || data.status !== 'OK' || !data.etapas) return;
@@ -1891,27 +1964,80 @@
           if (!isEtapaCQ(et)) return;
           const info = data.etapas[String(et.seq || '').toUpperCase()];
           if (!info) return;
-          if (!et.cqLiberado && info.liberado) liberou = true;
-          et.cqLiberado = !!info.liberado; et.cqReprovado = !!info.reprovado;
-          et.cqStatus = info.statusCQ || 'AGUARDANDO'; et.cqLaudo = info.laudo || '';
-          et.cqAjusteAtivo = info.ajusteAtivo || null; et.cqHistorico = info.historico || [];
+
+          const eraLib = !!et.cqLiberado;
+          const eraRep = !!et.cqReprovado;
+          const stAnt  = et.cqStatus || '';
+          const ldoAnt = et.cqLaudo || '';
+          const rodAnt = et.cqRodada || '';
+          const ajuAnt = JSON.stringify(et.cqAjusteAtivo || null);
+          const hstAnt = JSON.stringify(et.cqHistorico || []);
+
+          if (!eraLib && info.liberado) liberou = true;
+          et.cqLiberado = !!info.liberado;
+          et.cqReprovado = !!info.reprovado;
+          et.cqStatus = info.statusCQ || 'AGUARDANDO';
+          et.cqLaudo = info.laudo || '';
+          et.cqDescLaudo = info.descLaudo || '';
+          et.cqRodada = info.rodada || '';
+          et.cqAjusteAtivo = info.ajusteAtivo || null;
+          et.cqHistorico = info.historico || [];
           et.status = et.cqLiberado ? 'Finalizado' : (et.cqStatus === 'AJUSTE' ? 'Ajuste CQ' : (et.cqReprovado ? 'Reprovado CQ' : 'Aguardando CQ'));
-          mudou = true;
+
+          const houveMudancaEtapa = (
+            eraLib !== et.cqLiberado ||
+            eraRep !== et.cqReprovado ||
+            stAnt !== et.cqStatus ||
+            ldoAnt !== et.cqLaudo ||
+            rodAnt !== et.cqRodada ||
+            ajuAnt !== JSON.stringify(et.cqAjusteAtivo || null) ||
+            hstAnt !== JSON.stringify(et.cqHistorico || [])
+          );
+
+          if (houveMudancaEtapa) {
+            mudou = true;
+            // Atualiza cirurgicamente apenas a linha da etapa CQ no DOM, preservando 100% dos inputs das demais etapas
+            const trCQ = document.querySelector(`#receitaTbody tr[data-index="${idx}"]`);
+            if (trCQ) {
+              trCQ.classList.remove('cq-liberado', 'cq-ajuste', 'cq-reprovado');
+              if (et.cqLiberado) trCQ.classList.add('cq-liberado');
+              else if (et.cqReprovado) trCQ.classList.add('cq-reprovado');
+              else if (et.cqStatus === 'AJUSTE') trCQ.classList.add('cq-ajuste');
+
+              const cell = trCQ.querySelector('.cq-panel-cell');
+              if (cell) {
+                cell.innerHTML = `<div style="font-weight: 800; color: #0f172a; margin-bottom: 6px;">🛡️ ${escaparHtml(et.desc || 'CONTROLE DE QUALIDADE')}</div>${montarHtmlPainelCQ(et, idx)}`;
+              }
+              const badge = trCQ.querySelector('.inp-status');
+              if (badge) {
+                const badgeCls = et.cqLiberado ? 'badge-green' : (et.cqStatus === 'AJUSTE' || et.cqReprovado ? 'badge-high' : 'badge-cq');
+                badge.className = `badge-status ${badgeCls} inp-status`;
+                badge.textContent = et.status;
+              }
+            }
+          }
         });
-        if (mudou) renderizarTabelaReceita();
+        if (mudou) atualizarEstadoBloqueioLinhasReceita();
         if (exibirFeedback) {
-          mostrarAlerta(liberou ? "SEGUIR PROCESSO — Qualidade liberada no Módulo 25!" : "A inspeção ainda aguarda liberação da Qualidade.", liberou ? "success" : "error");
+          const aindaPend = existeEtapaCQPendente();
+          if (liberou || !aindaPend) {
+            mostrarAlerta("SEGUIR PROCESSO — Qualidade liberada no Módulo 25! As próximas etapas da receita estão liberadas.", "success", "✓ Qualidade Liberada");
+          } else {
+            mostrarAlerta("A inspeção ainda aguarda liberação da Qualidade no Módulo 25.", "error", "🔒 Aguardando Qualidade");
+          }
         }
       } catch (e) {}
     }
 
     async function confirmarAplicacaoAjusteCQ(idx, seqCQ, rodada) {
       const qtd = parseNumBR(document.getElementById(`inpQtdAjuste_${idx}`).value);
+      const inpLoteEl = document.getElementById(`inpLoteAjuste_${idx}`);
+      const loteInf = inpLoteEl ? inpLoteEl.value.trim() : '';
       if (isNaN(qtd) || qtd <= 0) { mostrarAlerta("Informe quantidade > 0.", "error"); return; }
       try {
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/cq_aplicar_ajuste`, {
           method: 'POST', headers: reqHeaders,
-          body: JSON.stringify({ op: currentOP, seq: seqCQ, rodada, qtdAplicada: qtd, operador: USUARIO_LOGADO })
+          body: JSON.stringify({ op: currentOP, seq: seqCQ, rodada, qtdAplicada: qtd, lote: loteInf, operador: USUARIO_LOGADO })
         });
         if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
         await atualizarStatusCQLeve(false);
@@ -1935,14 +2061,33 @@
 
     function atualizarEstadoBloqueioLinhasReceita() {
       const linhas = document.querySelectorAll('#receitaTbody .receita-row');
-      let anteriorFinalizada = !TRAVA_LAB_AVULSA, etapaCQBloqueando = null, todasFinalizadas = linhas.length > 0 && !TRAVA_LAB_AVULSA;
+      let anteriorFinalizada = !TRAVA_LAB_AVULSA, etapaCQBloqueando = null, idxCQBloqueando = -1, todasFinalizadas = linhas.length > 0 && !TRAVA_LAB_AVULSA;
 
       linhas.forEach((tr, idx) => {
         const isCQ = tr.getAttribute('data-iscq') === 'S';
         const st = tr.querySelector('.inp-status').innerText.trim();
         tr.classList.toggle('row-locked', !(idx === 0 && !TRAVA_LAB_AVULSA) && !anteriorFinalizada);
-        if (anteriorFinalizada && isCQ && st !== "Finalizado" && !etapaCQBloqueando) etapaCQBloqueando = RECEITA_ETAPAS[idx];
+        if (anteriorFinalizada && isCQ && st !== "Finalizado" && !etapaCQBloqueando) {
+          etapaCQBloqueando = RECEITA_ETAPAS[idx];
+          idxCQBloqueando = idx;
+        }
         if (st !== "Finalizado") { anteriorFinalizada = false; todasFinalizadas = false; }
+      });
+
+      const emEsperaCQ = !!(TRAVA_LAB_AVULSA || etapaCQBloqueando);
+
+      // Trava efetivamente todos os inputs/botões de etapas normais bloqueadas ou enquanto a OP aguarda inspeção CQ
+      linhas.forEach((tr, idx) => {
+        const isCQ = tr.getAttribute('data-iscq') === 'S';
+        if (isCQ) return;
+        const linhaTravadaSeq = tr.classList.contains('row-locked');
+        const congeladaPorCQ = emEsperaCQ && (TRAVA_LAB_AVULSA || idx !== idxCQBloqueando);
+        const desabilitar = linhaTravadaSeq || congeladaPorCQ;
+
+        tr.classList.toggle('row-cq-frozen', !linhaTravadaSeq && congeladaPorCQ);
+        tr.querySelectorAll('input:not(.rec-total), button, select, textarea').forEach(el => {
+          el.disabled = desabilitar;
+        });
       });
 
       const bannerCQ = document.getElementById('cqWaitBanner');
@@ -1955,7 +2100,7 @@
           bannerCQ.style.display = 'flex';
           bannerCQ.className = etapaCQBloqueando.cqStatus === 'AJUSTE' ? 'cq-wait-banner cq-ajuste' : 'cq-wait-banner';
           document.getElementById('cqWaitTitulo').textContent = `🔒 ETAPA ${etapaCQBloqueando.seq}: AGUARDANDO LIBERAÇÃO DA QUALIDADE`;
-          document.getElementById('cqWaitTexto').textContent = `Todas as etapas seguintes permanecem bloqueadas até a liberação (SEGUIR PROCESSO).`;
+          document.getElementById('cqWaitTexto').textContent = `Os valores apontados e as etapas seguintes permanecem bloqueados até a liberação da inspeção (SEGUIR PROCESSO).`;
         } else {
           bannerCQ.style.display = 'none';
         }
@@ -1966,6 +2111,12 @@
     }
 
     function aoFocarCampoReceita(evt, index) {
+      const bloqueioCQ = obterEtapaCQBloqueandoAtiva();
+      if (bloqueioCQ) {
+        evt.target.blur();
+        mostrarAlerta(`OP aguardando liberação da Qualidade (${bloqueioCQ.seq}). Os valores não podem ser alterados até a liberação da inspeção.`, "error", "🔒 OP Aguardando Inspeção CQ");
+        return false;
+      }
       const validacao = validarEtapaAnteriorConcluida(index);
       if (!validacao.ok) {
         evt.target.blur();
@@ -1977,6 +2128,26 @@
     }
 
     function selecionarLinhaReceita(index, iniciouDigitacao = false, silencioso = false) {
+      const etapaTentada = RECEITA_ETAPAS[index];
+      if (!etapaTentada) return;
+
+      if (!silencioso && index > 0 && !isEtapaCQ(etapaTentada)) {
+        const validacao = validarEtapaAnteriorConcluida(index);
+        if (!validacao.ok) {
+          mostrarAlerta(
+            validacao.isCQ
+              ? `Para avançar para a Etapa ${etapaTentada.seq}, aguarde a liberação da Qualidade na etapa ${validacao.seqPendente} (Módulo 25).`
+              : `Conclua primeiro o apontamento da Etapa ${validacao.seqPendente} (Status: Finalizado) antes de avançar para a Etapa ${etapaTentada.seq}.`,
+            "error",
+            validacao.isCQ ? "🔒 Aguardando Liberação da Qualidade" : "⚠️ Etapa Anterior Pendente"
+          );
+          index = validacao.indexPendente;
+        }
+      }
+
+      const mudouEtapa = (index !== IDX_ETAPA_FOCO_ATUAL);
+      IDX_ETAPA_FOCO_ATUAL = index;
+
       const etapaFoco = RECEITA_ETAPAS[index];
       if (!etapaFoco) return;
       document.querySelectorAll('#receitaTbody .receita-row').forEach(r => r.classList.remove('selected-row'));
@@ -1984,9 +2155,42 @@
       if (row) row.classList.add('selected-row');
       document.getElementById('lblEtapaSelecionada').textContent = `Etapa ${etapaFoco.seq} - ${etapaFoco.desc}`;
       atualizarEPIsDaSequencia(etapaFoco);
+
+      const banner = document.getElementById('receitaAlertBanner');
+      const tituloBanner = document.getElementById('receitaAlertTitulo');
+      const textoBanner = document.getElementById('receitaAlertTexto');
+      const textoAlerta = String(etapaFoco.alert || '').trim();
+
+      if (textoAlerta !== '') {
+        if (tituloBanner) tituloBanner.textContent = `ATENÇÃO CRÍTICA DA ETAPA ${etapaFoco.seq} - ${etapaFoco.desc}`;
+        if (textoBanner) textoBanner.textContent = textoAlerta;
+        if (banner) banner.style.display = 'flex';
+
+        if (!silencioso && mudouEtapa) {
+          mostrarAlerta(textoAlerta, 'error', `⚠️ ALERTA DA ETAPA ${etapaFoco.seq} — ${etapaFoco.desc}`);
+        }
+      } else {
+        if (banner) banner.style.display = 'none';
+      }
+    }
+
+    function verificarNotificacaoAutomaticaCQ(indexFinalizado) {
+      sincronizarDOMParaReceitaEtapas();
+      const prox = RECEITA_ETAPAS[indexFinalizado + 1];
+      if (prox && isEtapaCQ(prox) && !prox.cqLiberado) {
+        salvarReceitaEmTela(true).then(() => {
+          atualizarStatusCQLeve(false);
+        });
+      }
     }
 
     function calcularTempoTotalLinha(inputEl, index) {
+      const bloqueioCQ = obterEtapaCQBloqueandoAtiva();
+      if (bloqueioCQ) {
+        inputEl.blur();
+        mostrarAlerta(`OP aguardando liberação da Qualidade (${bloqueioCQ.seq}). Os valores não podem ser alterados até a liberação.`, "error", "🔒 OP Aguardando Inspeção CQ");
+        return;
+      }
       const tr = inputEl.closest('tr');
       const dtIni = tr.querySelector('.inp-dtini').value || hojeISO();
       const dtFim = tr.querySelector('.inp-dtfim').value || dtIni;
@@ -1994,9 +2198,17 @@
       const hrFim = tr.querySelector('.inp-hrfim').value;
       const inpTotal = tr.querySelector('.inp-total');
       const badge = tr.querySelector('.inp-status');
+      const et = RECEITA_ETAPAS[index] || {};
+      const eraFinalizado = (badge.innerText.trim() === "Finalizado");
 
-      if (hrIni && !hrFim && badge.innerText.trim() !== "Finalizado") {
+      et.dtIni = dtIni;
+      et.dtFim = dtFim;
+      et.hrIni = hrIni;
+      et.hrFim = hrFim;
+
+      if (hrIni && !hrFim && !eraFinalizado) {
         badge.className = "badge-status badge-run inp-status"; badge.innerText = "Em Curso";
+        et.status = "Em Curso";
       }
       if (hrIni && hrFim) {
         const d1 = new Date(`${dtIni}T${hrIni}:00`), d2 = new Date(`${dtFim}T${hrFim}:00`);
@@ -2005,19 +2217,50 @@
         const hh = String(Math.floor(diffMin / 60)).padStart(2, '0');
         const mm = String(diffMin % 60).padStart(2, '0');
         inpTotal.value = `${hh}:${mm}`;
+        et.total = `${hh}:${mm}`;
         badge.className = "badge-status badge-ok inp-status"; badge.innerText = "Finalizado";
+        et.status = "Finalizado";
       }
       atualizarEstadoBloqueioLinhasReceita();
+      if (!eraFinalizado && badge.innerText.trim() === "Finalizado") {
+        verificarNotificacaoAutomaticaCQ(index);
+      }
     }
 
     function alternarStatusEtapa(evt, badgeEl, index) {
       evt.stopPropagation();
       if (isEtapaCQ(RECEITA_ETAPAS[index])) { atualizarStatusCQLeve(true); return; }
+
+      const bloqueioCQ = obterEtapaCQBloqueandoAtiva();
+      if (bloqueioCQ) {
+        mostrarAlerta(`OP aguardando liberação da Qualidade (${bloqueioCQ.seq}). Os status e valores das etapas não podem ser alterados até a liberação.`, "error", "🔒 OP Aguardando Inspeção CQ");
+        return;
+      }
+
+      const validacao = validarEtapaAnteriorConcluida(index);
+      if (!validacao.ok) {
+        mostrarAlerta(validacao.isCQ ? "Processo travado aguardando Qualidade / Laboratório." : `Conclua primeiro a Etapa ${validacao.seqPendente}.`, "error");
+        return;
+      }
+
+      selecionarLinhaReceita(index, false, false);
+      const et = RECEITA_ETAPAS[index] || {};
       const atual = badgeEl.innerText.trim();
-      if (atual === "Pendente") { badgeEl.className = "badge-status badge-run inp-status"; badgeEl.innerText = "Em Curso"; }
-      else if (atual === "Em Curso") { badgeEl.className = "badge-status badge-ok inp-status"; badgeEl.innerText = "Finalizado"; }
-      else { badgeEl.className = "badge-status badge-wait inp-status"; badgeEl.innerText = "Pendente"; }
+      if (atual === "Pendente") {
+        badgeEl.className = "badge-status badge-run inp-status"; badgeEl.innerText = "Em Curso";
+        et.status = "Em Curso";
+      } else if (atual === "Em Curso") {
+        badgeEl.className = "badge-status badge-ok inp-status"; badgeEl.innerText = "Finalizado";
+        et.status = "Finalizado";
+      } else {
+        const temAlerta = (et.alert && String(et.alert).trim() !== '');
+        badgeEl.className = `badge-status ${temAlerta ? 'badge-high' : 'badge-wait'} inp-status`; badgeEl.innerText = "Pendente";
+        et.status = "Pendente";
+      }
       atualizarEstadoBloqueioLinhasReceita();
+      if (et.status === "Finalizado") {
+        verificarNotificacaoAutomaticaCQ(index);
+      }
     }
 
     // ========================================================================
@@ -2026,6 +2269,7 @@
     async function salvarReceitaEmTela(silencioso = false) {
       const linhas = document.querySelectorAll('#receitaTbody .receita-row');
       if (linhas.length === 0) return;
+      sincronizarDOMParaReceitaEtapas();
       const etapasPayload = [];
       let encontrouNaoFinalizada = false;
 
@@ -2066,6 +2310,7 @@
           body: JSON.stringify({ op: currentOP, operador: USUARIO_LOGADO, etapas: etapasPayload })
         });
         if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
+        await atualizarStatusCQLeve(false);
         if (silencioso) return;
         if (!encontrouNaoFinalizada) {
           mostrarAlerta("Receita 100% concluída! Deseja abrir o fechamento da OP agora?", "success", "🏁 Receita Concluída", () => abrirModalEncerramentoOP(), "Apenas Salvar", null, "✓ Fechar OP");
@@ -2520,6 +2765,11 @@
       document.getElementById('containerVazaoStatus').style.display = idAba === 'aba-vazoes' ? 'block' : 'none';
       document.getElementById('btnSalvarVazoesFooter').style.display = (idAba === 'aba-vazoes' && VAZOES_DADOS && VAZOES_DADOS.blocos && VAZOES_DADOS.blocos.length > 0) ? 'inline-flex' : 'none';
       atualizarEstadoBloqueioLinhasReceita();
+      if (idAba === 'aba-receita' && RECEITA_ETAPAS.length > 0) {
+        const idxAbrir = (IDX_ETAPA_FOCO_ATUAL >= 0 && IDX_ETAPA_FOCO_ATUAL < RECEITA_ETAPAS.length) ? IDX_ETAPA_FOCO_ATUAL : 0;
+        IDX_ETAPA_FOCO_ATUAL = -1; // Força avaliação/exibição do popup de alerta da etapa em foco ao entrar na aba Receita
+        selecionarLinhaReceita(idxAbrir, false, false);
+      }
     }
 
     function toggleCheck(btn, type) {

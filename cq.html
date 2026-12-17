@@ -483,9 +483,15 @@
           Selecione uma matéria-prima para visualizar Lote, Armazém e Endereço WMS.
         </div>
 
-        <div class="field-box">
-          <label>Quantidade para Ajuste (KG) *</label>
-          <input type="number" step="0.001" min="0.001" id="inpQtdSolAjuste" class="inp-cq" style="text-align:right;" placeholder="Ex: 2.500">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="field-box">
+            <label>Lote da Matéria-Prima (D3_LOTECTL)</label>
+            <input type="text" id="inpLoteMpAjuste" class="inp-cq" maxlength="20" placeholder="Automático do empenho OP">
+          </div>
+          <div class="field-box">
+            <label>Quantidade para Ajuste (KG) *</label>
+            <input type="number" step="0.001" min="0.001" id="inpQtdSolAjuste" class="inp-cq" style="text-align:right;" placeholder="Ex: 2.500">
+          </div>
         </div>
 
         <div class="field-box">
@@ -893,6 +899,8 @@
       if (!mp) return;
 
       const stEmp = mp.atendido ? '✓ Empenhado 100% no destino' : '⚠️ Empenho com pendência na SZ5';
+      const inpLote = document.getElementById('inpLoteMpAjuste');
+      if (inpLote) inpLote.value = (mp.lote || '').trim();
       document.getElementById('lblDetalheMpAjuste').innerHTML =
         `<strong>Lote Rastreável:</strong> ${escaparHtml(mp.lote || 'Sem lote')} &nbsp;|&nbsp; ` +
         `<strong>Armazém:</strong> ${escaparHtml(mp.local || '-')} &nbsp;|&nbsp; ` +
@@ -909,6 +917,8 @@
       if (!ITEM_AJUSTE_ATUAL) return;
       const idx = parseInt(document.getElementById('selMpAjuste').value || '0', 10);
       const mp = ITEM_AJUSTE_ATUAL.mps[idx];
+      const loteDig = (document.getElementById('inpLoteMpAjuste')?.value || '').trim();
+      const loteEnv = loteDig || (mp && mp.lote ? String(mp.lote).trim() : '');
       const qtd = parseFloat(String(document.getElementById('inpQtdSolAjuste').value || '').replace(',', '.'));
       const obs = (document.getElementById('txtObsAjuste').value || '').trim();
 
@@ -935,7 +945,7 @@
             seq: ITEM_AJUSTE_ATUAL.seq,
             produtoMp: mp.produto,
             local: mp.local || '',
-            lote: mp.lote || '',
+            lote: loteEnv,
             ender: mp.ender || '',
             qtdSolicitada: qtd,
             obs: obs,
