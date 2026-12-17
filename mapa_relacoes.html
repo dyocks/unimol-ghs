@@ -238,6 +238,7 @@
   <button id="btn-reset" class="secondary">Centralizar</button>
   <button id="btn-organize-layout" class="secondary" title="Reorganiza automaticamente os cards em fluxo limpo sem sobreposicao e grava">Organizar Fluxo</button>
   <button id="btn-reset-layout" class="secondary" title="Limpa as posicoes salvas deste documento">Resetar Layout</button>
+  <button id="btn-close-map" class="secondary" title="Fecha o Mapa de Relacionamento e retorna para a tela anterior">Fechar</button>
   <span id="status-bar">Pronto</span>
 </header>
 
@@ -963,8 +964,14 @@
     detBody.innerHTML = html;
     const btnXml   = document.getElementById("btn-download-xml");
     const btnDanfe = document.getElementById("btn-download-danfe");
+    const stUpper  = (node.status || "").toUpperCase();
+    const isRejIni = ["REJEITADA", "ERRO", "ERRO_TRANSMISSAO", "PENDENTE"].includes(stUpper);
     btnXml.style.display   = (node.tipo === "NF_ENT" || node.tipo === "NF_SAI") ? "block" : "none";
     btnDanfe.style.display = (node.tipo === "NF_SAI") ? "block" : "none";
+    btnDanfe.disabled      = isRejIni;
+    btnDanfe.style.opacity = isRejIni ? "0.45" : "1";
+    btnDanfe.style.cursor  = isRejIni ? "not-allowed" : "pointer";
+    btnDanfe.title         = isRejIni ? "DANFE PDF disponivel apenas para NF-e autorizada (cStat 100)" : "";
     detailPanel.classList.add("open");
 
     if (node.tipo === "RESULTADO_QIE" || node.tipo === "RESULTADO_QIP") {
@@ -984,6 +991,13 @@
       const tr  = det.transmissao;
       if (tr) {
         const dtHr = [tr.dataAuth, tr.horaAuth].filter(Boolean).join(" ");
+        const nfAutorizada = (tr.cStat === "100") || (!!tr.protocolo && (!tr.cStat || tr.cStat === "100"));
+        if (node.tipo === "NF_SAI") {
+          btnDanfe.disabled      = !nfAutorizada;
+          btnDanfe.style.opacity = nfAutorizada ? "1" : "0.45";
+          btnDanfe.style.cursor  = nfAutorizada ? "pointer" : "not-allowed";
+          btnDanfe.title         = nfAutorizada ? "" : "DANFE PDF indisponivel: NF-e com erro ou nao autorizada na SEFAZ";
+        }
         let sec = `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-weight:700;font-size:12px;color:#0f172a;">Retorno da Transmissao (SEFAZ)</div>`;
         sec += `<div class="detail-kv"><span class="k">cStat / Codigo</span><span class="v">${tr.cStat || "-"}</span></div>`;
         sec += `<div class="detail-kv"><span class="k">Retorno SEFAZ</span><span class="v">${tr.motivo || (tr.chave ? "Chave registrada" : "Aguardando transmissao")}</span></div>`;
@@ -1045,6 +1059,13 @@
   });
   document.getElementById("btn-organize-layout").addEventListener("click", organizeAndSaveLayout);
   document.getElementById("btn-reset-layout").addEventListener("click", clearLayout);
+  document.getElementById("btn-close-map").addEventListener("click", () => {
+    if (twebReady && typeof twebchannel !== "undefined") {
+      twebchannel.jsToAdvpl("CLOSE_MAP", "{}");
+    } else {
+      window.close();
+    }
+  });
   document.getElementById("btn-close-det").addEventListener("click", () => {
     detailPanel.classList.remove("open");
   });
