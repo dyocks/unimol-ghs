@@ -235,6 +235,7 @@
   <input id="inp-serie" class="small" placeholder="Serie" />
   <button id="btn-buscar">Buscar</button>
   <button id="btn-reset" class="secondary">Centralizar</button>
+  <button id="btn-organize-layout" class="secondary" title="Reorganiza automaticamente os cards em fluxo limpo sem sobreposicao e grava">Organizar Fluxo</button>
   <button id="btn-reset-layout" class="secondary" title="Limpa as posicoes salvas deste documento">Resetar Layout</button>
   <span id="status-bar">Pronto</span>
 </header>
@@ -273,7 +274,11 @@
       <button id="btn-close-det" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;padding:4px 8px;cursor:pointer;font-weight:600;">X</button>
     </div>
     <div id="det-body"></div>
-    <button id="btn-open-protheus" style="background:#2563eb;color:#ffffff;border:none;border-radius:6px;padding:9px;font-weight:700;cursor:pointer;">Abrir no Protheus</button>
+    <div id="det-actions" style="display:flex; flex-direction:column; gap:8px;">
+      <button id="btn-download-xml" style="display:none;background:#0f766e;color:#ffffff;border:none;border-radius:6px;padding:9px;font-weight:700;cursor:pointer;">Download XML (NF-e)</button>
+      <button id="btn-download-danfe" style="display:none;background:#b91c1c;color:#ffffff;border:none;border-radius:6px;padding:9px;font-weight:700;cursor:pointer;">Download PDF (DANFE)</button>
+      <button id="btn-open-protheus" style="background:#2563eb;color:#ffffff;border:none;border-radius:6px;padding:9px;font-weight:700;cursor:pointer;">Abrir no Protheus</button>
+    </div>
   </aside>
 </div>
 
@@ -454,7 +459,7 @@
           if (state.pendingDetCallback) {
             const cb = state.pendingDetCallback;
             state.pendingDetCallback = null;
-            cb(data.itens || []);
+            cb(data);
           }
         } catch (e) {}
       }
@@ -524,10 +529,11 @@
     }
   }
 
-  function fetchEnsaios(node) {
+  function fetchDetalhes(node) {
     return new Promise(async (resolve) => {
-      if (node.tipo !== "RESULTADO_QIE" && node.tipo !== "RESULTADO_QIP") {
-        resolve([]);
+      const tiposComDet = ["RESULTADO_QIE", "RESULTADO_QIP", "NF_SAI", "NF_ENT"];
+      if (!tiposComDet.includes(node.tipo)) {
+        resolve({});
         return;
       }
 
@@ -541,11 +547,11 @@
       const url = `${state.restBase.replace(/\/$/, "")}/WSRELDOC/detalhes?${qs.toString()}`;
       try {
         const resp = await fetch(url, { headers: buildHeaders() });
-        if (!resp.ok) return resolve([]);
+        if (!resp.ok) return resolve({});
         const data = await resp.json();
-        resolve(data.itens || []);
+        resolve(data || {});
       } catch (e) {
-        resolve([]);
+        resolve({});
       }
     });
   }
@@ -554,27 +560,95 @@
   // LAYOUT AUTOMATICO EM COLUNAS + RESTAURACAO DO DRAG AND DROP
   // =========================================================================
   function computeLayout(ignoreSaved = false) {
-    const cols = {};
-    state.positions = {};
-
+    const nodeMap = new Map();
+    const outAdj = new Map();
+    const inDeg = new Map();
     state.nodes.forEach((n) => {
-      let col = COLUMN_ORDER[n.tipo] ?? 3;
-      if (n.tipo === "OP" && n.meta && n.meta.seqOp && n.meta.seqOp !== "001") {
-        col = 3;
-      }
-      if (n.tipo === "NF_ENT" && state.edges.some((e) => e.to === n.id && e.from.startsWith("OP_"))) {
-        col = 4;
-      }
-      if (!cols[col]) cols[col] = [];
-      cols[col].push(n);
+      nodeMap.set(n.id, n);
+      outAdj.set(n.id, []);
+      inDeg.set(n.id, 0);
     });
 
+    state.edges.forEach((e) => {
+      if (nodeMap.has(e.from) && nodeMap.has(e.to) && e.from !== e.to) {
+        outAdj.get(e.from).push(e.to);
+        inDeg.set(e.to, (inDeg.get(e.to) || 0) + 1);
+      }
+    });
+
+    // Atribui camadas (colunas) seguindo o fluxo real das arestas (longest path DAG-safe)
+    const level = {};
+    state.nodes.forEach((n) => {
+      level[n.id] = (inDeg.get(n.id) || 0) === 0 ? 0 : -1;
+    });
+    // Caso todos os nos tenham grau de entrada > 0 (ciclo), inicia pelo primeiro no
+    if (state.nodes.length > 0 && Object.values(level).every((v) => v < 0)) {
+      level[state.nodes[0].id] = 0;
+    }
+
+    const maxIter = Math.max(1, state.nodes.length);
+    for (let iter = 0; iter < maxIter; iter++) {
+      let changed = false;
+      state.edges.forEach((e) => {
+        if (!nodeMap.has(e.from) || !nodeMap.has(e.to) || e.from === e.to) return;
+        const lf = level[e.from];
+        if (lf >= 0 && lf + 1 > (level[e.to] ?? -1)) {
+          level[e.to] = Math.min(maxIter, lf + 1);
+          changed = true;
+        }
+      });
+      if (!changed) break;
+    }
+
+    state.nodes.forEach((n) => {
+      if ((level[n.id] ?? -1) < 0) {
+        level[n.id] = COLUMN_ORDER[n.tipo] ?? 0;
+      }
+    });
+
+    const cols = {};
+    state.nodes.forEach((n) => {
+      const c = level[n.id];
+      if (!cols[c]) cols[c] = [];
+      cols[c].push(n);
+    });
+
+    // Ordena cada coluna minimizando cruzamentos (baricentro dos pais na coluna anterior)
+    const inAdj = new Map();
+    state.nodes.forEach((n) => inAdj.set(n.id, []));
+    state.edges.forEach((e) => {
+      if (nodeMap.has(e.from) && nodeMap.has(e.to) && e.from !== e.to) {
+        inAdj.get(e.to).push(e.from);
+      }
+    });
+
+    const rowIndexMap = {};
     const colKeys = Object.keys(cols).map(Number).sort((a, b) => a - b);
+    colKeys.forEach((col) => {
+      cols[col].sort((a, b) => {
+        const pa = (inAdj.get(a.id) || []).filter((pid) => rowIndexMap[pid] !== undefined);
+        const pb = (inAdj.get(b.id) || []).filter((pid) => rowIndexMap[pid] !== undefined);
+        const avgA = pa.length ? pa.reduce((s, pid) => s + rowIndexMap[pid], 0) / pa.length : Number.MAX_SAFE_INTEGER;
+        const avgB = pb.length ? pb.reduce((s, pid) => s + rowIndexMap[pid], 0) / pb.length : Number.MAX_SAFE_INTEGER;
+        if (Math.abs(avgA - avgB) > 0.01) return avgA - avgB;
+        const ta = COLUMN_ORDER[a.tipo] ?? 99;
+        const tb = COLUMN_ORDER[b.tipo] ?? 99;
+        if (ta !== tb) return ta - tb;
+        return String(a.id).localeCompare(String(b.id));
+      });
+      cols[col].forEach((n, idx) => {
+        rowIndexMap[n.id] = idx;
+      });
+    });
+
+    state.positions = {};
+    const COL_STEP = 340;
+    const ROW_STEP = 175;
     colKeys.forEach((col, colIdx) => {
       cols[col].forEach((n, rowIdx) => {
         state.positions[n.id] = {
-          x: 60 + colIdx * 315,
-          y: 60 + rowIdx * 155
+          x: 60 + colIdx * COL_STEP,
+          y: 60 + rowIdx * ROW_STEP
         };
       });
     });
@@ -585,20 +659,42 @@
     if (!saved || !saved.positions) return false;
 
     let applied = false;
+    const occupied = [];
     state.nodes.forEach((n) => {
       const p = saved.positions[n.id];
       if (p && typeof p.x === "number" && typeof p.y === "number") {
         state.positions[n.id] = { x: p.x, y: p.y };
+        occupied.push({ x: p.x, y: p.y });
         applied = true;
       }
     });
 
+    // Evita que nos novos (ainda nao salvos) caiam exatamente em cima de cards ja salvos
     if (applied) {
+      state.nodes.forEach((n) => {
+        if (saved.positions[n.id]) return;
+        const pos = state.positions[n.id];
+        while (occupied.some((o) => Math.abs(o.x - pos.x) < 260 && Math.abs(o.y - pos.y) < 150)) {
+          pos.y += ROW_STEP;
+        }
+        occupied.push({ x: pos.x, y: pos.y });
+      });
       if (typeof saved.panX === "number") state.panX = saved.panX;
       if (typeof saved.panY === "number") state.panY = saved.panY;
       if (typeof saved.scale === "number") state.scale = saved.scale;
     }
     return applied;
+  }
+
+  function organizeAndSaveLayout() {
+    if (state.nodes.length === 0) return;
+    computeLayout(true);
+    state.scale = 0.85;
+    state.panX = 30;
+    state.panY = 30;
+    renderGraph();
+    saveLayout(true);
+    statusBar.textContent = `${state.nodes.length} no(s) | ${state.edges.length} vinculo(s) • Fluxograma organizado e salvo`;
   }
 
   function statusClass(st) {
@@ -738,10 +834,15 @@
     }
 
     detBody.innerHTML = html;
+    const btnXml   = document.getElementById("btn-download-xml");
+    const btnDanfe = document.getElementById("btn-download-danfe");
+    btnXml.style.display   = (node.tipo === "NF_ENT" || node.tipo === "NF_SAI") ? "block" : "none";
+    btnDanfe.style.display = (node.tipo === "NF_SAI") ? "block" : "none";
     detailPanel.classList.add("open");
 
     if (node.tipo === "RESULTADO_QIE" || node.tipo === "RESULTADO_QIP") {
-      const itens = await fetchEnsaios(node);
+      const det = await fetchDetalhes(node);
+      const itens = det.itens || [];
       if (itens.length > 0) {
         let tbl = `<div style="margin-top:8px;font-weight:700;font-size:12px;color:#0f172a;">Ensaios Medidos (${itens.length})</div>`;
         tbl += `<table class="ensaios"><thead><tr><th>Ensaio</th><th>Resultado</th><th>Data</th></tr></thead><tbody>`;
@@ -750,6 +851,22 @@
         });
         tbl += `</tbody></table>`;
         detBody.innerHTML += tbl;
+      }
+    } else if (node.tipo === "NF_SAI" || node.tipo === "NF_ENT") {
+      const det = await fetchDetalhes(node);
+      const tr  = det.transmissao;
+      if (tr) {
+        const dtHr = [tr.dataAuth, tr.horaAuth].filter(Boolean).join(" ");
+        let sec = `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-weight:700;font-size:12px;color:#0f172a;">Retorno da Transmissao (SEFAZ)</div>`;
+        sec += `<div class="detail-kv"><span class="k">cStat / Codigo</span><span class="v">${tr.cStat || "-"}</span></div>`;
+        sec += `<div class="detail-kv"><span class="k">Retorno SEFAZ</span><span class="v">${tr.motivo || (tr.chave ? "Chave registrada" : "Aguardando transmissao")}</span></div>`;
+        sec += `<div class="detail-kv"><span class="k">Protocolo</span><span class="v">${tr.protocolo || "-"}</span></div>`;
+        sec += `<div class="detail-kv"><span class="k">Autorizacao</span><span class="v">${dtHr || "-"}</span></div>`;
+        if (tr.statusFimp) {
+          sec += `<div class="detail-kv"><span class="k">Status F2_FIMP</span><span class="v">${tr.statusFimp}</span></div>`;
+        }
+        sec += `<div class="detail-kv"><span class="k">Chave NF-e</span><span class="v" style="word-break:break-all;font-size:11px;">${tr.chave || "-"}</span></div>`;
+        detBody.innerHTML += sec;
       }
     }
   }
@@ -799,12 +916,31 @@
     state.scale = 1; state.panX = 40; state.panY = 40; applyTransform();
     saveLayout(false);
   });
+  document.getElementById("btn-organize-layout").addEventListener("click", organizeAndSaveLayout);
   document.getElementById("btn-reset-layout").addEventListener("click", clearLayout);
   document.getElementById("btn-close-det").addEventListener("click", () => {
     detailPanel.classList.remove("open");
   });
   document.getElementById("btn-open-protheus").addEventListener("click", () => {
     openInProtheus(state.selectedNode);
+  });
+  document.getElementById("btn-download-xml").addEventListener("click", () => {
+    const n = state.selectedNode;
+    if (!n || (n.tipo !== "NF_ENT" && n.tipo !== "NF_SAI")) return;
+    if (twebReady && typeof twebchannel !== "undefined") {
+      twebchannel.jsToAdvpl("DOWNLOAD_XML", JSON.stringify({ tipo: n.tipo, filial: n.filial, recno: n.recno }));
+    } else {
+      alert("Download de XML disponivel ao abrir o Mapa de Relacionamento dentro do Protheus.");
+    }
+  });
+  document.getElementById("btn-download-danfe").addEventListener("click", () => {
+    const n = state.selectedNode;
+    if (!n || n.tipo !== "NF_SAI") return;
+    if (twebReady && typeof twebchannel !== "undefined") {
+      twebchannel.jsToAdvpl("DOWNLOAD_DANFE", JSON.stringify({ tipo: n.tipo, filial: n.filial, recno: n.recno }));
+    } else {
+      alert("Download da DANFE PDF disponivel ao abrir o Mapa de Relacionamento dentro do Protheus.");
+    }
   });
 
   if (params.get("filial")) document.getElementById("inp-filial").value = params.get("filial");
