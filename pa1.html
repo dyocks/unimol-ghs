@@ -2754,8 +2754,45 @@
         mostrarAlerta(res.mensagem, "success", "✓ OP Encerrada com Sucesso", () => { window.location.href = "comigo.html"; });
       } catch (e) {
         btnConf.disabled = false; btnConf.innerHTML = txtOrig;
-        mostrarAlerta("Erro ao encerrar OP:\n" + e.message, "error", "⚠️ Falha no Encerramento");
+        const msgFormatada = formatarErroEncerramentoOP(e.message);
+        if (typeof window.mostrarPopupVermelho === 'function') {
+          window.mostrarPopupVermelho('Falha no Encerramento da OP', msgFormatada);
+        } else {
+          mostrarAlerta(msgFormatada, "error", "⚠️ Falha no Encerramento");
+        }
       }
+    }
+
+    function formatarErroEncerramentoOP(rawMsg) {
+      const txt = String(rawMsg || '').replace(/\r/g, '').trim();
+      const linhas = txt.split('\n').map(l => l.trim()).filter(Boolean);
+      const cabecalho = linhas.find(l => l.toLowerCase().includes('falha no apontamento')) || 'Falha ao encerrar a OP.';
+
+      // Detecta erro de saldo/lote (MA240NEGAT / MA240NEGLT)
+      if (/MA240NEG(AT|LT)|saldos por lote suficientes|quantidade suficiente em estoque/i.test(txt)) {
+        const mItem = txt.match(/(\d{3}\.\d{2}\.\d{6}\.\d{2}\.\d\.\d{1,4}|\S+)\s+(\d{2})\s+(-?\d[\d.,]*)\s+(Dif\.[^\n]+)/i);
+        const partes = [
+          cabecalho,
+          '',
+          'Motivo: Saldo insuficiente em estoque / lote no armazém.'
+        ];
+        if (mItem) {
+          partes.push(
+            '',
+            `Produto: ${mItem[1]}`,
+            `Armazém: ${mItem[2]}`,
+            `Saldo / Diferença: ${mItem[3]}`,
+            `Ocorrência: ${mItem[4].replace(/Tabela\s+SH6.*$/i, '').trim()}`
+          );
+        }
+        partes.push('', 'Ação: Regularize o saldo ou o lote no armazém indicado antes de encerrar a OP.');
+        return partes.join('\n');
+      }
+
+      // Outros erros: remove excesso de traços e organiza por linha
+      return linhas
+        .filter(l => !/^-{5,}$/.test(l))
+        .join('\n\n');
     }
 
     // ========================================================================
