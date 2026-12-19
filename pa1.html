@@ -2749,12 +2749,16 @@
           })
         });
         btnConf.disabled = false; btnConf.innerHTML = txtOrig;
-        if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\n${res.detalhe}` : res.mensagem);
+        if (res.status !== 'OK') {
+          const err = new Error(res.detalhe ? `${res.mensagem}\n\n${res.detalhe}` : res.mensagem);
+          err.resData = res;
+          throw err;
+        }
         fecharModalEncerramentoOP();
         mostrarAlerta(res.mensagem, "success", "✓ OP Encerrada com Sucesso", () => { window.location.href = "comigo.html"; });
       } catch (e) {
         btnConf.disabled = false; btnConf.innerHTML = txtOrig;
-        const msgFormatada = formatarErroEncerramentoOP(e.message);
+        const msgFormatada = formatarErroEncerramentoOP(e.message, e.resData);
         if (typeof window.mostrarPopupVermelho === 'function') {
           window.mostrarPopupVermelho('Falha no Encerramento da OP', msgFormatada);
         } else {
@@ -2763,12 +2767,32 @@
       }
     }
 
-    function formatarErroEncerramentoOP(rawMsg) {
+    function formatarErroEncerramentoOP(rawMsg, resData) {
       const txt = String(rawMsg || '').replace(/\r/g, '').trim();
       const linhas = txt.split('\n').map(l => l.trim()).filter(Boolean);
       const cabecalho = linhas.find(l => l.toLowerCase().includes('falha no apontamento')) || 'Falha ao encerrar a OP.';
+      const itensSemSaldo = (resData && Array.isArray(resData.itensSemSaldo)) ? resData.itensSemSaldo : [];
 
-      // Detecta erro de saldo/lote (MA240NEGAT / MA240NEGLT)
+      // Se o backend retornou os itens completos diretamente da SD4/SB2/SB8
+      if (itensSemSaldo.length > 0) {
+        const partes = [
+          cabecalho,
+          '',
+          'Motivo: Saldo insuficiente em estoque / lote no armazém.'
+        ];
+        itensSemSaldo.forEach(it => {
+          partes.push(
+            '',
+            `Produto: ${it.produto}${it.desc ? ' - ' + it.desc : ''}`,
+            `Armazém: ${it.armazem}${it.lote ? ' | Lote: ' + it.lote : ''}`,
+            `Necessário: ${Number(it.necessario || 0).toFixed(4)} | Disponível: ${Number(it.disponivel || 0).toFixed(4)} | Falta: ${Number(it.falta || 0).toFixed(4)}`
+          );
+        });
+        partes.push('', 'Ação: Regularize o saldo ou o lote no armazém indicado antes de encerrar a OP.');
+        return partes.join('\n');
+      }
+
+      // Detecta erro de saldo/lote (MA240NEGAT / MA240NEGLT) no texto do MATA681
       if (/MA240NEG(AT|LT)|saldos por lote suficientes|quantidade suficiente em estoque/i.test(txt)) {
         const mItem = txt.match(/(\d{3}\.\d{2}\.\d{6}\.\d{2}\.\d\.\d{1,4}|\S+)\s+(\d{2})\s+(-?\d[\d.,]*)\s+(Dif\.[^\n]+)/i);
         const partes = [
@@ -2777,9 +2801,15 @@
           'Motivo: Saldo insuficiente em estoque / lote no armazém.'
         ];
         if (mItem) {
+          const pref = mItem[1].trim();
+          const mps = (typeof LISTA_MPS_PESAGEM !== 'undefined' && Array.isArray(LISTA_MPS_PESAGEM)) ? LISTA_MPS_PESAGEM : [];
+          const candidatas = mps.filter(m => String(m.produto || '').trim().toUpperCase().startsWith(pref.toUpperCase()));
+          const prodExib = candidatas.length === 1
+            ? `${candidatas[0].produto}${candidatas[0].nome ? ' - ' + candidatas[0].nome : ''}`
+            : pref;
           partes.push(
             '',
-            `Produto: ${mItem[1]}`,
+            `Produto: ${prodExib}`,
             `Armazém: ${mItem[2]}`,
             `Saldo / Diferença: ${mItem[3]}`,
             `Ocorrência: ${mItem[4].replace(/Tabela\s+SH6.*$/i, '').trim()}`
@@ -2789,7 +2819,6 @@
         return partes.join('\n');
       }
 
-      // Outros erros: remove excesso de traços e organiza por linha
       return linhas
         .filter(l => !/^-{5,}$/.test(l))
         .join('\n\n');
