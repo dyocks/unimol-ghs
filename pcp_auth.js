@@ -68,7 +68,7 @@
             <span id="pcpPopupVermelhoTitulo">Atenção</span>
             <button type="button" onclick="document.getElementById('pcpPopupVermelhoOverlay').style.display='none'" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1;">&times;</button>
           </div>
-          <div style="padding:20px 18px;color:#7f1d1d;background:#fef2f2;font-size:0.95rem;line-height:1.5;" id="pcpPopupVermelhoMsg"></div>
+          <div style="padding:20px 18px;color:#7f1d1d;background:#fef2f2;font-size:0.95rem;line-height:1.55;white-space:pre-line;max-height:60vh;overflow-y:auto;" id="pcpPopupVermelhoMsg"></div>
           <div style="padding:12px 18px;background:#fff;display:flex;justify-content:flex-end;border-top:1px solid #fee2e2;">
             <button type="button" onclick="document.getElementById('pcpPopupVermelhoOverlay').style.display='none'" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:8px 20px;font-weight:600;cursor:pointer;">Entendido</button>
           </div>
