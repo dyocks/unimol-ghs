@@ -13,6 +13,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PCP Químico - Ordens de Produção Abertas</title>
+  <script src="pcp_auth.js"></script>
   <link rel="stylesheet" href="style-base.css">
   <style>
     .btn-assumir {
@@ -613,15 +614,30 @@
           ? `<span style="color:#0284c7; font-weight:700; font-size:0.82rem;">👤 ${op.nomeOperador}</span>`
           : `<span style="color:#94a3b8; font-size:0.82rem;">Disponível</span>`;
 
-        const botaoAssumir = op.codOperador
-          ? `<button class="btn-assumir btn-disabled" disabled title="Já atribuída">
+        const isWms = Boolean(op.armazemWms);
+        const isGestor = !window.isPerfilOperadorPCP();
+        let botaoAssumir = '';
+        if (op.codOperador) {
+          if (!isMinha && isGestor && !isWms) {
+            botaoAssumir = `<button class="btn-assumir" style="background:#f59e0b;color:#fff;" onclick="tomarDeVoltaOP('${op.opCompleta}', '${(op.nomeOperador || '').replace(/'/g, "\\'")}')" title="Tomar responsabilidade desta OP para você">
+              ↩ Tomar de Volta
+             </button>`;
+          } else {
+            botaoAssumir = `<button class="btn-assumir btn-disabled" disabled title="Já atribuída">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               Assumida
-             </button>`
-          : `<button class="btn-assumir" onclick="abrirModal('${op.opCompleta}')">
+             </button>`;
+          }
+        } else if (isWms) {
+          botaoAssumir = `<button class="btn-assumir" style="background:#dc2626;color:#fff;" onclick="mostrarPopupVermelho('Armazém Controlado pelo WMS', 'Não é permitido assumir a OP ${op.opCompleta} porque o armazém ${op.armazem} é controlado pelo WMS.')" title="Armazém WMS">
+              🚫 WMS
+             </button>`;
+        } else {
+          botaoAssumir = `<button class="btn-assumir" onclick="abrirModal('${op.opCompleta}')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               Assumir
              </button>`;
+        }
 
         tr.innerHTML = `
           <td><span class="badge-bullet ${isMinha ? 'bullet-green' : (op.codOperador ? 'bullet-orange' : 'bullet-red')}"></span></td>
@@ -670,11 +686,32 @@
             carregarOrdensAbertas();
           }, 1400);
         } else {
-          showToast(`Erro: ${res.mensagem || res.detalhe || 'Falha ao assumir OP'}`, 'error', 3500);
+          mostrarPopupVermelho('Não foi possível assumir a OP', res.mensagem || res.detalhe || 'Falha ao assumir OP');
         }
       } catch (err) {
         console.error("Erro ao assumir OP:", err);
-        showToast(`Erro de comunicação: ${err.message}`, 'error', 3500);
+        mostrarPopupVermelho('Erro de comunicação', err.message);
+      }
+    }
+
+    async function tomarDeVoltaOP(op, nomeAtual) {
+      if (!confirm(`Deseja tomar de volta a OP ${op} (atualmente com ${nomeAtual || 'outro operador'}) para você?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE}/assumir`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'tenantId': '01,0101', 'Authorization': authHeader },
+          body: JSON.stringify({ acao: 'assumir', op: op, novoOperador: USUARIO_LOGADO, solicitante: USUARIO_LOGADO, tomarDeVolta: true })
+        });
+        const buffer = await resp.arrayBuffer();
+        const res = JSON.parse(decodificarBuffer(buffer));
+        if (resp.ok && res.status === 'OK') {
+          showToast(`✓ OP ${op} retomada para você!`, 'success', 1500);
+          setTimeout(() => carregarOrdensAbertas(), 1200);
+        } else {
+          mostrarPopupVermelho('Não foi possível tomar a OP de volta', res.mensagem || res.detalhe || 'Falha ao retomar OP');
+        }
+      } catch (err) {
+        mostrarPopupVermelho('Erro de comunicação', err.message);
       }
     }
 

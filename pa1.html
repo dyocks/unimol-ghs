@@ -13,6 +13,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PCP Químico - Apontamento da Ordem de Produção</title>
+  <script src="pcp_auth.js"></script>
   <link rel="stylesheet" href="style-base.css">
   <style>
     /* Estilos base da tela */
@@ -958,6 +959,14 @@
       if (elNumOP && currentOP !== "") elNumOP.textContent = currentOP;
 
       if (currentOP !== "") {
+        try {
+          const { data: valSub } = await fetchJsonProtheus(`${API_BASE}/validar_apontamento?op=${encodeURIComponent(currentOP)}`);
+          if (valSub && valSub.liberado === false) {
+            mostrarPopupVermelho('Apontamento Bloqueado (Sub-OP em Aberto)', valSub.mensagem);
+            setTimeout(() => { window.location.href = 'comigo.html'; }, 3500);
+            return;
+          }
+        } catch (e) {}
         await carregarDetalhesOP(currentOP);
         await carregarChecklistProtheus(currentReator, currentOP);
         await carregarPesagemProtheus(currentOP, false);

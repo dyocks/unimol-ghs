@@ -13,6 +13,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PCP Químico - Minhas Ordens (Comigo)</title>
+  <script src="pcp_auth.js"></script>
   <link rel="stylesheet" href="style-base.css">
   <style>
     .btn-assumir {
@@ -386,7 +387,7 @@
     <div class="modal-box" style="max-width: 460px;">
       <div class="modal-title" style="margin-bottom: 5px;">Transferir OP <span id="transfNumOP" style="color:#0ea5e9;"></span></div>
       <div class="modal-desc" style="margin-bottom: 5px;">
-        Selecione o operador do grupo <strong>PCP</strong> ou <strong>Administradores</strong>:
+        Selecione o operador do grupo <strong>PCP</strong>, <strong>Administradores</strong> ou <strong>Produção</strong>:
       </div>
 
       <!-- Container dinâmico da lista de usuários -->
@@ -683,23 +684,35 @@
           : `<span style="color:#94a3b8; font-size:0.82rem;">Disponível</span>`;
 
         const linkApontar = `pa1.html?op=${encodeURIComponent(op.opCompleta)}&produto=${encodeURIComponent(op.produto || '')}&reator=${encodeURIComponent(op.reator || '')}`;
+        const isOperador = window.isPerfilOperadorPCP();
+        const isWms = Boolean(op.armazemWms);
+        const bloqSub = Boolean(op.bloqueadaSubOp);
+        const filhasEsc = (op.filhasAbertas || '').replace(/'/g, "\\'");
 
         let botaoAcao = "";
         if (isMinha) {
-          botaoAcao = `
-            <div style="display: flex; gap: 8px; justify-content: center;">
+          const btnTransf = isOperador ? '' : `
               <button class="btn-assumir btn-transferir" onclick="abrirModalTransferir('${op.opCompleta}')" title="Repassar OP">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 3v4"/><path d="M21 7h-4"/><path d="M3 13h4"/><path d="M7 17v-4"/><path d="M14 14.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"/><path d="M21 21v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/></svg>
                 Transferir
-              </button>
-              <button class="btn-assumir btn-apontar" onclick="window.location.href='${linkApontar}'" title="Abrir Tela de Apontamento">
+              </button>`;
+          botaoAcao = `
+            <div style="display: flex; gap: 8px; justify-content: center;">
+              ${btnTransf}
+              <button class="btn-assumir btn-apontar" onclick="tentarApontarOP('${op.opCompleta}', '${linkApontar}', ${bloqSub}, '${filhasEsc}')" title="Abrir Tela de Apontamento">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 Apontar
               </button>
             </div>
           `;
         } else if (op.codOperador) {
-          botaoAcao = `<button class="btn-assumir btn-disabled" disabled title="Responsável: ${op.nomeOperador}">Assumida</button>`;
+          if (!isOperador && !isWms) {
+            botaoAcao = `<button class="btn-assumir" style="background:#f59e0b;color:#fff;" onclick="tomarDeVoltaOP('${op.opCompleta}', '${(op.nomeOperador || '').replace(/'/g, "\\'")}')" title="Tomar responsabilidade desta OP para você">↩ Tomar de Volta</button>`;
+          } else {
+            botaoAcao = `<button class="btn-assumir btn-disabled" disabled title="Responsável: ${op.nomeOperador}">Assumida</button>`;
+          }
+        } else if (isWms) {
+          botaoAcao = `<button class="btn-assumir" style="background:#dc2626;color:#fff;" onclick="mostrarPopupVermelho('Armazém Controlado pelo WMS', 'Não é permitido assumir a OP ${op.opCompleta} porque o armazém ${op.armazem} é controlado pelo WMS.')" title="Armazém WMS">🚫 WMS</button>`;
         } else {
           botaoAcao = `<button class="btn-assumir" onclick="abrirModalAssumir('${op.opCompleta}')">Assumir</button>`;
         }
@@ -737,11 +750,55 @@
           showToast(`✓ OP ${op} assumida com sucesso!`, 'success');
           carregarOrdensAbertas();
         } else {
-          showToast(`Erro: ${res.mensagem}`, 'error', 3500);
+          mostrarPopupVermelho('Não foi possível assumir a OP', res.mensagem || 'Falha ao assumir OP');
         }
       } catch (err) {
-        showToast(`Erro de comunicação: ${err.message}`, 'error', 3500);
+        mostrarPopupVermelho('Erro de comunicação', err.message);
       }
+    }
+
+    async function tomarDeVoltaOP(op, nomeAtual) {
+      if (!confirm(`Deseja tomar de volta a OP ${op} (atualmente com ${nomeAtual || 'outro operador'}) para você?`)) return;
+      try {
+        const resp = await fetch(`${API_BASE}/assumir`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'tenantId': '01,0101', 'Authorization': authHeader },
+          body: JSON.stringify({ acao: 'assumir', op: op, novoOperador: USUARIO_LOGADO, solicitante: USUARIO_LOGADO, tomarDeVolta: true })
+        });
+        const buffer = await resp.arrayBuffer();
+        const res = JSON.parse(decodificarBuffer(buffer));
+        if (resp.ok && res.status === 'OK') {
+          showToast(`✓ OP ${op} retomada para você!`, 'success');
+          carregarOrdensAbertas();
+        } else {
+          mostrarPopupVermelho('Não foi possível tomar a OP de volta', res.mensagem || 'Falha ao retomar OP');
+        }
+      } catch (err) {
+        mostrarPopupVermelho('Erro de comunicação', err.message);
+      }
+    }
+
+    async function tentarApontarOP(op, linkApontar, bloqSub, filhasAbertas) {
+      if (bloqSub) {
+        mostrarPopupVermelho(
+          'Apontamento Bloqueado (Sub-OP em Aberto)',
+          `Não é possível iniciar o apontamento da OP ${op}! Conclua primeiro a(s) sub-OP(s) posterior(es) em aberto: ${filhasAbertas || ''}`
+        );
+        return;
+      }
+      try {
+        const resp = await fetch(`${API_BASE}/validar_apontamento?op=${encodeURIComponent(op)}`, {
+          headers: { 'tenantId': '01,0101', 'Authorization': authHeader }
+        });
+        const buffer = await resp.arrayBuffer();
+        const res = JSON.parse(decodificarBuffer(buffer));
+        if (res && res.liberado === false) {
+          mostrarPopupVermelho('Apontamento Bloqueado (Sub-OP em Aberto)', res.mensagem);
+          return;
+        }
+      } catch (e) {
+      }
+      window.location.href = linkApontar;
     }
 
     async function executarTransferencia() {
