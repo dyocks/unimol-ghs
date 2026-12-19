@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-B2QKLDWKL0"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-B2QKLDWKL0');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PCP Químico - Logs dos Robôs (Restrito)</title>
+  <script src="pcp_auth.js?v=20261218"></script>
+  <link rel="stylesheet" href="style-base.css">
+  <style>
+    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .content-scroll { flex: 1; overflow-y: auto; padding: 18px 24px 40px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Cards de KPI no Topo */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi-card { background: var(--surface); border-radius: 12px; border: 1.5px solid var(--border); padding: 14px 18px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; margin-bottom: 4px; }
+    .kpi-lbl { font-size: 0.76rem; font-weight: 700; color: #64748b; }
+
+    /* Barra de Filtros */
+    .filter-bar { background: var(--surface); border-radius: 12px; border: 1.5px solid var(--border); padding: 14px 16px; display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .filter-field { display: flex; flex-direction: column; gap: 4px; }
+    .filter-field label { font-size: 0.72rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; }
+    .filter-field select,
+    .filter-field input { height: 38px; padding: 0 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; font-weight: 700; color: #0f172a; background: #ffffff; outline: none; box-sizing: border-box; }
+    .filter-field select:focus,
+    .filter-field input:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.16); }
+
+    .search-field { flex: 1; min-width: 220px; }
+    .search-field input { width: 100%; }
+
+    .btn-acao { height: 38px; padding: 0 16px; border-radius: 8px; border: 1.5px solid #0072B2; background: #0072B2; color: #ffffff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
+    .btn-acao:hover { background: #005AB5; border-color: #005AB5; }
+    .btn-sec { height: 38px; padding: 0 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
+    .btn-sec:hover { border-color: #0072B2; color: #0072B2; background: #f0f9ff; }
+
+    /* Tabela de Logs */
+    .table-card { background: var(--surface); border-radius: 12px; border: 1.5px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,0.04); overflow: hidden; }
+    .table-scroll { max-height: calc(100vh - 320px); overflow-y: auto; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { position: sticky; top: 0; z-index: 5; background: #f8fafc; color: #475569; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 12px; border-bottom: 2px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    tbody td { padding: 11px 12px; border-bottom: 1px solid #e2e8f0; font-size: 0.83rem; color: #1e293b; vertical-align: middle; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; }
+    .badge-robo { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; font-family: ui-monospace, monospace; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; white-space: nowrap; }
+    .badge-robo.wmsop { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .badge-robo.libpv { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .badge-robo.benef { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .badge-robo.wmscq { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+
+    .badge-tipo { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+    .badge-tipo.ERRO { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-tipo.MATA261 { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-tipo.RESUMO { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .badge-tipo.INFO { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+
+    .msg-preview { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, monospace; font-size: 0.79rem; color: #334155; }
+    .btn-detalhe { height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .btn-detalhe:hover { border-color: #0072B2; color: #0072B2; background: #f0f9ff; }
+
+    .badge-offline { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; padding: 4px 10px; border-radius: 14px; font-size: 0.72rem; font-weight: 800; }
+
+    /* Modal Detalhe */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: #ffffff; border-radius: 14px; max-width: 760px; width: 100%; box-shadow: 0 24px 50px rgba(0,0,0,0.28); overflow: hidden; border: 1.5px solid #cbd5e1; }
+    .modal-head { background: #0f172a; color: #ffffff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h3 { margin: 0; font-size: 0.98rem; font-weight: 800; }
+    .modal-close { background: transparent; border: none; color: #cbd5e1; font-size: 1.3rem; cursor: pointer; font-weight: 800; }
+    .modal-close:hover { color: #ffffff; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; color: #334155; }
+    .modal-pre { background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 10px; font-family: ui-monospace, monospace; font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 55vh; overflow-y: auto; margin: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- LATERAL FIXA -->
+  <aside class="sidebar">
+    <div class="brand-icon">PCP</div>
+
+    <a href="index.html" class="nav-link" title="Ordens Abertas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Início</span>
+    </a>
+
+    <a href="comigo.html" class="nav-link" title="Minhas Ordens">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Comigo</span>
+    </a>
+
+    <a href="historico.html" class="nav-link" title="Ordens Encerradas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Histórico</span>
+    </a>
+
+    <a href="receita.html" class="nav-link" title="Gestão de Receitas (SZ7)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/>
+        <path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>
+      </svg>
+      <span>Receitas</span>
+    </a>
+
+    <a href="checklist.html" class="nav-link" title="Checklist de Reatores (SZ3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <span>Checklist</span>
+    </a>
+
+    <a href="cq.html" class="nav-link" title="Controle de Qualidade (Módulo 25 / Ajustes)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Qualidade</span>
+    </a>
+
+    <a href="logs_robos.html" class="nav-link active" title="Logs dos Robôs (Acesso Restrito)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="16" y2="17"/>
+      </svg>
+      <span>Logs Robôs</span>
+    </a>
+  </aside>
+
+  <!-- ÁREA DE CONTEÚDO -->
+  <div class="main-area">
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span class="app-title">LOGS DOS ROBÔS (SZC010)</span>
+        <span class="badge-online" id="statusBadge">CONECTANDO...</span>
+      </div>
+      <div class="user-pill">
+        <div class="user-avatar" id="avatarUser">--</div>
+        <div>
+          <div style="font-weight: 700; font-size: 0.82rem;" id="nomeOperadorLogado">Carregando...</div>
+          <div style="font-size: 0.72rem; color: #64748b;" id="loginOperadorLogado">aguarde</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-scroll">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiTotal" style="color: #0072B2;">0</div>
+          <div class="kpi-lbl">Registros Carregados</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiMata261" style="color: #1d4ed8;">0</div>
+          <div class="kpi-lbl">MATA261 / Info</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiResumo" style="color: #475569;">0</div>
+          <div class="kpi-lbl">Resumos de Ciclo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiErros" style="color: #dc2626;">0</div>
+          <div class="kpi-lbl">Erros Registrados</div>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros -->
+      <div class="filter-bar">
+        <div class="filter-field">
+          <label for="fRobo">Robô</label>
+          <select id="fRobo">
+            <option value="TODOS">Todos os Robôs</option>
+            <option value="ROBOWMSOP">ROBOWMSOP (Empenho/Transf. OP)</option>
+            <option value="ROBOLIBPV">ROBOLIBPV (Liberação Pedido)</option>
+            <option value="ROBOBENEF">ROBOBENEF (Beneficiamento)</option>
+            <option value="ROBOWMSCQ">ROBOWMSCQ (CQ / WMS)</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="fTipo">Tipo</label>
+          <select id="fTipo">
+            <option value="TODOS">Todos os Tipos</option>
+            <option value="MATA261">MATA261</option>
+            <option value="RESUMO">RESUMO</option>
+            <option value="INFO">INFO</option>
+            <option value="ERRO">ERRO</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="fDataDe">Data De</label>
+          <input type="date" id="fDataDe">
+        </div>
+
+        <div class="filter-field">
+          <label for="fDataAte">Data Até</label>
+          <input type="date" id="fDataAte">
+        </div>
+
+        <div class="filter-field search-field">
+          <label for="fBusca">Busca (Chave, OP, Pedido, Produto, Mensagem)</label>
+          <input type="text" id="fBusca" placeholder="Ex: 000304, MATA261, erro, 888.10...">
+        </div>
+
+        <button class="btn-acao" onclick="carregarLogs()">Buscar</button>
+        <button class="btn-sec" onclick="limparFiltros()">Limpar</button>
+      </div>
+
+      <!-- Tabela -->
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Hora</th>
+                <th>Robô</th>
+                <th>Tipo</th>
+                <th>Chave</th>
+                <th>Mensagem</th>
+                <th style="text-align: center;">Detalhe</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLogs">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 28px; color: #64748b; font-weight: 700;">
+                  Carregando logs dos robôs...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal de Detalhe -->
+  <div class="modal-backdrop" id="modalDetalhe" onclick="if(event.target===this) fecharDetalhe()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitulo">Detalhe do Log</h3>
+        <button class="modal-close" onclick="fecharDetalhe()" title="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta" id="modalMeta"></div>
+        <pre class="modal-pre" id="modalMensagem"></pre>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn-sec" onclick="copiarDetalhe()">Copiar Mensagem</button>
+          <button class="btn-acao" onclick="fecharDetalhe()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramIdUser = (urlParams.get('iduser') || '').trim();
+    const paramUser = (urlParams.get('user') || '').trim();
+    const paramNome = (urlParams.get('nome') || '').trim();
+    const paramAuth = (urlParams.get('auth') || '').trim();
+    const paramApi = (urlParams.get('api') || '').trim();
+
+    if (paramIdUser || paramUser || paramNome) {
+      sessionStorage.setItem('pcp_iduser', paramIdUser);
+      sessionStorage.setItem('pcp_user', paramUser);
+      sessionStorage.setItem('pcp_nome', paramNome);
+    }
+    if (paramAuth) {
+      sessionStorage.setItem('pcp_auth', paramAuth);
+      const cleanParams = new URLSearchParams(window.location.search);
+      cleanParams.delete('auth');
+      const qs = cleanParams.toString();
+      window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+    if (paramApi) {
+      sessionStorage.setItem('pcp_api', paramApi.replace(/\/+$/, ''));
+    }
+
+    const API_BASE = (sessionStorage.getItem('pcp_api') || 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM').trim();
+    const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
+    const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
+    const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
+
+    function exigirAutenticacaoProtheus() {
+      if (SESSAO_AUTH) return true;
+      document.body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100vw;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;padding:24px;box-sizing:border-box;">
+          <div style="max-width:480px;background:#1e293b;border:2px solid #D55E00;border-radius:14px;padding:28px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+            <div style="font-size:2.2rem;margin-bottom:10px;">🔒</div>
+            <h2 style="margin:0 0 10px;font-size:1.2rem;color:#ffffff;">Acesso Restrito ao Protheus</h2>
+            <p style="margin:0;font-size:0.92rem;color:#cbd5e1;line-height:1.5;">
+              Sessão não autenticada. Feche esta janela e abra o portal diretamente pelo menu do <strong>TOTVS Protheus</strong>.
+            </p>
+          </div>
+        </div>
+      `;
+      return false;
+    }
+
+    function exigirRodrigoAmaral() {
+      const loginAtual = (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : SESSAO_LOGIN).trim().toLowerCase();
+      if (loginAtual === 'rodrigo.amaral') return true;
+      document.body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100vw;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;padding:24px;box-sizing:border-box;">
+          <div style="max-width:480px;background:#1e293b;border:2px solid #dc2626;border-radius:14px;padding:28px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+            <div style="font-size:2.2rem;margin-bottom:10px;">⛔</div>
+            <h2 style="margin:0 0 10px;font-size:1.2rem;color:#ffffff;">Acesso Restrito</h2>
+            <p style="margin:0 0 18px;font-size:0.92rem;color:#cbd5e1;line-height:1.5;">
+              A consulta de logs dos robôs é liberada exclusivamente para o usuário <strong>rodrigo.amaral</strong>.
+            </p>
+            <a href="index.html" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#0072B2;color:#ffffff;font-weight:700;text-decoration:none;">Voltar ao Início</a>
+          </div>
+        </div>
+      `;
+      return false;
+    }
+
+    const reqHeaders = {
+      'Content-Type': 'application/json',
+      'Authorization': SESSAO_AUTH,
+      'tenantId': '01,0101'
+    };
+
+    function decodificarBuffer(buffer) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      } catch (e) {
+        return new TextDecoder('iso-8859-1').decode(buffer);
+      }
+    }
+
+    function escapeHtml(txt) {
+      return String(txt || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hojeISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    let logsCarregados = [];
+
+    function limparFiltros() {
+      document.getElementById('fRobo').value = 'TODOS';
+      document.getElementById('fTipo').value = 'TODOS';
+      const hoje = hojeISO();
+      document.getElementById('fDataDe').value = hoje;
+      document.getElementById('fDataAte').value = hoje;
+      document.getElementById('fBusca').value = '';
+      carregarLogs();
+    }
+
+    function classeRobo(robo) {
+      const r = String(robo || '').toUpperCase();
+      if (r.includes('WMSOP')) return 'wmsop';
+      if (r.includes('LIBPV')) return 'libpv';
+      if (r.includes('BENEF')) return 'benef';
+      if (r.includes('WMSCQ')) return 'wmscq';
+      return '';
+    }
+
+    function renderizarTabela(registros) {
+      const tbody = document.getElementById('tbodyLogs');
+      logsCarregados = Array.isArray(registros) ? registros : [];
+
+      let mata261 = 0;
+      let resumo = 0;
+      let erros = 0;
+      logsCarregados.forEach((item) => {
+        const tp = String(item.tipo || '').toUpperCase();
+        if (tp === 'ERRO') erros++;
+        else if (tp === 'RESUMO') resumo++;
+        else mata261++;
+      });
+
+      document.getElementById('kpiTotal').textContent = logsCarregados.length;
+      document.getElementById('kpiMata261').textContent = mata261;
+      document.getElementById('kpiResumo').textContent = resumo;
+      document.getElementById('kpiErros').textContent = erros;
+
+      if (logsCarregados.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 28px; color: #64748b; font-weight: 700;">
+              Nenhum log encontrado para os filtros selecionados.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = logsCarregados.map((item, idx) => {
+        const tipo = String(item.tipo || 'INFO').toUpperCase();
+        const robo = String(item.robo || '').toUpperCase();
+        return `
+          <tr>
+            <td class="mono">${escapeHtml(item.data)}</td>
+            <td class="mono">${escapeHtml(item.hora)}</td>
+            <td><span class="badge-robo ${classeRobo(robo)}">${escapeHtml(robo)}</span></td>
+            <td><span class="badge-tipo ${escapeHtml(tipo)}">${escapeHtml(tipo)}</span></td>
+            <td class="mono" style="font-weight: 700;">${escapeHtml(item.chave || '-')}</td>
+            <td><div class="msg-preview" title="${escapeHtml(item.msg)}">${escapeHtml(item.msg)}</div></td>
+            <td style="text-align: center;">
+              <button class="btn-detalhe" onclick="abrirDetalhe(${idx})">Ver</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirDetalhe(idx) {
+      const item = logsCarregados[idx];
+      if (!item) return;
+      document.getElementById('modalTitulo').textContent = `${item.robo || 'ROBÔ'} — ${item.tipo || ''}`;
+      document.getElementById('modalMeta').innerHTML = `
+        <span><strong>Data/Hora:</strong> ${escapeHtml(item.data)} ${escapeHtml(item.hora)}</span>
+        <span><strong>Chave:</strong> ${escapeHtml(item.chave || '-')}</span>
+      `;
+      document.getElementById('modalMensagem').textContent = item.msg || '';
+      document.getElementById('modalDetalhe').classList.add('open');
+    }
+
+    function fecharDetalhe() {
+      document.getElementById('modalDetalhe').classList.remove('open');
+    }
+
+    function copiarDetalhe() {
+      const txt = document.getElementById('modalMensagem').textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+    }
+
+    async function carregarLogs() {
+      const badge = document.getElementById('statusBadge');
+      const tbody = document.getElementById('tbodyLogs');
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 28px; color: #64748b; font-weight: 700;">
+            Consultando SZC010 no Protheus...
+          </td>
+        </tr>
+      `;
+
+      const usuario = (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : SESSAO_LOGIN).trim();
+      const params = new URLSearchParams({
+        usuario: usuario,
+        robo: document.getElementById('fRobo').value,
+        tipo: document.getElementById('fTipo').value,
+        dataDe: document.getElementById('fDataDe').value,
+        dataAte: document.getElementById('fDataAte').value,
+        busca: document.getElementById('fBusca').value.trim()
+      });
+
+      try {
+        const resp = await fetch(`${API_BASE}/robo_logs?${params.toString()}`, {
+          method: 'GET',
+          headers: reqHeaders
+        });
+        const buf = await resp.arrayBuffer();
+        const json = JSON.parse(decodificarBuffer(buf));
+
+        if (json.bloqueado || json.status === 'BLOQUEADO') {
+          badge.className = 'badge-offline';
+          badge.textContent = 'ACESSO NEGADO';
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 28px; color: #b91c1c; font-weight: 800;">
+                ${escapeHtml(json.mensagem || 'Acesso restrito a rodrigo.amaral.')}
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        if (!resp.ok || json.status === 'ERRO') {
+          throw new Error(json.mensagem || `HTTP ${resp.status}`);
+        }
+
+        badge.className = 'badge-online';
+        badge.textContent = 'ONLINE • PROTHEUS PROD';
+        renderizarTabela(json.registros || []);
+      } catch (err) {
+        badge.className = 'badge-offline';
+        badge.textContent = 'ERRO AO CONSULTAR';
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 28px; color: #b91c1c; font-weight: 700;">
+              Erro ao consultar logs: ${escapeHtml(err.message || err)}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!exigirAutenticacaoProtheus()) return;
+      if (!exigirRodrigoAmaral()) return;
+
+      const nomeExibicao = SESSAO_NOME || SESSAO_LOGIN || 'Rodrigo Amaral';
+      const partes = nomeExibicao.trim().split(/\s+/);
+      const iniciais = partes.length >= 2
+        ? (partes[0][0] + partes[partes.length - 1][0]).toUpperCase()
+        : nomeExibicao.slice(0, 2).toUpperCase();
+
+      document.getElementById('avatarUser').textContent = iniciais;
+      document.getElementById('nomeOperadorLogado').textContent = nomeExibicao;
+      document.getElementById('loginOperadorLogado').textContent = SESSAO_LOGIN || 'rodrigo.amaral';
+
+      if (typeof inicializarPerfilUsuario === 'function') {
+        await inicializarPerfilUsuario(API_BASE, reqHeaders);
+      }
+
+      const hoje = hojeISO();
+      document.getElementById('fDataDe').value = hoje;
+      document.getElementById('fDataAte').value = hoje;
+
+      document.getElementById('fBusca').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') carregarLogs();
+      });
+
+      carregarLogs();
+    });
+  </script>
+</body>
+</html>

@@ -35,8 +35,13 @@
 
   function aplicarMenuPorPerfil(perfil) {
     const isOperador = String(perfil || "").toUpperCase() === "OPERADOR";
+    const isRodrigoAmaral = getUsuarioLogado().toLowerCase() === "rodrigo.amaral";
     document.querySelectorAll(".nav-link").forEach(function (el) {
       const href = (el.getAttribute("href") || "").toLowerCase();
+      if (href.includes("logs_robos.html")) {
+        el.style.display = isRodrigoAmaral ? "" : "none";
+        return;
+      }
       const permitidoOperador =
         href.includes("index.html") ||
         href.includes("comigo.html") ||
@@ -49,6 +54,11 @@
     });
 
     const path = (window.location.pathname || "").toLowerCase();
+    if (path.endsWith("logs_robos.html") && !isRodrigoAmaral) {
+      alert("Acesso restrito ao usuário rodrigo.amaral.");
+      window.location.href = "index.html";
+      return;
+    }
     const paginasRestritas = ["receita.html", "checklist.html", "cq.html"];
     if (isOperador && paginasRestritas.some((pg) => path.endsWith(pg))) {
       alert("Seu perfil (Operador) possui acesso apenas a Início, Comigo e Histórico.");
