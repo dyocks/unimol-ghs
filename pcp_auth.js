@@ -7,17 +7,34 @@
 
   function getApiBase() {
     const p = new URLSearchParams(window.location.search);
-    return p.get("api") || sessionStorage.getItem("pcp_api_base") || "https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM";
+    return (
+      p.get("api") ||
+      sessionStorage.getItem("pcp_api") ||
+      sessionStorage.getItem("pcp_api_base") ||
+      "https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest/WSPCPQUIM"
+    ).trim();
   }
 
   function getUsuarioLogado() {
     const p = new URLSearchParams(window.location.search);
-    return (p.get("user") || sessionStorage.getItem("pcp_user_login") || "").trim();
+    return (
+      p.get("user") ||
+      p.get("iduser") ||
+      sessionStorage.getItem("pcp_user") ||
+      sessionStorage.getItem("pcp_iduser") ||
+      sessionStorage.getItem("pcp_user_login") ||
+      ""
+    ).trim();
   }
 
   function getAuthHeader() {
     const p = new URLSearchParams(window.location.search);
-    return p.get("auth") || sessionStorage.getItem("pcp_auth_cred") || "";
+    return (
+      p.get("auth") ||
+      sessionStorage.getItem("pcp_auth") ||
+      sessionStorage.getItem("pcp_auth_cred") ||
+      ""
+    ).trim();
   }
 
   function exibirTelaBloqueada(mensagem) {
@@ -104,10 +121,23 @@
     return;
   }
 
+  function agendarAplicacaoMenu(perfil) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => aplicarMenuPorPerfil(perfil));
+    } else {
+      aplicarMenuPorPerfil(perfil);
+    }
+  }
+
   window.pcpPerfilPromise = (async function () {
     const apiBase = getApiBase();
     const u = getUsuarioLogado();
-    if (!u) return "OPERADOR";
+    if (!u) {
+      const perfilPadrao = (sessionStorage.getItem("pcp_perfil") || "OPERADOR").toUpperCase();
+      sessionStorage.setItem("pcp_perfil", perfilPadrao);
+      agendarAplicacaoMenu(perfilPadrao);
+      return perfilPadrao;
+    }
     try {
       const headers = {};
       const auth = getAuthHeader();
@@ -118,21 +148,13 @@
         exibirTelaBloqueada(data.motivoBloqueio || data.mensagem || "Usuário bloqueado.");
         return "BLOQUEADO";
       }
-      const perfil = (data && data.perfil) ? String(data.perfil).toUpperCase() : "GESTOR";
+      const perfil = (data && data.perfil) ? String(data.perfil).toUpperCase() : "OPERADOR";
       sessionStorage.setItem("pcp_perfil", perfil);
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => aplicarMenuPorPerfil(perfil));
-      } else {
-        aplicarMenuPorPerfil(perfil);
-      }
+      agendarAplicacaoMenu(perfil);
       return perfil;
     } catch (e) {
-      const cached = sessionStorage.getItem("pcp_perfil") || "GESTOR";
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => aplicarMenuPorPerfil(cached));
-      } else {
-        aplicarMenuPorPerfil(cached);
-      }
+      const cached = (sessionStorage.getItem("pcp_perfil") || "OPERADOR").toUpperCase();
+      agendarAplicacaoMenu(cached);
       return cached;
     }
   })();
