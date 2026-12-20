@@ -391,9 +391,9 @@
           <div class="emp-status-bar" id="empStatusBanner">
             <div id="empStatusTexto" style="font-weight: 800; font-size: 0.90rem;">Verificando sincronização SD4 → SZ5 e empenhos WMS/Estoque...</div>
             <div class="emp-status-actions">
-              <label class="trava-emp-toggle" id="lblTravaEmpenho" title="Opcional (padrão desligado): quando marcado, exige 100% dos empenhos atendidos no WMS/Estoque para liberar a pesagem">
-                <input type="checkbox" id="chkTravaEmpenho" onchange="alternarTravaEmpenho(this.checked)">
-                <span id="txtTravaEmpenho">Trava Empenho 100%: OFF</span>
+              <label class="trava-emp-toggle ativo" id="lblTravaEmpenho" title="Padrão ligado: quando marcado, exige 100% dos empenhos atendidos no WMS/Estoque para liberar a pesagem">
+                <input type="checkbox" id="chkTravaEmpenho" checked onchange="alternarTravaEmpenho(this.checked)">
+                <span id="txtTravaEmpenho">Trava Empenho 100%: ON</span>
               </label>
               <button type="button" class="btn-mini-cq" style="border-color:#0072B2; color:#0072B2;" onclick="carregarPesagemProtheus(currentOP, true)">
                 🔄 Sincronizar Empenho / WMS
@@ -905,7 +905,7 @@
     let PESOS_SEPARADOS_Z6 = {};
     let EMPENHO_100_OK = false;
     let TRAVA_EMPENHO_PROTHEUS = false;
-    let TRAVA_EMPENHO_ATIVA = false;
+    let TRAVA_EMPENHO_ATIVA = true;
     let TRAVA_LAB_AVULSA = false;
     let QTD_PENDENCIAS_EMPENHO = 0;
     let PESAGEM_JA_SALVA = false;
@@ -1202,7 +1202,7 @@
           LISTA_MPS_PESAGEM = itensPesagem;
           EMPENHO_100_OK = !!data.empenho100Ok;
           TRAVA_EMPENHO_PROTHEUS = (data.travaEmpenho === true);
-          TRAVA_EMPENHO_ATIVA = TRAVA_EMPENHO_PROTHEUS;
+          TRAVA_EMPENHO_ATIVA = TRAVA_EMPENHO_PROTHEUS ? true : (forcarSync ? TRAVA_EMPENHO_ATIVA : true);
           QTD_PENDENCIAS_EMPENHO = data.pendenciasEmpenho || 0;
           PESAGEM_JA_SALVA = !!data.jaRealizado;
 
@@ -1487,7 +1487,7 @@
             <td style="text-align: center;">
               <div class="dt-hr-stack">
                 <input type="date" class="rec-input rec-date inp-dtini" value="${escaparHtml(dtIniVal)}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].dtIni = this.value; calcularTempoTotalLinha(this, ${index}, false)" onchange="calcularTempoTotalLinha(this, ${index}, true)">
-                <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].hrIni = this.value; calcularTempoTotalLinha(this, ${index}, false)" onchange="calcularTempoTotalLinha(this, ${index}, true)">
+                <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="if (aoFocarCampoReceita(event, ${index})) preencherHoraInicioAtualSeVazia(this, ${index})" onclick="preencherHoraInicioAtualSeVazia(this, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].hrIni = this.value; calcularTempoTotalLinha(this, ${index}, false)" onchange="calcularTempoTotalLinha(this, ${index}, true)">
               </div>
             </td>
             <td style="text-align: center;">
@@ -2226,6 +2226,31 @@
           atualizarStatusCQLeve(false);
         });
       }
+    }
+
+    function preencherHoraInicioAtualSeVazia(inputEl, index) {
+      if (!inputEl || inputEl.disabled || inputEl.value) return;
+      if (obterEtapaCQBloqueandoAtiva()) return;
+      const validacao = validarEtapaAnteriorConcluida(index);
+      if (!validacao.ok) return;
+
+      const agora = new Date();
+      const dtAtual = hojeISO();
+      const hrAtual = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
+      const tr = inputEl.closest('tr');
+      const inpDtIni = tr ? tr.querySelector('.inp-dtini') : null;
+      const et = RECEITA_ETAPAS[index] || {};
+
+      if (inpDtIni) {
+        inpDtIni.value = dtAtual;
+        inpDtIni.classList.remove('input-invalido');
+      }
+      inputEl.value = hrAtual;
+      inputEl.classList.remove('input-invalido');
+      et.dtIni = dtAtual;
+      et.hrIni = hrAtual;
+
+      calcularTempoTotalLinha(inputEl, index, false);
     }
 
     function calcularTempoTotalLinha(inputEl, index, validarOrdem = false) {
