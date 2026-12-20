@@ -129,6 +129,9 @@
     }
   }
 
+  // Aplica imediatamente o perfil em cache (ou OPERADOR por padrão) para não exibir botões restritos durante o carregamento
+  agendarAplicacaoMenu((sessionStorage.getItem("pcp_perfil") || "OPERADOR").toUpperCase());
+
   window.pcpPerfilPromise = (async function () {
     const apiBase = getApiBase();
     const u = getUsuarioLogado();
