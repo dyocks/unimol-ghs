@@ -117,6 +117,11 @@
     .btn-mini-cq { height: 34px; padding: 0 12px; border-radius: 6px; border: 1.5px solid #7c3aed; background: #ffffff; color: #6d28d9; font-weight: 800; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     .btn-mini-cq:hover { background: #7c3aed; color: #ffffff; }
     .btn-aplicar-ajuste { height: 38px; padding: 0 14px; border-radius: 7px; border: none; background: linear-gradient(135deg, #D55E00, #b45309); color: #ffffff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .topbar-reator-badge { display: none; align-items: center; gap: 7px; background: #f0f9ff; border: 1.5px solid #7dd3fc; color: #0369a1; padding: 5px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 800; white-space: nowrap; max-width: 380px; overflow: hidden; text-overflow: ellipsis; margin-left: auto; margin-right: 16px; }
+    .btn-finalizar-etapa { margin-top: 6px; height: 30px; padding: 0 10px; border-radius: 6px; border: none; background: linear-gradient(135deg, #0072B2, #005AB5); color: #ffffff; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; box-shadow: 0 2px 5px rgba(0, 90, 181, 0.22); }
+    .btn-finalizar-etapa:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-finalizar-etapa:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .rec-input.input-invalido { border-color: #dc2626 !important; background: #fef2f2 !important; }
 
     .prep-tag-mini { display: inline-block; margin-top: 3px; font-size: 0.70rem; font-weight: 800; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; padding: 1px 7px; border-radius: 10px; }
 
@@ -277,6 +282,8 @@
         <span class="app-title" style="font-size: 1rem;">APONTAMENTO DA ORDEM DE PRODUÇÃO</span>
         <span class="badge-online">ONLINE • PROTHEUS PROD</span>
       </div>
+
+      <div id="topbarReatorBadge" class="topbar-reator-badge" title="Reator da OP"></div>
 
       <div class="user-pill">
         <div class="user-avatar" style="background:#0284c7; color:white;">--</div>
@@ -952,6 +959,7 @@
       currentOP = (urlParams.get('op') || "").trim();
       currentCod = (urlParams.get('produto') || urlParams.get('cod') || "").trim();
       currentReator = (urlParams.get('reator') || "").trim();
+      if (currentReator) atualizarBadgeReatorTopbar(currentReator, "");
 
       const elCodProd = document.getElementById('campoCodProd');
       if (elCodProd && currentCod !== "") elCodProd.textContent = currentCod;
@@ -1038,6 +1046,27 @@
       }
     }
 
+    function atualizarBadgeReatorTopbar(reatorCod, reatorNome) {
+      const badge = document.getElementById('topbarReatorBadge');
+      if (!badge) return;
+      const cod = String(reatorCod || '').trim();
+      const nome = String(reatorNome || '').trim();
+      if (!cod && !nome) {
+        badge.style.display = 'none';
+        badge.textContent = '';
+        return;
+      }
+      let texto = '';
+      if (cod && nome && nome.toUpperCase() !== cod.toUpperCase()) {
+        texto = `🏭 Reator ${cod} — ${nome}`;
+      } else {
+        texto = `🏭 Reator ${cod || nome}`;
+      }
+      badge.textContent = texto;
+      badge.title = texto;
+      badge.style.display = 'inline-flex';
+    }
+
     function formatarDecimalCampo(inputEl, casas = 1) {
       if (!inputEl || inputEl.value === '') return;
       const num = parseNumBR(inputEl.value);
@@ -1078,6 +1107,7 @@
             || opsList.find(o => (o.num || '').trim() === opCompleta.substring(0, 6));
           if (opDados) {
             if (!currentReator && opDados.reator) currentReator = opDados.reator.trim();
+            atualizarBadgeReatorTopbar(opDados.reator || currentReator, opDados.reatorDesc || "");
             if (opDados.produto) currentCod = opDados.produto.trim();
             QTD_PREVISTA_OP = parseNumBR(opDados.qtdPrev || 0) || 0;
 
@@ -1456,23 +1486,28 @@
             </td>
             <td style="text-align: center;">
               <div class="dt-hr-stack">
-                <input type="date" class="rec-input rec-date inp-dtini" value="${escaparHtml(dtIniVal)}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].dtIni = this.value; calcularTempoTotalLinha(this, ${index})">
-                <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].hrIni = this.value; calcularTempoTotalLinha(this, ${index})">
+                <input type="date" class="rec-input rec-date inp-dtini" value="${escaparHtml(dtIniVal)}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].dtIni = this.value; calcularTempoTotalLinha(this, ${index}, false)" onchange="calcularTempoTotalLinha(this, ${index}, true)">
+                <input type="time" class="rec-input rec-time inp-hrini" value="${escaparHtml(etapa.hrIni || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].hrIni = this.value; calcularTempoTotalLinha(this, ${index}, false)" onchange="calcularTempoTotalLinha(this, ${index}, true)">
               </div>
             </td>
             <td style="text-align: center;">
               <div class="dt-hr-stack">
-                <input type="date" class="rec-input rec-date inp-dtfim" value="${escaparHtml(dtFimVal)}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].dtFim = this.value; calcularTempoTotalLinha(this, ${index})">
-                <input type="time" class="rec-input rec-time inp-hrfim" value="${escaparHtml(etapa.hrFim || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].hrFim = this.value; calcularTempoTotalLinha(this, ${index})">
+                <input type="date" class="rec-input rec-date inp-dtfim" value="${escaparHtml(dtFimVal)}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].dtFim = this.value; calcularTempoTotalLinha(this, ${index}, false)" onchange="calcularTempoTotalLinha(this, ${index}, true)">
+                <input type="time" class="rec-input rec-time inp-hrfim" value="${escaparHtml(etapa.hrFim || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].hrFim = this.value; calcularTempoTotalLinha(this, ${index}, false)" onchange="calcularTempoTotalLinha(this, ${index}, true)">
               </div>
             </td>
             <td style="text-align: center;"><input type="text" class="rec-input rec-total inp-total" value="${escaparHtml(etapa.total || '--:--')}" readonly tabindex="-1"></td>
-            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-topo" placeholder="0.0" value="${escaparHtml(etapa.topo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].topo = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].topo = this.value"></td>
-            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-fundo" placeholder="0.0" value="${escaparHtml(etapa.fundo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].fundo = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].fundo = this.value"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-topo" placeholder="0.0" value="${escaparHtml(etapa.topo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].topo = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].topo = this.value"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-fundo" placeholder="0.0" value="${escaparHtml(etapa.fundo || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].fundo = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].fundo = this.value"></td>
             <td style="text-align: right;"><input type="number" step="0.01" class="rec-input inp-press" placeholder="0.00" value="${escaparHtml(etapa.press || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].press = this.value" onblur="formatarDecimalCampo(this, 2); RECEITA_ETAPAS[${index}].press = this.value"></td>
-            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-veloc" placeholder="0.0" value="${escaparHtml(etapa.veloc || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].veloc = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].veloc = this.value"></td>
+            <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-veloc" placeholder="0.0" value="${escaparHtml(etapa.veloc || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="this.classList.remove('input-invalido'); RECEITA_ETAPAS[${index}].veloc = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].veloc = this.value"></td>
             <td style="text-align: right;"><input type="number" step="0.1" class="rec-input inp-corr" placeholder="0.0" value="${escaparHtml(etapa.corr || '')}" onfocus="aoFocarCampoReceita(event, ${index})" oninput="RECEITA_ETAPAS[${index}].corr = this.value" onblur="formatarDecimalCampo(this, 1); RECEITA_ETAPAS[${index}].corr = this.value"></td>
-            <td style="text-align: center;"><span class="badge-status ${badgeCls} inp-status" onclick="alternarStatusEtapa(event, this, ${index})">${statusAtual}</span></td>
+            <td style="text-align: center;">
+              <div style="display:flex; flex-direction:column; align-items:center;">
+                <span class="badge-status ${badgeCls} inp-status" onclick="alternarStatusEtapa(event, this, ${index})">${statusAtual}</span>
+                <button type="button" class="btn-finalizar-etapa" style="display:${statusAtual === 'Finalizado' ? 'none' : 'inline-flex'};" onclick="finalizarEtapa(event, ${index})">✓ Finalizar</button>
+              </div>
+            </td>
           </tr>
         `);
       });
@@ -2193,7 +2228,7 @@
       }
     }
 
-    function calcularTempoTotalLinha(inputEl, index) {
+    function calcularTempoTotalLinha(inputEl, index, validarOrdem = false) {
       const bloqueioCQ = obterEtapaCQBloqueandoAtiva();
       if (bloqueioCQ) {
         inputEl.blur();
@@ -2201,10 +2236,14 @@
         return;
       }
       const tr = inputEl.closest('tr');
-      const dtIni = tr.querySelector('.inp-dtini').value || hojeISO();
-      const dtFim = tr.querySelector('.inp-dtfim').value || dtIni;
-      const hrIni = tr.querySelector('.inp-hrini').value;
-      const hrFim = tr.querySelector('.inp-hrfim').value;
+      const inpDtIni = tr.querySelector('.inp-dtini');
+      const inpDtFim = tr.querySelector('.inp-dtfim');
+      const inpHrIni = tr.querySelector('.inp-hrini');
+      const inpHrFim = tr.querySelector('.inp-hrfim');
+      const dtIni = inpDtIni.value || hojeISO();
+      const dtFim = inpDtFim.value || dtIni;
+      const hrIni = inpHrIni.value;
+      const hrFim = inpHrFim.value;
       const inpTotal = tr.querySelector('.inp-total');
       const badge = tr.querySelector('.inp-status');
       const et = RECEITA_ETAPAS[index] || {};
@@ -2215,25 +2254,166 @@
       et.hrIni = hrIni;
       et.hrFim = hrFim;
 
-      if (hrIni && !hrFim && !eraFinalizado) {
-        badge.className = "badge-status badge-run inp-status"; badge.innerText = "Em Curso";
+      if (hrIni && !eraFinalizado && badge.innerText.trim() === "Pendente") {
+        badge.className = "badge-status badge-run inp-status";
+        badge.innerText = "Em Curso";
         et.status = "Em Curso";
       }
+
       if (hrIni && hrFim) {
-        const d1 = new Date(`${dtIni}T${hrIni}:00`), d2 = new Date(`${dtFim}T${hrFim}:00`);
-        let diffMin = Math.round((d2 - d1) / 60000);
-        if (diffMin < 0) diffMin = 0;
-        const hh = String(Math.floor(diffMin / 60)).padStart(2, '0');
-        const mm = String(diffMin % 60).padStart(2, '0');
-        inpTotal.value = `${hh}:${mm}`;
-        et.total = `${hh}:${mm}`;
-        badge.className = "badge-status badge-ok inp-status"; badge.innerText = "Finalizado";
-        et.status = "Finalizado";
+        const d1 = new Date(`${dtIni}T${hrIni}:00`);
+        const d2 = new Date(`${dtFim}T${hrFim}:00`);
+        const diffMin = Math.round((d2 - d1) / 60000);
+        if (diffMin < 0) {
+          inpTotal.value = "--:--";
+          et.total = "";
+          inpHrFim.classList.add('input-invalido');
+          if (dtFim < dtIni) inpDtFim.classList.add('input-invalido');
+          if (validarOrdem) {
+            mostrarAlerta(
+              `Na Etapa ${et.seq || ''}, a Data/Hora Fim (${dtFim.split('-').reverse().join('/')} ${hrFim}) não pode ser anterior à Data/Hora Início (${dtIni.split('-').reverse().join('/')} ${hrIni}).`,
+              "error",
+              "⚠️ Hora Fim Inválida",
+              () => { inpHrFim.focus(); }
+            );
+          }
+        } else {
+          inpHrFim.classList.remove('input-invalido');
+          inpDtFim.classList.remove('input-invalido');
+          const hh = String(Math.floor(diffMin / 60)).padStart(2, '0');
+          const mm = String(diffMin % 60).padStart(2, '0');
+          inpTotal.value = `${hh}:${mm}`;
+          et.total = `${hh}:${mm}`;
+        }
+      } else {
+        inpHrFim.classList.remove('input-invalido');
+        inpDtFim.classList.remove('input-invalido');
+        inpTotal.value = "--:--";
+        et.total = "";
       }
       atualizarEstadoBloqueioLinhasReceita();
-      if (!eraFinalizado && badge.innerText.trim() === "Finalizado") {
-        verificarNotificacaoAutomaticaCQ(index);
+    }
+
+    function validarCamposObrigatoriosEtapa(index) {
+      const tr = document.querySelector(`#receitaTbody .receita-row[data-index="${index}"]`);
+      const et = RECEITA_ETAPAS[index] || {};
+      if (!tr) return { ok: false, mensagens: ["Linha da etapa não encontrada."], primeiroCampo: null };
+
+      const inpDtIni = tr.querySelector('.inp-dtini');
+      const inpDtFim = tr.querySelector('.inp-dtfim');
+      const inpHrIni = tr.querySelector('.inp-hrini');
+      const inpHrFim = tr.querySelector('.inp-hrfim');
+      const inpTopo  = tr.querySelector('.inp-topo');
+      const inpFundo = tr.querySelector('.inp-fundo');
+      const inpVeloc = tr.querySelector('.inp-veloc');
+
+      [inpDtIni, inpDtFim, inpHrIni, inpHrFim, inpTopo, inpFundo, inpVeloc].forEach(el => {
+        if (el) el.classList.remove('input-invalido');
+      });
+
+      const erros = [];
+      let primeiroCampo = null;
+      const marcarErro = (el, msg) => {
+        if (el) {
+          el.classList.add('input-invalido');
+          if (!primeiroCampo) primeiroCampo = el;
+        }
+        erros.push(msg);
+      };
+
+      const dtIni = (inpDtIni?.value || '').trim();
+      const dtFim = (inpDtFim?.value || dtIni).trim();
+      const hrIni = (inpHrIni?.value || '').trim();
+      const hrFim = (inpHrFim?.value || '').trim();
+
+      if (!hrIni) marcarErro(inpHrIni, "• Hora Início é obrigatória.");
+      if (!hrFim) marcarErro(inpHrFim, "• Hora Fim é obrigatória.");
+      if (hrIni && hrFim) {
+        const d1 = new Date(`${dtIni || hojeISO()}T${hrIni}:00`);
+        const d2 = new Date(`${dtFim || dtIni || hojeISO()}T${hrFim}:00`);
+        if (d2 < d1) {
+          marcarErro(inpHrFim, "• Hora Fim deve ser igual ou superior à Hora Início.");
+        }
       }
+
+      const topoNum  = parseNumBR(inpTopo?.value);
+      const fundoNum = parseNumBR(inpFundo?.value);
+      const velocNum = parseNumBR(inpVeloc?.value);
+
+      if (isNaN(topoNum) || topoNum === 0)   marcarErro(inpTopo,  "• Topo (°C) é obrigatório e deve ser diferente de 0.00.");
+      if (isNaN(fundoNum) || fundoNum === 0) marcarErro(inpFundo, "• Fundo (°C) é obrigatório e deve ser diferente de 0.00.");
+      if (isNaN(velocNum) || velocNum === 0) marcarErro(inpVeloc, "• Veloc. (Hz) é obrigatória e deve ser diferente de 0.00.");
+
+      return { ok: erros.length === 0, mensagens: erros, primeiroCampo, seq: et.seq || '' };
+    }
+
+    function concluirFinalizacaoEtapa(index) {
+      const tr = document.querySelector(`#receitaTbody .receita-row[data-index="${index}"]`);
+      const et = RECEITA_ETAPAS[index] || {};
+      if (!tr) return;
+      const badgeEl = tr.querySelector('.inp-status');
+      const btnFin  = tr.querySelector('.btn-finalizar-etapa');
+
+      if (badgeEl) {
+        badgeEl.className = "badge-status badge-ok inp-status";
+        badgeEl.innerText = "Finalizado";
+      }
+      if (btnFin) btnFin.style.display = 'none';
+      et.status = "Finalizado";
+
+      atualizarEstadoBloqueioLinhasReceita();
+      verificarNotificacaoAutomaticaCQ(index);
+
+      if (index + 1 < RECEITA_ETAPAS.length) {
+        selecionarLinhaReceita(index + 1, false, false);
+      }
+    }
+
+    function finalizarEtapa(evt, index) {
+      if (evt) evt.stopPropagation();
+      if (isEtapaCQ(RECEITA_ETAPAS[index])) { atualizarStatusCQLeve(true); return; }
+
+      const bloqueioCQ = obterEtapaCQBloqueandoAtiva();
+      if (bloqueioCQ) {
+        mostrarAlerta(`OP aguardando liberação da Qualidade (${bloqueioCQ.seq}). Os status e valores das etapas não podem ser alterados até a liberação.`, "error", "🔒 OP Aguardando Inspeção CQ");
+        return;
+      }
+
+      const validacaoAnt = validarEtapaAnteriorConcluida(index);
+      if (!validacaoAnt.ok) {
+        mostrarAlerta(validacaoAnt.isCQ ? "Processo travado aguardando Qualidade / Laboratório." : `Conclua primeiro a Etapa ${validacaoAnt.seqPendente}.`, "error");
+        return;
+      }
+
+      selecionarLinhaReceita(index, false, true);
+      sincronizarDOMParaReceitaEtapas();
+
+      const valCampos = validarCamposObrigatoriosEtapa(index);
+      if (!valCampos.ok) {
+        mostrarAlerta(
+          `Preencha corretamente os campos obrigatórios da Etapa ${valCampos.seq} antes de finalizar:\n\n${valCampos.mensagens.join('\n')}`,
+          "error",
+          "⚠️ Campos Obrigatórios Pendentes",
+          () => { if (valCampos.primeiroCampo) valCampos.primeiroCampo.focus(); }
+        );
+        return;
+      }
+
+      const et = RECEITA_ETAPAS[index] || {};
+      const proxEtapa = (index + 1 < RECEITA_ETAPAS.length) ? RECEITA_ETAPAS[index + 1] : null;
+      const msgConfirm = proxEtapa
+        ? `Todos os campos obrigatórios da Etapa ${et.seq} estão preenchidos.\n\nDeseja finalizar a Etapa ${et.seq} e ir para a próxima etapa (${proxEtapa.seq} - ${proxEtapa.desc})?`
+        : `Todos os campos obrigatórios da Etapa ${et.seq} estão preenchidos.\n\nDeseja finalizar esta etapa?`;
+
+      mostrarAlerta(
+        msgConfirm,
+        "success",
+        proxEtapa ? "➡️ Avançar para Próxima Etapa?" : "✓ Finalizar Etapa?",
+        () => concluirFinalizacaoEtapa(index),
+        "Cancelar",
+        null,
+        proxEtapa ? "✓ Sim, Finalizar e Avançar" : "✓ Sim, Finalizar"
+      );
     }
 
     function alternarStatusEtapa(evt, badgeEl, index) {
@@ -2254,21 +2434,22 @@
 
       selecionarLinhaReceita(index, false, false);
       const et = RECEITA_ETAPAS[index] || {};
+      const tr = badgeEl.closest('tr');
+      const btnFin = tr ? tr.querySelector('.btn-finalizar-etapa') : null;
       const atual = badgeEl.innerText.trim();
       if (atual === "Pendente") {
         badgeEl.className = "badge-status badge-run inp-status"; badgeEl.innerText = "Em Curso";
         et.status = "Em Curso";
+        if (btnFin) btnFin.style.display = 'inline-flex';
+        atualizarEstadoBloqueioLinhasReceita();
       } else if (atual === "Em Curso") {
-        badgeEl.className = "badge-status badge-ok inp-status"; badgeEl.innerText = "Finalizado";
-        et.status = "Finalizado";
+        finalizarEtapa(evt, index);
       } else {
         const temAlerta = (et.alert && String(et.alert).trim() !== '');
         badgeEl.className = `badge-status ${temAlerta ? 'badge-high' : 'badge-wait'} inp-status`; badgeEl.innerText = "Pendente";
         et.status = "Pendente";
-      }
-      atualizarEstadoBloqueioLinhasReceita();
-      if (et.status === "Finalizado") {
-        verificarNotificacaoAutomaticaCQ(index);
+        if (btnFin) btnFin.style.display = 'inline-flex';
+        atualizarEstadoBloqueioLinhasReceita();
       }
     }
 
@@ -2294,6 +2475,20 @@
         if (isCQ) {
           etapasPayload.push({ ordem, seq, status });
           continue;
+        }
+        if (status === "Finalizado") {
+          const valEt = validarCamposObrigatoriosEtapa(i);
+          if (!valEt.ok) {
+            if (!silencioso) {
+              mostrarAlerta(
+                `A Etapa ${seq} está marcada como Finalizada, mas possui pendências:\n\n${valEt.mensagens.join('\n')}`,
+                "error",
+                "⚠️ Pendência na Etapa Finalizada",
+                () => { if (valEt.primeiroCampo) valEt.primeiroCampo.focus(); }
+              );
+            }
+            return;
+          }
         }
         etapasPayload.push({
           ordem, seq,
