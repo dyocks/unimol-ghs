@@ -1129,6 +1129,15 @@
 
             window.OP_BLOQUEADA_SUBOP = !!opDados.bloqueadaSubOp;
             window.FILHAS_ABERTAS_MSG = opDados.filhasAbertas || '';
+            if (opDados.armazemWms) {
+              mostrarAlerta(
+                `Não é permitido abrir ou apontar a OP ${opCompleta} porque o armazém ${opDados.armazem || ''} é controlado pelo WMS.`,
+                "error",
+                "🚫 Armazém Controlado pelo WMS",
+                () => { window.location.href = "index.html"; }
+              );
+              return;
+            }
             const bannerSub = document.getElementById('bannerBloqueioSubOp');
             if (bannerSub) {
               if (window.OP_BLOQUEADA_SUBOP) {
