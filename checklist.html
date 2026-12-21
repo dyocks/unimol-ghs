@@ -27,7 +27,7 @@
     .mode-new { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .mode-edit { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 
-    .master-grid { display: grid; grid-template-columns: 2.2fr 3.6fr 1.2fr; gap: 14px; align-items: end; }
+    .master-grid { display: grid; grid-template-columns: 2.0fr 3.0fr 1.4fr 1.0fr; gap: 14px; align-items: end; }
     .field-box { display: flex; flex-direction: column; gap: 5px; }
     .field-box label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
 
@@ -220,6 +220,12 @@
           <div class="field-box">
             <label>Descrição do Reator / Recurso</label>
             <div class="desc-readonly" id="reatorDesc">Selecione um reator no botão Reator ou informe o código...</div>
+          </div>
+
+          <div class="field-box">
+            <label for="reatorLocal">Almox. Buffer (Z3_LOCAL)</label>
+            <input type="text" id="reatorLocal" class="reator-input" maxlength="2" list="listaArmazensNNR" placeholder="Ex: 81" title="Almoxarifado Buffer utilizado por este reator">
+            <datalist id="listaArmazensNNR"></datalist>
           </div>
 
           <div class="field-box">
@@ -473,6 +479,7 @@
       }
 
       await carregarReatoresCache();
+      carregarArmazensNNR();
 
       const reatorUrl = (urlParams.get('reator') || '').trim();
       if (reatorUrl) {
@@ -541,6 +548,22 @@
         }
       } catch (e) {
         console.error('Erro ao carregar reatores:', e);
+      }
+    }
+
+    async function carregarArmazensNNR() {
+      try {
+        const { resp, data } = await fetchJsonProtheus(`${API_CHK}/armazens`, { headers: reqHeaders });
+        if (resp.ok && data.status === 'OK' && Array.isArray(data.armazens)) {
+          const dl = document.getElementById('listaArmazensNNR');
+          if (dl) {
+            dl.innerHTML = data.armazens.map(a =>
+              `<option value="${escaparAttr(a.codigo)}">${escaparAttr(a.codigo)} - ${escaparAttr(a.descricao)}</option>`
+            ).join('');
+          }
+        }
+      } catch (e) {
+        console.warn('Lista de armazéns NNR indisponível:', e);
       }
     }
 
@@ -623,8 +646,10 @@
 
         const badge = document.getElementById('badgeModoOperacao');
         const btnDel = document.getElementById('btnExcluirChecklist');
+        const inpLocal = document.getElementById('reatorLocal');
 
         if (resp.ok && data.status === 'OK' && data.itens && data.itens.length > 0) {
+          if (inpLocal) inpLocal.value = (data.local || '').trim().toUpperCase();
           ITENS_Z3 = data.itens.map(item => ({
             seq: item.seq || '001',
             acao: item.acao || ''
@@ -634,6 +659,7 @@
           btnDel.style.display = 'inline-flex';
           document.getElementById('statusRodape').textContent = `Checklist carregado (${ITENS_Z3.length} item(ns) na SZ3).`;
         } else {
+          if (inpLocal) inpLocal.value = '';
           ITENS_Z3 = [{ seq: '001', acao: '' }];
           badge.className = 'mode-badge mode-new';
           badge.textContent = 'MODO INCLUSÃO (NOVO CHECKLIST)';
@@ -719,6 +745,7 @@
     function limparFormulario() {
       window.history.replaceState({}, '', window.location.pathname);
       document.getElementById('reatorCod').value = '';
+      document.getElementById('reatorLocal').value = '';
       document.getElementById('reatorDesc').textContent = 'Selecione um reator no botão Reator ou informe o código...';
       document.getElementById('badgeModoOperacao').className = 'mode-badge mode-new';
       document.getElementById('badgeModoOperacao').textContent = 'NOVO / CONSULTA';
@@ -760,6 +787,7 @@
     // ========================================================================
     async function salvarChecklistSZ3() {
       const reator = document.getElementById('reatorCod').value.trim().toUpperCase();
+      const localBuffer = (document.getElementById('reatorLocal').value || '').trim().toUpperCase();
       if (!reator) {
         mostrarAlerta('Informe ou selecione o Código do Reator (Z3_REATOR) antes de salvar.', 'error', '⚠️ Reator Obrigatório');
         return;
@@ -784,7 +812,7 @@
         const { data: res } = await fetchJsonProtheus(`${API_CHK}/checklist_manut`, {
           method: 'POST',
           headers: reqHeaders,
-          body: JSON.stringify({ reator, itens: ITENS_Z3 })
+          body: JSON.stringify({ reator, local: localBuffer, itens: ITENS_Z3 })
         });
         if (res.status !== 'OK') throw new Error(res.mensagem || 'Erro ao gravar na SZ3.');
 

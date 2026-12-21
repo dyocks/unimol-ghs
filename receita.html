@@ -29,7 +29,7 @@
     .mode-new { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .mode-edit { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 
-    .master-grid { display: grid; grid-template-columns: 2.4fr 3.0fr 1fr 1.5fr; gap: 14px; align-items: end; }
+    .master-grid { display: grid; grid-template-columns: 2.0fr 2.6fr 0.9fr 1.2fr 1.2fr; gap: 14px; align-items: end; }
     .field-box { display: flex; flex-direction: column; gap: 5px; }
     .field-box label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
 
@@ -284,6 +284,11 @@
           <div class="field-box">
             <label>Total de Etapas</label>
             <div class="sb1-desc-readonly" id="lblTotalEtapas" style="justify-content: center; font-weight: 800; color: #0072B2;">0 Etapas</div>
+          </div>
+
+          <div class="field-box">
+            <label for="tempoMedioReceita">Tempo Médio (min) <span id="lblTempoMedioFmt" style="color:#0072B2; font-weight:700;"></span></label>
+            <input type="number" id="tempoMedioReceita" min="0" step="1" class="sb1-input" placeholder="Ex: 240" oninput="atualizarPreviewTempoMedio()">
           </div>
 
           <div class="field-box">
@@ -555,6 +560,7 @@
     const SESSAO_LOGIN = (sessionStorage.getItem('pcp_user') || '').trim();
     const SESSAO_NOME = (sessionStorage.getItem('pcp_nome') || '').trim();
     const SESSAO_AUTH = (sessionStorage.getItem('pcp_auth') || '').trim();
+    const USUARIO_LOGADO = SESSAO_LOGIN || SESSAO_ID_USER || '';
 
     const authHeader = SESSAO_AUTH;
 
@@ -1002,10 +1008,15 @@
         const btnDel = document.getElementById('btnExcluirReceita');
         if (btnDel) btnDel.style.display = 'none';
         const chkPD = document.getElementById('chkReterPD');
+        const inpTempo = document.getElementById('tempoMedioReceita');
 
         if (resp.ok && data.status === 'OK' && data.receita && data.receita.length > 0) {
           const temRetPD = data.reterPD === 'S' || data.reterPD === true || data.receita.some(r => r.reterPD === 'S' || r.reterPD === true);
           if (chkPD) chkPD.checked = temRetPD;
+          if (inpTempo) {
+            inpTempo.value = (data.tempoMedio && Number(data.tempoMedio) > 0) ? String(Number(data.tempoMedio)) : '';
+            atualizarPreviewTempoMedio();
+          }
 
           ETAPAS_Z7 = data.receita.map((item, i) => {
             const seqNorm = (item.seq || '1000').trim().toUpperCase();
@@ -1043,6 +1054,10 @@
           document.getElementById('statusRodape').textContent = `Receita carregada (${ETAPAS_Z7.length} etapas ordenadas por Z7_ORDEM).`;
         } else {
           if (chkPD) chkPD.checked = false;
+          if (inpTempo) {
+            inpTempo.value = '';
+            atualizarPreviewTempoMedio();
+          }
           ETAPAS_Z7 = [{
             ordem: '0010',
             seq: '1001',
@@ -1354,12 +1369,31 @@
       document.getElementById('badgeModoOperacao').textContent = 'NOVO / CONSULTA';
       document.getElementById('btnExcluirReceita').style.display = 'none';
       document.getElementById('chkReterPD').checked = false;
+      const inpTempo = document.getElementById('tempoMedioReceita');
+      if (inpTempo) {
+        inpTempo.value = '';
+        atualizarPreviewTempoMedio();
+      }
       ETAPAS_Z7 = [];
       adicionarLinhaEtapa();
     }
 
     function descartarAlteracoesFormulario() {
       window.location.reload();
+    }
+
+    function atualizarPreviewTempoMedio() {
+      const inp = document.getElementById('tempoMedioReceita');
+      const lbl = document.getElementById('lblTempoMedioFmt');
+      if (!inp || !lbl) return;
+      const min = parseInt(inp.value || '0', 10);
+      if (!min || min <= 0) {
+        lbl.textContent = '';
+        return;
+      }
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      lbl.textContent = h > 0 ? `(${h}h${String(m).padStart(2, '0')}m)` : `(${m}m)`;
     }
 
     // ========================================================================
@@ -1380,6 +1414,7 @@
       recalcularOrdensVisual(false);
 
       const reterPDFlag = document.getElementById('chkReterPD').checked ? 'S' : 'N';
+      const tempoMedioVal = Math.max(0, parseInt((document.getElementById('tempoMedioReceita')?.value || '0'), 10) || 0);
       const seqVistas = new Set();
 
       for (let i = 0; i < ETAPAS_Z7.length; i++) {
@@ -1429,6 +1464,10 @@
           body: JSON.stringify({
             produto: prodMestre,
             reterPD: reterPDFlag,
+            tempoMedio: tempoMedioVal,
+            operador: USUARIO_LOGADO,
+            idOperador: SESSAO_ID_USER,
+            nomeOperador: SESSAO_NOME,
             etapas: ETAPAS_Z7
           })
         });
@@ -1595,7 +1634,10 @@
           body: JSON.stringify({
             produtoOrigem: origem,
             produtoDestino: destino,
-            sobrescrever: sobrescrever
+            sobrescrever: sobrescrever,
+            operador: USUARIO_LOGADO,
+            idOperador: SESSAO_ID_USER,
+            nomeOperador: SESSAO_NOME
           })
         });
 
