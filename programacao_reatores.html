@@ -1290,12 +1290,13 @@
     function getKardexComputedData() {
       const prod = state.kardexProdData || KARDEX_DB[state.kardexProduto];
       if (!prod) return null;
-      const filtered = prod.movimentos.filter(m =>
-        (state.kardexArmazem === 'TODOS' || m.armazem === state.kardexArmazem) &&
-        (!state.kardexDtIni || m.data >= state.kardexDtIni) &&
-        (!state.kardexDtFim || m.data <= state.kardexDtFim) &&
-        !!state.kardexTipos[m.tipo]
-      );
+      const filtered = prod.movimentos.filter(m => {
+        const isPosicao = (m.tipo === 'EMPENHO' || m.tipo === 'RESERVA');
+        return (state.kardexArmazem === 'TODOS' || m.armazem === state.kardexArmazem) &&
+          (isPosicao || !state.kardexDtIni || m.data >= state.kardexDtIni) &&
+          (isPosicao || !state.kardexDtFim || m.data <= state.kardexDtFim) &&
+          !!state.kardexTipos[m.tipo];
+      });
       const map = new Map();
       const salIniMap = prod.saldosIniciais || {};
       Object.keys(salIniMap).forEach(k => {
