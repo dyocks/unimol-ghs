@@ -672,6 +672,7 @@
       kardexDtFim: '2026-12-31',
       kardexTipos: { ENTRADA: true, SAIDA: true, EMPENHO: true, RESERVA: true },
       kardexExpandedLotes: {},
+      kardexShowResumo: true,
       drawerOpId: null,
       fiscalItems: [
         { id: 'FIS-01', codigo: 'MP-00142', produto: 'Ácido Sulfônico 96%', lote: 'LT-AS96-881', armErp: '01', armWms: '01', saldoErp: 12500, saldoWms: 12500, nf: 'NF 048.921', dataNf: '2026-12-18', cfop: '1101', tes: '001', opVinculada: 'OP-2605', status: 'OK', diagnostico: 'Saldo físico no WMS 100% espelhado com o saldo fiscal no Protheus (SB2/SB8). NF escriturada e liberada.' },
@@ -1331,7 +1332,34 @@
         tIni += g.saldoInicial; tEnt += sEnt; tSai += sSai; tEmp += sEmp; tRes += sRes;
       });
       const fis = tIni + tEnt - tSai;
-      return { prod, filtered, lotes, totais: { saldoInicial: tIni, entrada: tEnt, saida: tSai, empenho: tEmp, reserva: tRes, comprometido: tEmp + tRes, fisico: fis, disponivel: fis - tEmp - tRes } };
+      const armMap = new Map();
+      (prod.sb2Resumo || []).forEach(r => {
+        const a = String(r.armazem || '').trim();
+        if (!a) return;
+        armMap.set(a, {
+          armazem: a,
+          sb2Fisico: Number(r.fisico || 0),
+          sb2Empenho: Number(r.empenho || 0),
+          sb2Reserva: Number(r.reserva || 0),
+          sb2Disponivel: Number(r.disponivel || 0),
+          sd4Empenho: 0,
+          sc0Reserva: 0
+        });
+      });
+      (prod.movimentos || []).forEach(m => {
+        if (state.kardexArmazem !== 'TODOS' && m.armazem !== state.kardexArmazem) return;
+        const a = String(m.armazem || '').trim() || '--';
+        if (!armMap.has(a)) {
+          armMap.set(a, { armazem: a, sb2Fisico: 0, sb2Empenho: 0, sb2Reserva: 0, sb2Disponivel: 0, sd4Empenho: 0, sc0Reserva: 0 });
+        }
+        const row = armMap.get(a);
+        if (m.tipo === 'EMPENHO') row.sd4Empenho += Number(m.empenho || 0);
+        if (m.tipo === 'RESERVA') row.sc0Reserva += Number(m.reserva || 0);
+      });
+      const resumoArmazens = Array.from(armMap.values())
+        .filter(r => r.sb2Fisico !== 0 || r.sb2Empenho !== 0 || r.sb2Reserva !== 0 || r.sd4Empenho !== 0 || r.sc0Reserva !== 0)
+        .sort((a, b) => a.armazem.localeCompare(b.armazem));
+      return { prod, filtered, lotes, resumoArmazens, totais: { saldoInicial: tIni, entrada: tEnt, saida: tSai, empenho: tEmp, reserva: tRes, comprometido: tEmp + tRes, fisico: fis, disponivel: fis - tEmp - tRes } };
     }
 
     function renderKardexPorLote() {
@@ -1349,14 +1377,14 @@
 
         <section class="ghs-card no-print">
           <div class="form-pad">
-            <div style="display:grid; grid-template-columns:2.4fr 1fr 1fr 1fr auto; gap:10px; align-items:end;">
+            <div style="display:grid; grid-template-columns:2.8fr 1fr 1fr 1fr auto; gap:10px; align-items:end;">
               <div class="f-group">
                 <label>Produto (Código obrigatório) *</label>
-                <div style="display:flex; gap:6px;">
-                  <input type="text" id="kardexProdInput" class="f-inp" placeholder="Digite o código ou clique em Buscar..." value="${state.kardexProduto || ''}" onkeydown="if(event.key==='Enter'){event.preventDefault();consultarKardex();}" oninput="state.kardexProduto=this.value.trim()">
-                  <button type="button" class="btn-ghs" onclick="abrirSeletorSB1()">Buscar</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <input type="text" id="kardexProdInput" class="f-inp" style="width:195px; flex:0 0 auto;" placeholder="Código..." value="${state.kardexProduto || ''}" onkeydown="if(event.key==='Enter'){event.preventDefault();consultarKardex();}" oninput="state.kardexProduto=this.value.trim()">
+                  <span class="ghs-card-sub" style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${state.kardexProdutoDesc || ''}">${state.kardexProdutoDesc || ''}</span>
+                  <button type="button" class="btn-ghs" style="flex:0 0 auto;" onclick="abrirSeletorSB1()">Buscar</button>
                 </div>
-                ${state.kardexProdutoDesc ? `<span class="ghs-card-sub" style="margin-top:2px;">${state.kardexProdutoDesc}</span>` : ''}
               </div>
               <div class="f-group">
                 <label>Armazém</label>
@@ -1405,6 +1433,82 @@
           <div class="kpi-btn"><span class="kpi-lbl">Empenho + Reserva</span><span class="kpi-val c-amber">${formatDec(totais.comprometido)}</span><span class="kpi-sub">SD4: ${formatDec(totais.empenho)} • SC0: ${formatDec(totais.reserva)}</span></div>
           <div class="kpi-btn ${neg ? 'active-danger' : ''}"><span class="kpi-lbl">Saldo Disponível</span><span class="kpi-val ${neg ? 'c-red' : 'c-blue'}">${formatDec(totais.disponivel)}</span><span class="kpi-sub">Físico: ${formatDec(totais.fisico)} ${prod.um}</span></div>
         </section>
+
+        ${data.resumoArmazens && data.resumoArmazens.length > 0 ? (() => {
+          const rows = data.resumoArmazens;
+          const tot = rows.reduce((acc, r) => ({
+            sb2Fisico: acc.sb2Fisico + r.sb2Fisico,
+            sb2Empenho: acc.sb2Empenho + r.sb2Empenho,
+            sd4Empenho: acc.sd4Empenho + r.sd4Empenho,
+            sb2Reserva: acc.sb2Reserva + r.sb2Reserva,
+            sc0Reserva: acc.sc0Reserva + r.sc0Reserva,
+            sb2Disponivel: acc.sb2Disponivel + r.sb2Disponivel
+          }), { sb2Fisico: 0, sb2Empenho: 0, sd4Empenho: 0, sb2Reserva: 0, sc0Reserva: 0, sb2Disponivel: 0 });
+          const difTotEmp = tot.sb2Empenho - tot.sd4Empenho;
+          const difTotRes = tot.sb2Reserva - tot.sc0Reserva;
+          return `
+            <section class="ghs-card">
+              <div class="ghs-card-head">
+                <div>
+                  <div class="ghs-card-title">Resumo por Armazém: Saldos em Estoque (SB2) × Kardex (SD4 / SC0)</div>
+                  <div class="ghs-card-sub">Confronto direto por armazém para localizar divergências entre SB2 e SD4/SC0</div>
+                </div>
+                <button type="button" class="btn-ghs btn-ghs-sm" onclick="state.kardexShowResumo=!state.kardexShowResumo;renderAll()">${state.kardexShowResumo ? 'Ocultar' : 'Mostrar'}</button>
+              </div>
+              ${state.kardexShowResumo ? `
+                <div class="tbl-wrap">
+                  <table class="ghs-table">
+                    <thead>
+                      <tr>
+                        <th>Armazém</th>
+                        <th class="num">Físico (SB2)</th>
+                        <th class="num">Empenho (SB2)</th>
+                        <th class="num">Empenho (SD4)</th>
+                        <th class="num">Dif. Emp.</th>
+                        <th class="num">Reserva (SB2)</th>
+                        <th class="num">Reserva (SC0)</th>
+                        <th class="num">Dif. Res.</th>
+                        <th class="num">Disponível (SB2)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rows.map(r => {
+                        const dEmp = r.sb2Empenho - r.sd4Empenho;
+                        const dRes = r.sb2Reserva - r.sc0Reserva;
+                        return `
+                          <tr>
+                            <td><strong>${r.armazem}</strong></td>
+                            <td class="num">${formatDec(r.sb2Fisico)}</td>
+                            <td class="num c-amber">${formatDec(r.sb2Empenho)}</td>
+                            <td class="num c-amber">${formatDec(r.sd4Empenho)}</td>
+                            <td class="num ${Math.abs(dEmp) > 0.009 ? 'c-red' : 'c-green'}"><strong>${formatDec(dEmp)}</strong></td>
+                            <td class="num c-violet">${formatDec(r.sb2Reserva)}</td>
+                            <td class="num c-violet">${formatDec(r.sc0Reserva)}</td>
+                            <td class="num ${Math.abs(dRes) > 0.009 ? 'c-red' : 'c-green'}"><strong>${formatDec(dRes)}</strong></td>
+                            <td class="num ${r.sb2Disponivel < 0 ? 'c-red' : 'c-blue'}"><strong>${formatDec(r.sb2Disponivel)}</strong></td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td><strong>TOTAL</strong></td>
+                        <td class="num"><strong>${formatDec(tot.sb2Fisico)}</strong></td>
+                        <td class="num c-amber"><strong>${formatDec(tot.sb2Empenho)}</strong></td>
+                        <td class="num c-amber"><strong>${formatDec(tot.sd4Empenho)}</strong></td>
+                        <td class="num ${Math.abs(difTotEmp) > 0.009 ? 'c-red' : 'c-green'}"><strong>${formatDec(difTotEmp)}</strong></td>
+                        <td class="num c-violet"><strong>${formatDec(tot.sb2Reserva)}</strong></td>
+                        <td class="num c-violet"><strong>${formatDec(tot.sc0Reserva)}</strong></td>
+                        <td class="num ${Math.abs(difTotRes) > 0.009 ? 'c-red' : 'c-green'}"><strong>${formatDec(difTotRes)}</strong></td>
+                        <td class="num ${tot.sb2Disponivel < 0 ? 'c-red' : 'c-blue'}"><strong>${formatDec(tot.sb2Disponivel)}</strong></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              ` : ''}
+            </section>
+          `;
+        })() : ''}
 
         <section>
           ${lotes.length === 0 ? '<div class="ghs-card" style="padding:28px; text-align:center; color:#64748b;">Nenhuma movimentação encontrada para os filtros informados.</div>' : lotes.map(g => {
