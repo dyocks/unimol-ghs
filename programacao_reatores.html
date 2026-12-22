@@ -78,6 +78,10 @@
     .btn-ghs-sm { height: 30px; padding: 0 10px; font-size: 0.76rem; }
 
     /* Cards e Grids */
+    .content-scroll > section,
+    .ghs-card {
+      flex-shrink: 0;
+    }
     .ghs-card {
       background: var(--surface);
       border-radius: 12px;
@@ -554,6 +558,28 @@
     </div>
   </div>
 
+  <!-- MODAL SELETOR DE PRODUTO (SB1) -->
+  <div id="modal-sb1" class="modal-wrap">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="ghs-card-head">
+        <div>
+          <div class="ghs-card-title">Selecionar Produto (SB1)</div>
+          <div class="ghs-card-sub">Digite parte do código ou descrição do produto</div>
+        </div>
+        <button type="button" class="btn-ghs btn-ghs-sm" onclick="fecharSeletorSB1()">Fechar</button>
+      </div>
+      <div class="form-pad">
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="inputBuscaSB1" class="f-inp" placeholder="Ex.: 117.20 ou ALCOOL..." oninput="dispararBuscaSB1()">
+          <button type="button" class="btn-ghs btn-ghs-primary" onclick="executarBuscaSB1()">Pesquisar</button>
+        </div>
+        <div id="listaResultadosSB1" style="max-height:320px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+          <div style="padding:20px; text-align:center; color:#64748b; font-size:0.82rem;">Digite para pesquisar produtos na SB1...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" class="toast-box"></div>
 
   <script>
@@ -637,12 +663,15 @@
       fiscalSearch: '',
       fiscalArmazemFilter: 'ALL',
       expandedFiscalIds: {},
-      kardexProduto: '117.20.000000.33.0.0003',
+      kardexProduto: '',
+      kardexProdutoDesc: '',
+      kardexProdData: null,
+      kardexLoading: false,
       kardexArmazem: 'TODOS',
       kardexDtIni: '2026-12-01',
       kardexDtFim: '2026-12-31',
       kardexTipos: { ENTRADA: true, SAIDA: true, EMPENHO: true, RESERVA: true },
-      kardexCollapsedLotes: {},
+      kardexExpandedLotes: {},
       drawerOpId: null,
       fiscalItems: [
         { id: 'FIS-01', codigo: 'MP-00142', produto: 'Ácido Sulfônico 96%', lote: 'LT-AS96-881', armErp: '01', armWms: '01', saldoErp: 12500, saldoWms: 12500, nf: 'NF 048.921', dataNf: '2026-12-18', cfop: '1101', tes: '001', opVinculada: 'OP-2605', status: 'OK', diagnostico: 'Saldo físico no WMS 100% espelhado com o saldo fiscal no Protheus (SB2/SB8). NF escriturada e liberada.' },
@@ -1259,7 +1288,7 @@
     function openProductInKardex(c) { state.kardexProduto = c; state.kardexArmazem = 'TODOS'; state.kardexCollapsedLotes = {}; state.activeTab = 'kardex'; renderAll(); }
 
     function getKardexComputedData() {
-      const prod = KARDEX_DB[state.kardexProduto];
+      const prod = state.kardexProdData || KARDEX_DB[state.kardexProduto];
       if (!prod) return null;
       const filtered = prod.movimentos.filter(m =>
         (state.kardexArmazem === 'TODOS' || m.armazem === state.kardexArmazem) &&
@@ -1294,34 +1323,38 @@
     }
 
     function renderKardexPorLote() {
-      const data = getKardexComputedData();
-      if (!data) return '';
-      const { prod, lotes, totais } = data;
+      const data = state.kardexProduto ? getKardexComputedData() : null;
+      const lotes = data ? data.lotes : [];
+      const prod = data ? data.prod : { codigo: state.kardexProduto, descricao: state.kardexProdutoDesc, um: 'KG' };
+      const totais = data ? data.totais : { saldoInicial: 0, entrada: 0, saida: 0, empenho: 0, reserva: 0, comprometido: 0, fisico: 0, disponivel: 0 };
       const neg = totais.disponivel < 0;
-      const allCol = lotes.length > 0 && lotes.every(l => !!state.kardexCollapsedLotes[l.lote]);
+      const allExp = lotes.length > 0 && lotes.every(l => !!state.kardexExpandedLotes[l.lote]);
 
       return `
         <div class="print-only">
-          <strong>PCP Químico • Kardex por Lote</strong> — ${prod.codigo} (${prod.descricao}) | Armazém: ${state.kardexArmazem} | Período: ${formatDateBR(state.kardexDtIni)} a ${formatDateBR(state.kardexDtFim)}
+          <strong>PCP Químico • Kardex por Lote</strong> — ${prod.codigo} (${prod.descricao || ''}) | Armazém: ${state.kardexArmazem} | Período: ${formatDateBR(state.kardexDtIni)} a ${formatDateBR(state.kardexDtFim)}
         </div>
 
         <section class="ghs-card no-print">
           <div class="form-pad">
-            <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:10px; align-items:end;">
+            <div style="display:grid; grid-template-columns:2.4fr 1fr 1fr 1fr auto; gap:10px; align-items:end;">
               <div class="f-group">
-                <label>Produto</label>
-                <select class="f-sel" onchange="setKardexFilter('kardexProduto', this.value)">
-                  ${Object.values(KARDEX_DB).map(p => `<option value="${p.codigo}" ${state.kardexProduto === p.codigo ? 'selected' : ''}>${p.codigo} — ${p.descricao}</option>`).join('')}
-                </select>
+                <label>Produto (Código obrigatório) *</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="kardexProdInput" class="f-inp" placeholder="Digite o código ou clique em Buscar..." value="${state.kardexProduto || ''}" onkeydown="if(event.key==='Enter'){event.preventDefault();consultarKardex();}" oninput="state.kardexProduto=this.value.trim()">
+                  <button type="button" class="btn-ghs" onclick="abrirSeletorSB1()">Buscar</button>
+                </div>
+                ${state.kardexProdutoDesc ? `<span class="ghs-card-sub" style="margin-top:2px;">${state.kardexProdutoDesc}</span>` : ''}
               </div>
               <div class="f-group">
                 <label>Armazém</label>
                 <select class="f-sel" onchange="setKardexFilter('kardexArmazem', this.value)">
-                  ${['TODOS', '01', '02', '03', '04', '81', '98'].map(a => `<option value="${a}" ${state.kardexArmazem === a ? 'selected' : ''}>${a === 'TODOS' ? 'Todos' : 'Armazém ' + a}</option>`).join('')}
+                  ${['TODOS', '01', '02', '03', '04', '10', '81', '82', '83', '84', '98'].map(a => `<option value="${a}" ${state.kardexArmazem === a ? 'selected' : ''}>${a === 'TODOS' ? 'Todos' : 'Armazém ' + a}</option>`).join('')}
                 </select>
               </div>
               <div class="f-group"><label>Data Inicial</label><input type="date" class="f-inp" value="${state.kardexDtIni}" onchange="setKardexFilter('kardexDtIni', this.value)"></div>
               <div class="f-group"><label>Data Final</label><input type="date" class="f-inp" value="${state.kardexDtFim}" onchange="setKardexFilter('kardexDtFim', this.value)"></div>
+              <button type="button" class="btn-ghs btn-ghs-primary" style="height:36px;" onclick="consultarKardex()">Consultar</button>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -1332,7 +1365,7 @@
                 <button class="chip-toggle chip-res ${state.kardexTipos.RESERVA ? 'on' : ''}" onclick="toggleKardexTipo('RESERVA')">Reservas (SC0)</button>
               </div>
               <div style="display:flex; gap:8px;">
-                <button class="btn-ghs btn-ghs-sm" onclick="toggleAllKardexLotes(${!allCol})">${allCol ? 'Expandir Todos' : 'Recolher Todos'}</button>
+                <button class="btn-ghs btn-ghs-sm" onclick="toggleAllKardexLotes(${!allExp})">${allExp ? 'Recolher Todos' : 'Expandir Todos'}</button>
                 <button class="btn-ghs btn-ghs-sm" onclick="exportarKardexCSV()">Exportar CSV</button>
                 <button class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="window.print()">Imprimir / PDF</button>
               </div>
@@ -1340,6 +1373,19 @@
           </div>
         </section>
 
+        ${!state.kardexProduto ? `
+          <section class="ghs-card" style="padding:36px; text-align:center; color:#64748b;">
+            <strong>Informe ou busque o código do produto acima</strong> e clique em <strong>Consultar</strong> para carregar o Kardex por Lote.
+          </section>
+        ` : state.kardexLoading ? `
+          <section class="ghs-card" style="padding:36px; text-align:center; color:#0072B2;">
+            Consultando movimentações do produto <strong>${state.kardexProduto}</strong> no Protheus...
+          </section>
+        ` : !data ? `
+          <section class="ghs-card" style="padding:36px; text-align:center; color:#64748b;">
+            Clique em <strong>Consultar</strong> para carregar o Kardex do produto <strong>${state.kardexProduto}</strong>.
+          </section>
+        ` : `
         <section class="kpi-grid-5">
           <div class="kpi-btn"><span class="kpi-lbl">Saldo Inicial (SBJ)</span><span class="kpi-val">${formatDec(totais.saldoInicial)}</span><span class="kpi-sub">${prod.um}</span></div>
           <div class="kpi-btn"><span class="kpi-lbl">Entradas (SD1/SD3)</span><span class="kpi-val c-green">${formatDec(totais.entrada)}</span><span class="kpi-sub">${prod.um}</span></div>
@@ -1349,9 +1395,9 @@
         </section>
 
         <section>
-          ${lotes.map(g => {
+          ${lotes.length === 0 ? '<div class="ghs-card" style="padding:28px; text-align:center; color:#64748b;">Nenhuma movimentação encontrada para os filtros informados.</div>' : lotes.map(g => {
             const isOutras = g.lote === 'OUTRAS';
-            const col = !!state.kardexCollapsedLotes[g.lote];
+            const col = !state.kardexExpandedLotes[g.lote];
             return `
               <div class="lote-card ${isOutras ? 'outras' : ''}">
                 <div class="lote-head ${col ? 'collapsed' : ''}" onclick="toggleKardexLote('${g.lote}')">
@@ -1405,12 +1451,125 @@
             `;
           }).join('')}
         </section>
+        `}
       `;
     }
-    function setKardexFilter(f, v) { state[f] = v; if (f === 'kardexProduto') state.kardexCollapsedLotes = {}; renderAll(); }
+    let _timerSB1 = null;
+    function abrirSeletorSB1() {
+      document.getElementById('modal-sb1').classList.add('open');
+      const inp = document.getElementById('inputBuscaSB1');
+      if (inp) { inp.focus(); executarBuscaSB1(); }
+    }
+    function fecharSeletorSB1() {
+      document.getElementById('modal-sb1').classList.remove('open');
+    }
+    function dispararBuscaSB1() {
+      clearTimeout(_timerSB1);
+      _timerSB1 = setTimeout(() => executarBuscaSB1(), 280);
+    }
+    async function executarBuscaSB1() {
+      const q = (document.getElementById('inputBuscaSB1')?.value || '').trim();
+      const box = document.getElementById('listaResultadosSB1');
+      box.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b; font-size:0.82rem;">Consultando SB1...</div>';
+      if (twebReady && typeof twebchannel !== 'undefined') {
+        twebchannel.jsToAdvpl('BUSCAR_PROD', JSON.stringify({ q }));
+        return;
+      }
+      const auth = getAuthHeaderReat();
+      if (!auth) {
+        const local = Object.values(KARDEX_DB).filter(p => !q || p.codigo.toLowerCase().includes(q.toLowerCase()) || p.descricao.toLowerCase().includes(q.toLowerCase()));
+        renderListaSB1(local);
+        return;
+      }
+      try {
+        const resp = await fetch(`${getApiBaseReat()}/produtos?q=${encodeURIComponent(q)}`, {
+          headers: { 'Authorization': auth, 'Accept': 'application/json' }
+        });
+        const data = await resp.json();
+        renderListaSB1(data.produtos || []);
+      } catch (e) {
+        box.innerHTML = `<div style="padding:20px; text-align:center; color:#dc2626; font-size:0.82rem;">Erro: ${e.message}</div>`;
+      }
+    }
+    function renderListaSB1(lista) {
+      const box = document.getElementById('listaResultadosSB1');
+      if (!box) return;
+      if (!Array.isArray(lista) || lista.length === 0) {
+        box.innerHTML = '<div style="padding:20px; text-align:center; color:#64748b; font-size:0.82rem;">Nenhum produto encontrado.</div>';
+        return;
+      }
+      box.innerHTML = lista.map(p => `
+        <div onclick="selecionarProdutoSB1('${String(p.codigo).replace(/'/g, "\\'")}', '${String(p.descricao || '').replace(/'/g, "\\'")}')" style="padding:10px 12px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px;" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#fff'">
+          <div>
+            <div class="op-code">${p.codigo}</div>
+            <div style="font-size:0.80rem; font-weight:700; color:#0f172a;">${p.descricao || ''}</div>
+          </div>
+          <span class="pill pr-normal">${p.tipo || 'MP'} • ${p.um || 'KG'}</span>
+        </div>
+      `).join('');
+    }
+    function selecionarProdutoSB1(cod, desc) {
+      state.kardexProduto = cod;
+      state.kardexProdutoDesc = desc || '';
+      state.kardexExpandedLotes = {};
+      fecharSeletorSB1();
+      consultarKardex();
+    }
+    async function consultarKardex() {
+      const inp = document.getElementById('kardexProdInput');
+      if (inp) state.kardexProduto = inp.value.trim();
+      if (!state.kardexProduto) {
+        showToast('Informe o código do produto (obrigatório).');
+        return;
+      }
+      state.kardexExpandedLotes = {};
+      if (twebReady && typeof twebchannel !== 'undefined') {
+        state.kardexLoading = true;
+        renderAll();
+        twebchannel.jsToAdvpl('LOAD_KARDEX', JSON.stringify({
+          produto: state.kardexProduto,
+          armazem: state.kardexArmazem,
+          dtIni: state.kardexDtIni,
+          dtFim: state.kardexDtFim
+        }));
+        return;
+      }
+      const auth = getAuthHeaderReat();
+      if (!auth) {
+        state.kardexProdData = KARDEX_DB[state.kardexProduto] || null;
+        renderAll();
+        return;
+      }
+      state.kardexLoading = true;
+      renderAll();
+      try {
+        const url = `${getApiBaseReat()}/kardex?produto=${encodeURIComponent(state.kardexProduto)}&armazem=${encodeURIComponent(state.kardexArmazem)}&dtIni=${encodeURIComponent(state.kardexDtIni)}&dtFim=${encodeURIComponent(state.kardexDtFim)}`;
+        const resp = await fetch(url, { headers: { 'Authorization': auth, 'Accept': 'application/json' } });
+        const data = await resp.json();
+        applyKardexData(data);
+      } catch (e) {
+        state.kardexLoading = false;
+        renderAll();
+        showToast(`Erro ao consultar Kardex: ${e.message}`);
+      }
+    }
+    function applyKardexData(data) {
+      state.kardexLoading = false;
+      if (!data || data.status !== 'OK' || !data.prod) {
+        state.kardexProdData = null;
+        renderAll();
+        showToast((data && data.msg) || 'Produto sem dados de Kardex.');
+        return;
+      }
+      state.kardexProdData = data.prod;
+      state.kardexProdutoDesc = data.prod.descricao || '';
+      state.kardexExpandedLotes = {};
+      renderAll();
+    }
+    function setKardexFilter(f, v) { state[f] = v; if (state.kardexProduto) consultarKardex(); else renderAll(); }
     function toggleKardexTipo(t) { state.kardexTipos[t] = !state.kardexTipos[t]; renderAll(); }
-    function toggleKardexLote(k) { state.kardexCollapsedLotes[k] = !state.kardexCollapsedLotes[k]; renderAll(); }
-    function toggleAllKardexLotes(c) { const d = getKardexComputedData(); if (d) d.lotes.forEach(g => state.kardexCollapsedLotes[g.lote] = c); renderAll(); }
+    function toggleKardexLote(k) { state.kardexExpandedLotes[k] = !state.kardexExpandedLotes[k]; renderAll(); }
+    function toggleAllKardexLotes(exp) { const d = getKardexComputedData(); if (d) d.lotes.forEach(g => state.kardexExpandedLotes[g.lote] = exp); renderAll(); }
     function exportarKardexCSV() {
       const d = getKardexComputedData();
       if (!d || !d.lotes.length) return showToast('Nenhum dado para exportar.');
@@ -1649,6 +1808,11 @@
           try {
             if (codeType === 'PAINEL_DATA') {
               applyPainelData(JSON.parse(content));
+            } else if (codeType === 'PROD_LISTA') {
+              const res = JSON.parse(content);
+              renderListaSB1(res.produtos || []);
+            } else if (codeType === 'KARDEX_DATA') {
+              applyKardexData(JSON.parse(content));
             } else if (codeType === 'PROGRAMAR_RES') {
               const res = JSON.parse(content);
               if (res.status !== 'OK') {
