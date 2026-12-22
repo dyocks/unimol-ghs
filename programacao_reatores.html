@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PCP Químico - Programação de Reatores, Reservas &amp; Kardex</title>
+  <title>Cockpit - PCP Químico</title>
   <script src="twebchannel.js" onerror="window.__NO_TWEBCHANNEL__=true"></script>
   <script src="pcp_auth.js?v=20261220"></script>
   <link rel="stylesheet" href="style-base.css">
@@ -529,42 +529,30 @@
       <input type="text" id="po-search" class="po-search-inp" placeholder="Pesquisar" oninput="filterPoMenu(this.value)">
     </div>
     <nav class="po-menu-scroll" id="po-menu-list">
-      <a href="index.html" class="po-item" data-label="inicio inicio ordens abertas" title="Início">
+      <a href="index.html" class="po-item" data-label="inicio ordens abertas" title="Início">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span class="po-item-lbl-col">Início</span>
         <span class="po-item-lbl-exp">Início</span>
       </a>
-      <a href="comigo.html" class="po-item" data-label="comigo minhas ordens" title="Comigo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span class="po-item-lbl-col">Comigo</span>
-        <span class="po-item-lbl-exp">Comigo</span>
-      </a>
-      <a href="historico.html" class="po-item" data-label="historico ordens encerradas" title="Histórico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span class="po-item-lbl-col">Histór.</span>
-        <span class="po-item-lbl-exp">Histórico</span>
-      </a>
-      <a href="receita.html" class="po-item" data-label="receitas formulas sz7" title="Receitas">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
-        <span class="po-item-lbl-col">Receit.</span>
-        <span class="po-item-lbl-exp">Receitas</span>
-      </a>
-      <a href="checklist.html" class="po-item" data-label="checklist reatores sz3" title="Checklist">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span class="po-item-lbl-col">Check</span>
-        <span class="po-item-lbl-exp">Checklist</span>
-      </a>
-      <div class="po-item active" data-label="reatores pcp sala controle cockpit gantt calendario fiscal kardex" onclick="togglePoGroup('grp-pcp', 'sala')" title="PCP Reatores">
+      <div id="menu-grp-mrp" class="po-item active" data-label="mrp planejamento sala controle grade erp gantt reator calendario carteira" onclick="togglePoGroup('grp-mrp', 'sala')" title="MRP Planejamento">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span class="po-item-lbl-col">Reator</span>
-        <span class="po-item-lbl-exp">PCP Reatores</span>
-        <span class="po-chev" id="chev-grp-pcp">▾</span>
+        <span class="po-item-lbl-col">MRP</span>
+        <span class="po-item-lbl-exp">MRP Planejamento</span>
+        <span class="po-chev" id="chev-grp-mrp">▾</span>
       </div>
-      <div id="grp-pcp" class="po-submenu open">
+      <div id="grp-mrp" class="po-submenu open">
         <div class="po-subitem" data-tab="sala" onclick="setActiveTab('sala')">Sala de Controle</div>
-        <div class="po-subitem" data-tab="cockpit" onclick="setActiveTab('cockpit')">Cockpit &amp; Grade ERP</div>
+        <div class="po-subitem" data-tab="cockpit" onclick="setActiveTab('cockpit')">Grade ERP</div>
         <div class="po-subitem" data-tab="gantt" onclick="setActiveTab('gantt')">Gantt por Reator</div>
         <div class="po-subitem" data-tab="calendario" onclick="setActiveTab('calendario')">Calendário + Carteira</div>
+      </div>
+      <div id="menu-grp-log" class="po-item" data-label="logistica cobertura fiscal kardex lote" onclick="togglePoGroup('grp-log', 'fiscal')" title="Logística">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span class="po-item-lbl-col">Logíst.</span>
+        <span class="po-item-lbl-exp">Logística</span>
+        <span class="po-chev" id="chev-grp-log">▾</span>
+      </div>
+      <div id="grp-log" class="po-submenu open">
         <div class="po-subitem" data-tab="fiscal" onclick="setActiveTab('fiscal')">Cobertura Fiscal</div>
         <div class="po-subitem" data-tab="kardex" onclick="setActiveTab('kardex')">Kardex por Lote</div>
       </div>
@@ -581,7 +569,7 @@
   <div class="main-area">
     <header class="topbar">
       <div style="display: flex; align-items: center; gap: 12px;">
-        <span class="app-title">PROGRAMAÇÃO DE REATORES, RESERVAS (SC0) &amp; KARDEX</span>
+        <span class="app-title">COCKPIT</span>
         <span id="conn-badge" class="badge-online" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">CONECTANDO PRODUÇÃO...</span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px;">
@@ -1918,6 +1906,11 @@
       document.querySelectorAll('#po-menu-list .po-subitem').forEach(el => {
         el.classList.toggle('active', el.getAttribute('data-tab') === state.activeTab);
       });
+      const isLog = state.activeTab === 'fiscal' || state.activeTab === 'kardex';
+      const mrpBtn = document.getElementById('menu-grp-mrp');
+      const logBtn = document.getElementById('menu-grp-log');
+      if (mrpBtn) mrpBtn.classList.toggle('active', !isLog);
+      if (logBtn) logBtn.classList.toggle('active', isLog);
       const c = document.getElementById('app-content');
       if (state.activeTab === 'sala') c.innerHTML = renderSalaDeControle();
       else if (state.activeTab === 'cockpit') c.innerHTML = renderCockpitERP();
