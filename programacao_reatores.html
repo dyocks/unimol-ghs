@@ -8,8 +8,129 @@
   <script src="pcp_auth.js?v=20261220"></script>
   <link rel="stylesheet" href="style-base.css">
   <style>
-    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; flex: 1; min-width: 0; }
     .content-scroll { flex: 1; overflow-y: auto; padding: 16px 24px 60px 24px; gap: 14px; }
+
+    /* Sidebar estilo TOTVS PO-UI / WMS */
+    .po-sidebar {
+      width: 72px;
+      background: #1f292e;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      transition: width 0.2s ease;
+      border-right: 1px solid #161d21;
+      user-select: none;
+      z-index: 40;
+    }
+    .po-sidebar.expanded { width: 235px; }
+    .po-brand {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      flex-shrink: 0;
+    }
+    .po-sidebar.expanded .po-brand { justify-content: flex-start; }
+    .po-brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .po-brand-txt { display: none; font-size: 0.95rem; font-weight: 800; color: #ffffff; letter-spacing: 0.8px; }
+    .po-sidebar.expanded .po-brand-txt { display: inline; }
+    .po-search-wrap { display: none; padding: 10px 12px 6px 12px; flex-shrink: 0; }
+    .po-sidebar.expanded .po-search-wrap { display: block; }
+    .po-search-inp {
+      width: 100%;
+      background: #2b383e;
+      border: 1px solid #3c4d55;
+      border-radius: 20px;
+      padding: 7px 12px 7px 32px;
+      color: #f1f5f9;
+      font-size: 0.80rem;
+      outline: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 10px center;
+    }
+    .po-search-inp::placeholder { color: #94a3b8; }
+    .po-menu-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 0; }
+    .po-menu-scroll::-webkit-scrollbar { width: 4px; }
+    .po-menu-scroll::-webkit-scrollbar-thumb { background: #3c4d55; border-radius: 4px; }
+    .po-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 6px;
+      color: #00b4d8;
+      text-decoration: none;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      border-left: 3px solid transparent;
+      transition: background 0.15s;
+    }
+    .po-item:hover { background: rgba(255,255,255,0.06); }
+    .po-item.active { background: #263238; border-left-color: #00b4d8; color: #ffffff; }
+    .po-item svg { width: 20px; height: 20px; stroke: #00b4d8; flex-shrink: 0; }
+    .po-item.active svg { stroke: #ffffff; }
+    .po-item-lbl-col { font-size: 0.66rem; font-weight: 600; text-align: center; line-height: 1.1; color: #00b4d8; }
+    .po-item-lbl-exp { display: none; font-size: 0.82rem; font-weight: 600; color: #00b4d8; flex: 1; text-align: left; }
+    .po-item.active .po-item-lbl-col,
+    .po-item.active .po-item-lbl-exp { color: #ffffff; }
+    .po-chev { display: none; font-size: 0.72rem; color: #94a3b8; }
+    .po-sidebar.expanded .po-item {
+      flex-direction: row;
+      justify-content: flex-start;
+      padding: 11px 16px;
+      gap: 12px;
+    }
+    .po-sidebar.expanded .po-item-lbl-col { display: none; }
+    .po-sidebar.expanded .po-item-lbl-exp { display: inline; }
+    .po-sidebar.expanded .po-chev { display: inline; }
+    .po-submenu { display: none; background: #182024; }
+    .po-sidebar.expanded .po-submenu.open { display: block; }
+    .po-subitem {
+      display: block;
+      padding: 9px 16px 9px 48px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-decoration: none;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+    }
+    .po-subitem:hover { background: rgba(255,255,255,0.05); color: #ffffff; }
+    .po-subitem.active { color: #ffffff; border-left-color: #00b4d8; background: rgba(0,180,216,0.12); }
+    .po-footer-btn {
+      height: 44px;
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: #1a2327;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .po-sidebar.expanded .po-footer-btn { justify-content: flex-end; padding-right: 16px; }
+    .po-footer-btn:hover { background: #263238; color: #ffffff; }
 
     /* Barra de Abas Horizontais no Padrão GHS */
     .tabs-bar {
@@ -398,41 +519,62 @@
 </head>
 <body>
 
-  <!-- LATERAL FIXA DO GHS -->
-  <aside class="sidebar">
-    <div class="brand-icon">PCP</div>
-    <a href="index.html" class="nav-link" title="Ordens Abertas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span>Início</span>
-    </a>
-    <a href="comigo.html" class="nav-link" title="Minhas Ordens">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Comigo</span>
-    </a>
-    <a href="historico.html" class="nav-link" title="Ordens Encerradas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span>Histórico</span>
-    </a>
-    <a href="receita.html" class="nav-link" title="Gestão de Receitas (SZ7)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/>
-        <path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>
+  <!-- MENU LATERAL ESTILO TOTVS PO-UI / WMS -->
+  <aside id="po-sidebar" class="po-sidebar">
+    <div class="po-brand">
+      <div class="po-brand-logo">U</div>
+      <span class="po-brand-txt">UNIMOL</span>
+    </div>
+    <div class="po-search-wrap">
+      <input type="text" id="po-search" class="po-search-inp" placeholder="Pesquisar" oninput="filterPoMenu(this.value)">
+    </div>
+    <nav class="po-menu-scroll" id="po-menu-list">
+      <a href="index.html" class="po-item" data-label="inicio inicio ordens abertas" title="Início">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="po-item-lbl-col">Início</span>
+        <span class="po-item-lbl-exp">Início</span>
+      </a>
+      <a href="comigo.html" class="po-item" data-label="comigo minhas ordens" title="Comigo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="po-item-lbl-col">Comigo</span>
+        <span class="po-item-lbl-exp">Comigo</span>
+      </a>
+      <a href="historico.html" class="po-item" data-label="historico ordens encerradas" title="Histórico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="po-item-lbl-col">Histór.</span>
+        <span class="po-item-lbl-exp">Histórico</span>
+      </a>
+      <a href="receita.html" class="po-item" data-label="receitas formulas sz7" title="Receitas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
+        <span class="po-item-lbl-col">Receit.</span>
+        <span class="po-item-lbl-exp">Receitas</span>
+      </a>
+      <a href="checklist.html" class="po-item" data-label="checklist reatores sz3" title="Checklist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="po-item-lbl-col">Check</span>
+        <span class="po-item-lbl-exp">Checklist</span>
+      </a>
+      <div class="po-item active" data-label="reatores pcp sala controle cockpit gantt calendario fiscal kardex" onclick="togglePoGroup('grp-pcp', 'sala')" title="PCP Reatores">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="po-item-lbl-col">Reator</span>
+        <span class="po-item-lbl-exp">PCP Reatores</span>
+        <span class="po-chev" id="chev-grp-pcp">▾</span>
+      </div>
+      <div id="grp-pcp" class="po-submenu open">
+        <div class="po-subitem" data-tab="sala" onclick="setActiveTab('sala')">Sala de Controle</div>
+        <div class="po-subitem" data-tab="cockpit" onclick="setActiveTab('cockpit')">Cockpit &amp; Grade ERP</div>
+        <div class="po-subitem" data-tab="gantt" onclick="setActiveTab('gantt')">Gantt por Reator</div>
+        <div class="po-subitem" data-tab="calendario" onclick="setActiveTab('calendario')">Calendário + Carteira</div>
+        <div class="po-subitem" data-tab="fiscal" onclick="setActiveTab('fiscal')">Cobertura Fiscal</div>
+        <div class="po-subitem" data-tab="kardex" onclick="setActiveTab('kardex')">Kardex por Lote</div>
+      </div>
+    </nav>
+    <button type="button" class="po-footer-btn" onclick="togglePoSidebar()" title="Expandir / Recolher menu">
+      <svg id="po-toggle-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="3" y1="7" x2="11" y2="7"/><line x1="3" y1="12" x2="11" y2="12"/><line x1="3" y1="17" x2="11" y2="17"/>
+        <polyline points="15 8 20 12 15 16"/><line x1="12" y1="12" x2="20" y2="12"/>
       </svg>
-      <span>Receitas</span>
-    </a>
-    <a href="checklist.html" class="nav-link" title="Checklist de Reatores (SZ3)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-      </svg>
-      <span>Checklist</span>
-    </a>
-    <a href="programacao_reatores.html" class="nav-link active" title="Programação de Reatores &amp; Reservas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
-        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-      </svg>
-      <span>Reatores</span>
-    </a>
+    </button>
   </aside>
 
   <!-- ÁREA PRINCIPAL -->
@@ -444,7 +586,6 @@
       </div>
       <div style="display: flex; align-items: center; gap: 10px;">
         <button type="button" class="btn-ghs" onclick="loadPainelProtheus()">Atualizar</button>
-        <button type="button" class="btn-ghs btn-ghs-primary" onclick="openNewOpModal()">+ Programar OP</button>
         <div class="user-pill">
           <div class="user-avatar" id="avatarTop" style="background:#0072B2; color:#ffffff;">--</div>
           <span id="userLabelTop" style="font-size:0.82rem; font-weight:800; color:#334155;">PCP</span>
@@ -1461,11 +1602,11 @@
                       <tr>
                         <th>Armazém</th>
                         <th class="num">Físico (SB2)</th>
-                        <th class="num">Empenho (SB2)</th>
-                        <th class="num">Empenho (SD4)</th>
+                        <th class="num">Empenho Físico (SB2)</th>
+                        <th class="num">Empenho Virtual (SD4)</th>
                         <th class="num">Dif. Emp.</th>
-                        <th class="num">Reserva (SB2)</th>
-                        <th class="num">Reserva (SC0)</th>
+                        <th class="num">Reserva Física (SB2)</th>
+                        <th class="num">Reserva Virtual (SC0)</th>
                         <th class="num">Dif. Res.</th>
                         <th class="num">Disponível (SB2)</th>
                       </tr>
@@ -1736,8 +1877,47 @@
       renderAll();
     }
 
+    function togglePoSidebar() {
+      const sb = document.getElementById('po-sidebar');
+      if (!sb) return;
+      const exp = sb.classList.toggle('expanded');
+      const icon = document.getElementById('po-toggle-icon');
+      if (icon) {
+        icon.innerHTML = exp
+          ? '<line x1="13" y1="7" x2="21" y2="7"/><line x1="13" y1="12" x2="21" y2="12"/><line x1="13" y1="17" x2="21" y2="17"/><polyline points="9 8 4 12 9 16"/><line x1="12" y1="12" x2="4" y2="12"/>'
+          : '<line x1="3" y1="7" x2="11" y2="7"/><line x1="3" y1="12" x2="11" y2="12"/><line x1="3" y1="17" x2="11" y2="17"/><polyline points="15 8 20 12 15 16"/><line x1="12" y1="12" x2="20" y2="12"/>';
+      }
+    }
+    function togglePoGroup(id, defaultTab) {
+      const sb = document.getElementById('po-sidebar');
+      if (sb && !sb.classList.contains('expanded')) {
+        sb.classList.add('expanded');
+      }
+      const grp = document.getElementById(id);
+      const chev = document.getElementById('chev-' + id);
+      if (grp) {
+        const open = grp.classList.toggle('open');
+        if (chev) chev.textContent = open ? '▾' : '▸';
+      } else if (defaultTab) {
+        setActiveTab(defaultTab);
+      }
+    }
+    function filterPoMenu(q) {
+      const term = (q || '').trim().toLowerCase();
+      document.querySelectorAll('#po-menu-list .po-item').forEach(el => {
+        const lbl = (el.getAttribute('data-label') || el.textContent || '').toLowerCase();
+        el.style.display = (!term || lbl.includes(term)) ? '' : 'none';
+      });
+      document.querySelectorAll('#po-menu-list .po-subitem').forEach(el => {
+        const txt = (el.textContent || '').toLowerCase();
+        el.style.display = (!term || txt.includes(term)) ? '' : 'none';
+      });
+    }
     function renderAll() {
       renderTabs();
+      document.querySelectorAll('#po-menu-list .po-subitem').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-tab') === state.activeTab);
+      });
       const c = document.getElementById('app-content');
       if (state.activeTab === 'sala') c.innerHTML = renderSalaDeControle();
       else if (state.activeTab === 'cockpit') c.innerHTML = renderCockpitERP();
