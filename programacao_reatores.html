@@ -652,7 +652,7 @@
         <span class="po-chev" id="chev-grp-log">▾</span>
       </div>
       <div id="grp-log" class="po-submenu open">
-        <div class="po-subitem" data-tab="fiscal" onclick="setActiveTab('fiscal')">Cobertura Fiscal</div>
+        <div class="po-subitem" data-tab="fiscal" onclick="setActiveTab('fiscal')">Cobertura Fiscal <span id="menu-badge-fiscal" class="tab-badge" style="margin-left:6px; display:none;">0</span></div>
         <div class="po-subitem" data-tab="kardex" onclick="setActiveTab('kardex')">Kardex por Lote</div>
       </div>
     </nav>
@@ -679,12 +679,6 @@
         </div>
       </div>
     </header>
-
-    <!-- 6 ABAS HORIZONTAIS -->
-    <div class="tabs-bar">
-      <nav id="main-tabs" class="tabs-list" aria-label="Abas do painel"></nav>
-      <span class="sec-hint">Ref. Hoje: 22/12/2026</span>
-    </div>
 
     <!-- CONTEÚDO -->
     <main id="app-content" class="content-scroll"></main>
@@ -983,21 +977,11 @@
 
     function renderTabs() {
       const blk = state.fiscalItems.filter(i => i.status === 'BLOQUEADO').length;
-      const tabs = [
-        { id: 'inicio', label: '0. Início' },
-        { id: 'sala', label: '1. Sala de Controle' },
-        { id: 'cockpit', label: '2. Cockpit & Grade ERP' },
-        { id: 'gantt', label: '3. Gantt por Reator' },
-        { id: 'calendario', label: '4. Calendário + Carteira' },
-        { id: 'fiscal', label: '5. Cobertura Fiscal', badge: blk },
-        { id: 'kardex', label: '6. Kardex por Lote' }
-      ];
-      document.getElementById('main-tabs').innerHTML = tabs.map(t => `
-        <button class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
-          <span>${t.label}</span>
-          ${t.badge ? `<span class="tab-badge">${t.badge}</span>` : ''}
-        </button>
-      `).join('');
+      const bEl = document.getElementById('menu-badge-fiscal');
+      if (bEl) {
+        bEl.textContent = blk;
+        bEl.style.display = blk > 0 ? 'inline-flex' : 'none';
+      }
     }
 
     function switchTab(id) { state.activeTab = id; renderAll(); }
