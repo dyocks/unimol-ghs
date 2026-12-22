@@ -1,0 +1,195 @@
+// MRP Planejamento: Sala de Controle
+
+function renderSalaDeControle() {
+  const st = getUnscheduledStats();
+  let list = [...state.ops];
+  if (state.salaDueFilter !== 'all') {
+    list = list.filter(op => {
+      if (op.status !== 'Não Programada') return false;
+      const d = diffDays(op.vencimento, TODAY);
+      if (state.salaDueFilter === 'unscheduled') return true;
+      if (state.salaDueFilter === 'overdue_today') return d <= 0;
+      if (state.salaDueFilter === '3days') return d > 0 && d <= 3;
+      if (state.salaDueFilter === 'week') return d >= 0 && d <= 7;
+      if (state.salaDueFilter === 'month') return op.vencimento.startsWith('2026-12');
+      return true;
+    });
+  }
+  if (state.salaReactorFilter !== 'ALL') list = list.filter(o => o.reator === state.salaReactorFilter);
+  list.sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+  const sel = state.ops.find(o => o.id === state.selectedOpId) || list[0] || state.ops[0];
+  if (sel) state.selectedOpId = sel.id;
+
+  const kpis = [
+    { k: 'unscheduled', l: 'Total Não Programadas', v: st.total, s: 'Aguardando reator', c: 'c-blue', act: 'active' },
+    { k: 'overdue_today', l: 'Vencidas / Hoje', v: st.overdueToday, s: 'Ação imediata', c: 'c-red', act: 'active-danger' },
+    { k: '3days', l: 'Vence em até 3 dias', v: st.upTo3, s: 'Prioridade alta', c: 'c-amber', act: 'active-warn' },
+    { k: 'week', l: 'Vence na Semana', v: st.week, s: 'Próximos 7 dias', c: 'c-blue', act: 'active' },
+    { k: 'month', l: 'Vence no Mês', v: st.month, s: 'Carteira Dez/2026', c: '', act: 'active' }
+  ];
+
+  return `
+    <section>
+      <div class="sec-head">
+        <span class="sec-label">OPs Não Programadas — Medidor de Vencimento ${state.salaDueFilter !== 'all' ? `<a href="#" onclick="setSalaDueFilter('all');return false;" style="color:#0072B2;">(Limpar)</a>` : ''}</span>
+        <span class="sec-hint">Clique em um indicador para filtrar</span>
+      </div>
+      <div class="kpi-grid-5">
+        ${kpis.map(c => `
+          <button class="kpi-btn ${state.salaDueFilter === c.k ? c.act : ''}" onclick="setSalaDueFilter('${state.salaDueFilter === c.k ? 'all' : c.k}')">
+            <span class="kpi-lbl">${c.l}</span>
+            <span class="kpi-val ${c.c}">${c.v}</span>
+            <span class="kpi-sub">${c.s}</span>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <span class="sec-label">Reatores da Planta (R-01 a R-06 • Buffer SZ3)</span>
+        <button class="btn-ghs btn-ghs-sm ${state.salaReactorFilter === 'ALL' ? 'btn-ghs-primary' : ''}" onclick="setSalaReactorFilter('ALL')">Todos</button>
+      </div>
+      <div class="kpi-grid-6">
+        ${REACTORS.map(r => {
+          const m = getReactorMetrics(r.id);
+          const fill = m.occ >= 80 ? '#d97706' : m.occ >= 45 ? '#0072B2' : '#16a34a';
+          return `
+            <button class="kpi-btn ${state.salaReactorFilter === r.id ? 'active' : ''}" onclick="setSalaReactorFilter('${state.salaReactorFilter === r.id ? 'ALL' : r.id}')">
+              <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                <strong style="font-size:0.92rem;">${r.id}</strong>
+                <span class="pill pr-normal">Buf ${r.buffer} • ${m.count} OPs</span>
+              </div>
+              <span class="kpi-sub">${formatNumber(r.capacity)} L • ${r.status}</span>
+              <div style="display:flex; justify-content:space-between; font-size:0.70rem; font-weight:700; margin-top:4px;">
+                <span style="color:#64748b;">Ocupação</span><span>${m.occ}%</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:${m.occ}%; background:${fill};"></div></div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </section>
+
+    <section class="split-8-4">
+      <div class="ghs-card">
+        <div class="ghs-card-head">
+          <div>
+            <div class="ghs-card-title">Ordens de Produção (${list.length})</div>
+            <div class="ghs-card-sub">Ordenadas por vencimento • Clique em uma OP para programar</div>
+          </div>
+        </div>
+        <div class="op-list">
+          ${list.length === 0 ? '<div style="padding:36px; text-align:center; color:#64748b;">Nenhuma OP encontrada.</div>' : list.map(op => `
+            <div class="op-row ${sel && sel.id === op.id ? 'selected' : ''}" onclick="selectSalaOp('${op.id}')">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="op-code">${op.id}</span>
+                  <span class="op-name">${op.produto}</span>
+                  <span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span>
+                </div>
+                <div class="op-meta">
+                  <span>Lote: <strong>${op.lote}</strong></span>
+                  <span>Vol: <strong>${formatNumber(op.volume)} kg/L</strong></span>
+                  <span>Reator: <strong>${op.reator || 'Não definido'}</strong></span>
+                  <span>Prev: <strong>${formatDateBR(op.dataProgramada)}</strong></span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                <span class="pill ${statusClass(op.status)}">${op.status}</span>
+                ${getDueBadge(op.vencimento)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="ghs-card" style="position:sticky; top:0;">
+        ${sel ? renderOpAdminForm(sel, 'sala') : ''}
+      </div>
+    </section>
+  `;
+}
+
+function renderOpAdminForm(op, ctx) {
+  return `
+    <div class="ghs-card-head">
+      <div style="width:100%;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="op-code">${op.id} • ${op.lote}</span>
+          <span class="pill ${statusClass(op.status)}">${op.status}</span>
+        </div>
+        <div class="op-name" style="margin-top:4px;">${op.produto}</div>
+        <div class="ghs-card-sub">Vol: ${formatNumber(op.volume)} kg/L • Venc: ${formatDateBR(op.vencimento)}</div>
+      </div>
+    </div>
+    <form onsubmit="handleSaveOp(event, '${op.id}', '${ctx}')" class="form-pad">
+      ${op.status === 'Não Programada' ? '<div class="notice-warn">Ao definir <strong>Reator</strong> e <strong>Data Programada</strong> e salvar, a OP muda para <strong>Programada</strong>.</div>' : ''}
+      <div class="form-grid-2">
+        <div class="f-group">
+          <label>Reator</label>
+          <select name="reator" class="f-sel">
+            <option value="">-- Não definido --</option>
+            ${REACTORS.map(r => `<option value="${r.id}" ${op.reator === r.id ? 'selected' : ''}>${r.id} (Buf ${r.buffer})</option>`).join('')}
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Data Programada</label>
+          <input type="date" name="dataProgramada" value="${op.dataProgramada || ''}" class="f-inp">
+        </div>
+        <div class="f-group">
+          <label>Turno</label>
+          <select name="turno" class="f-sel">
+            <option value="1º Turno" ${op.turno === '1º Turno' ? 'selected' : ''}>1º Turno</option>
+            <option value="2º Turno" ${op.turno === '2º Turno' ? 'selected' : ''}>2º Turno</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Prioridade</label>
+          <select name="prioridade" class="f-sel">
+            ${PRIORITY_LIST.map(p => `<option value="${p}" ${op.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Status</label>
+          <select name="status" class="f-sel">
+            ${STATUS_LIST.map(s => `<option value="${s}" ${op.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Operador</label>
+          <select name="operador" class="f-sel">
+            ${OPERATORS.map(o => `<option value="${o}" ${op.operador === o ? 'selected' : ''}>${o}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="f-group">
+        <label>Observações</label>
+        <textarea name="observacoes" rows="3" class="f-txt">${op.observacoes || ''}</textarea>
+      </div>
+      <button type="submit" class="btn-ghs btn-ghs-primary" style="width:100%; justify-content:center; height:40px;">Salvar Alterações</button>
+    </form>
+  `;
+}
+
+function setSalaDueFilter(k) { state.salaDueFilter = k; renderAll(); }
+function setSalaReactorFilter(r) { state.salaReactorFilter = r; renderAll(); }
+function selectSalaOp(id) { state.selectedOpId = id; renderAll(); }
+async function handleSaveOp(e, id, ctx) {
+  e.preventDefault();
+  const op = state.ops.find(o => o.id === id);
+  if (!op) return;
+  const fd = new FormData(e.target);
+  const r = fd.get('reator') || null;
+  const d = fd.get('dataProgramada') || '';
+  let st = fd.get('status');
+  if (op.status === 'Não Programada' && st === 'Não Programada' && r && d) st = 'Programada';
+  op.reator = r; op.dataProgramada = d; op.turno = fd.get('turno');
+  op.prioridade = fd.get('prioridade'); op.status = st;
+  op.operador = fd.get('operador'); op.observacoes = fd.get('observacoes');
+  if (ctx === 'drawer') closeDrawer();
+  await syncOpProtheus(op);
+  showToast(`${op.id} atualizada (${op.status}).`);
+  renderAll();
+}
+
