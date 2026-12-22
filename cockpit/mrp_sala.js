@@ -47,24 +47,43 @@ function renderSalaDeControle() {
 
     <section>
       <div class="sec-head">
-        <span class="sec-label">Reatores da Planta (R-01 a R-06 • Buffer SZ3)</span>
-        <button class="btn-ghs btn-ghs-sm ${state.salaReactorFilter === 'ALL' ? 'btn-ghs-primary' : ''}" onclick="setSalaReactorFilter('ALL')">Todos</button>
+        <span class="sec-label">Ocupação dos Reatores (${REACTORS.length} • Buffer SZ3)</span>
+        <button class="btn-ghs btn-ghs-sm ${state.salaReactorFilter === 'ALL' ? 'btn-ghs-primary' : ''}" onclick="setSalaReactorFilter('ALL')">Todos os Reatores</button>
       </div>
-      <div class="kpi-grid-6">
+      <div class="reat-grid-3">
         ${REACTORS.map(r => {
           const m = getReactorMetrics(r.id);
-          const fill = m.occ >= 80 ? '#d97706' : m.occ >= 45 ? '#0072B2' : '#16a34a';
+          const opsReat = state.ops.filter(o => o.reator === r.id && o.status !== 'Concluída');
+          const topOp = opsReat.find(o => o.status === 'Em Produção' || o.status === 'Em CQ') || opsReat[0] || null;
+          const isCip = (topOp && topOp.status === 'Pausada / CIP') || String(r.status || '').toUpperCase().includes('CIP');
+          const isLivre = opsReat.length === 0;
+          const stLabel = isCip ? 'CIP / Limpeza' : isLivre ? 'Livre' : 'Operando';
+          const stClass = isCip ? 'st-cip' : isLivre ? 'pr-normal' : 'st-conc';
+          const tankColor = isCip ? '#f97316' : '#4f46e5';
+          const pctFill = isLivre ? 12 : Math.max(20, m.occ);
           return `
-            <button class="kpi-btn ${state.salaReactorFilter === r.id ? 'active' : ''}" onclick="setSalaReactorFilter('${state.salaReactorFilter === r.id ? 'ALL' : r.id}')">
-              <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-                <strong style="font-size:0.92rem;">${r.id}</strong>
-                <span class="pill pr-normal">Buf ${r.buffer} • ${m.count} OPs</span>
+            <button type="button" class="reat-card ${state.salaReactorFilter === r.id ? 'active' : ''}" onclick="setSalaReactorFilter('${state.salaReactorFilter === r.id ? 'ALL' : r.id}')">
+              <div class="reat-card-top">
+                <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                  <div class="reat-tank" title="Ocupação: ${m.occ}%">
+                    <div class="reat-tank-fill" style="height:${pctFill}%; background:${tankColor};"></div>
+                  </div>
+                  <div style="min-width:0; flex:1;">
+                    <div class="reat-name" title="${r.id} — ${r.type}">${r.id}${r.type && r.type !== r.id ? ' • ' + r.type : ''}</div>
+                    <div class="kpi-sub">${formatNumber(r.capacity)} kg • Buf ${r.buffer || '--'}</div>
+                    <div style="margin-top:5px;"><span class="pill ${stClass}">${stLabel}</span></div>
+                  </div>
+                </div>
+                <div style="text-align:right; flex-shrink:0;">
+                  <div style="font-size:0.98rem; font-weight:800; color:#4338ca;">${m.occ}%</div>
+                  <div class="kpi-sub">${m.count} OP(s)</div>
+                </div>
               </div>
-              <span class="kpi-sub">${formatNumber(r.capacity)} L • ${r.status}</span>
-              <div style="display:flex; justify-content:space-between; font-size:0.70rem; font-weight:700; margin-top:4px;">
-                <span style="color:#64748b;">Ocupação</span><span>${m.occ}%</span>
+              <div class="reat-card-foot">
+                ${topOp
+                  ? `<strong style="color:#0f172a;">${topOp.id}</strong> • ${topOp.produto}`
+                  : `<span style="color:#94a3b8;">Sem OP programada</span>`}
               </div>
-              <div class="prog-track"><div class="prog-fill" style="width:${m.occ}%; background:${fill};"></div></div>
             </button>
           `;
         }).join('')}

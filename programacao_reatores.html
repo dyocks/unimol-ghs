@@ -210,6 +210,60 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
       overflow: hidden;
     }
+    .reat-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1100px) { .reat-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .reat-grid-3 { grid-template-columns: 1fr; } }
+    .reat-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+    .reat-card:hover { border-color: #818cf8; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.08); }
+    .reat-card.active { border-color: #4f46e5; background: #f5f3ff; box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.16); }
+    .reat-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%; }
+    .reat-tank {
+      width: 24px;
+      height: 52px;
+      border-radius: 10px;
+      border: 2px solid #94a3b8;
+      background: #f1f5f9;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .reat-tank-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 0 0 8px 8px;
+      transition: height 0.25s ease;
+    }
+    .reat-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reat-card-foot {
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.74rem;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
     .ghs-card-head {
       padding: 12px 16px;
       background: #f8fafc;
@@ -809,7 +863,7 @@
 
   <script src="cockpit/core.js?v=20261222_17"></script>
   <script src="cockpit/inicio.js?v=20261222_17"></script>
-  <script src="cockpit/mrp_sala.js?v=20261222_17"></script>
+  <script src="cockpit/mrp_sala.js?v=20261222_18"></script>
   <script src="cockpit/mrp_grade.js?v=20261222_17"></script>
   <script src="cockpit/mrp_gantt.js?v=20261222_17"></script>
   <script src="cockpit/mrp_calendario.js?v=20261222_17"></script>
