@@ -439,8 +439,8 @@
       </div>
       <div style="display: flex; align-items: center; gap: 10px;">
         <select id="envSelect" class="f-sel" style="width:auto; padding:5px 10px; font-size:0.78rem;" onchange="changeProtheusEnv(this.value)">
-          <option value="homol">Homologação (:10307)</option>
           <option value="prod">Produção (:10257)</option>
+          <option value="homol">Homologação (:10307)</option>
         </select>
         <button type="button" id="btnAuthProtheus" class="btn-ghs" onclick="handleAuthButton()">Conectar Protheus</button>
         <button type="button" class="btn-ghs btn-ghs-primary" onclick="openNewOpModal()">+ Programar OP</button>
@@ -1501,7 +1501,7 @@
     }
 
     function getProtheusEnv() {
-      return sessionStorage.getItem('pcp_reat_env') || 'homol';
+      return sessionStorage.getItem('pcp_reat_env') || 'prod';
     }
     function getProtheusToken() {
       return sessionStorage.getItem('pcp_reat_token') || '';
@@ -1693,6 +1693,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const pEnv = params.get('env');
+      const pUser = params.get('user');
+      if (pEnv && REST_ENVS[pEnv]) sessionStorage.setItem('pcp_reat_env', pEnv);
+      if (pUser) sessionStorage.setItem('pcp_reat_user', pUser);
       updateAuthUI();
       renderAll();
       if (getProtheusToken()) loadPainelProtheus();
