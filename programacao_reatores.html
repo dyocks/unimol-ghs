@@ -1364,8 +1364,8 @@
                   ${['TODOS', '01', '02', '03', '04', '10', '81', '82', '83', '84', '98'].map(a => `<option value="${a}" ${state.kardexArmazem === a ? 'selected' : ''}>${a === 'TODOS' ? 'Todos' : 'Armazém ' + a}</option>`).join('')}
                 </select>
               </div>
-              <div class="f-group"><label>Data Inicial</label><input type="date" class="f-inp" min="2026-10-28" value="${state.kardexDtIni}" onchange="setKardexFilter('kardexDtIni', this.value)"></div>
-              <div class="f-group"><label>Data Final</label><input type="date" class="f-inp" min="2026-10-28" value="${state.kardexDtFim}" onchange="setKardexFilter('kardexDtFim', this.value)"></div>
+              <div class="f-group"><label>Data Inicial</label><input type="date" class="f-inp" value="${state.kardexDtIni}" onchange="setKardexFilter('kardexDtIni', this.value)"></div>
+              <div class="f-group"><label>Data Final</label><input type="date" class="f-inp" value="${state.kardexDtFim}" onchange="setKardexFilter('kardexDtFim', this.value)"></div>
               <button type="button" class="btn-ghs btn-ghs-primary" style="height:36px;" onclick="consultarKardex()">Consultar</button>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
@@ -1580,10 +1580,6 @@
       renderAll();
     }
     function setKardexFilter(f, v) {
-      if ((f === 'kardexDtIni' || f === 'kardexDtFim') && v && v < '2026-10-28') {
-        v = '2026-10-28';
-        showToast('Data mínima de corte do Kardex é 28/10/2026.');
-      }
       state[f] = v;
       if (state.kardexProduto) consultarKardex(); else renderAll();
     }
