@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PCP Químico - Programação de Reatores, Reservas &amp; Kardex</title>
+  <script src="twebchannel.js" onerror="window.__NO_TWEBCHANNEL__=true"></script>
   <script src="pcp_auth.js?v=20261220"></script>
   <link rel="stylesheet" href="style-base.css">
   <style>
@@ -435,14 +436,10 @@
     <header class="topbar">
       <div style="display: flex; align-items: center; gap: 12px;">
         <span class="app-title">PROGRAMAÇÃO DE REATORES, RESERVAS (SC0) &amp; KARDEX</span>
-        <span id="conn-badge" class="badge-online" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">PROTÓTIPO ISOLADO • DADOS SIMULADOS</span>
+        <span id="conn-badge" class="badge-online" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">CONECTANDO PRODUÇÃO...</span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px;">
-        <select id="envSelect" class="f-sel" style="width:auto; padding:5px 10px; font-size:0.78rem;" onchange="changeProtheusEnv(this.value)">
-          <option value="prod">Produção (:10257)</option>
-          <option value="homol">Homologação (:10307)</option>
-        </select>
-        <button type="button" id="btnAuthProtheus" class="btn-ghs" onclick="handleAuthButton()">Conectar Protheus</button>
+        <button type="button" class="btn-ghs" onclick="loadPainelProtheus()">Atualizar</button>
         <button type="button" class="btn-ghs btn-ghs-primary" onclick="openNewOpModal()">+ Programar OP</button>
         <div class="user-pill">
           <div class="user-avatar" id="avatarTop" style="background:#0072B2; color:#ffffff;">--</div>
@@ -1503,42 +1500,40 @@
     function getProtheusEnv() {
       return sessionStorage.getItem('pcp_reat_env') || 'prod';
     }
-    function getProtheusToken() {
-      return sessionStorage.getItem('pcp_reat_token') || '';
-    }
-    function changeProtheusEnv(env) {
-      sessionStorage.setItem('pcp_reat_env', env);
-      sessionStorage.removeItem('pcp_reat_token');
-      updateAuthUI();
-      showToast(`Ambiente alterado para ${REST_ENVS[env].label}. Conecte novamente.`);
-    }
-    function updateAuthUI() {
+    function getApiBaseReat() {
+      const api = sessionStorage.getItem('pcp_reat_api');
+      if (api) return api.replace(/\/+$/, '');
       const env = getProtheusEnv();
-      const token = getProtheusToken();
-      const user = sessionStorage.getItem('pcp_reat_user') || (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : '') || 'PCP';
-      const sel = document.getElementById('envSelect');
-      if (sel) sel.value = env;
-      document.getElementById('userLabelTop').textContent = user;
-      document.getElementById('avatarTop').textContent = user.substring(0, 2).toUpperCase();
+      return `${REST_ENVS[env].base}/WSPCPREAT`;
+    }
+    function getAuthHeaderReat() {
+      const raw = sessionStorage.getItem('pcp_auth') || sessionStorage.getItem('pcp_auth_cred') || '';
+      if (raw) return raw;
+      const tok = sessionStorage.getItem('pcp_reat_token') || '';
+      return tok ? `Bearer ${tok}` : '';
+    }
+    function setConnBadge(text, ok) {
       const badge = document.getElementById('conn-badge');
-      const btn = document.getElementById('btnAuthProtheus');
-      if (token) {
-        badge.textContent = `PROTHEUS CONECTADO • ${env.toUpperCase()}`;
+      if (!badge) return;
+      badge.textContent = text;
+      if (ok === true) {
         badge.style.background = '#ecfdf5';
         badge.style.color = '#047857';
         badge.style.borderColor = '#a7f3d0';
-        btn.textContent = 'Atualizar ERP';
+      } else if (ok === false) {
+        badge.style.background = '#fef2f2';
+        badge.style.color = '#b91c1c';
+        badge.style.borderColor = '#fecaca';
       } else {
-        badge.textContent = 'PROTÓTIPO ISOLADO • DADOS SIMULADOS';
         badge.style.background = '#fffbeb';
         badge.style.color = '#b45309';
         badge.style.borderColor = '#fde68a';
-        btn.textContent = 'Conectar Protheus';
       }
     }
-    function handleAuthButton() {
-      if (getProtheusToken()) loadPainelProtheus();
-      else openAuthModal();
+    function updateAuthUI() {
+      const user = sessionStorage.getItem('pcp_reat_user') || (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : '') || 'PCP';
+      document.getElementById('userLabelTop').textContent = user;
+      document.getElementById('avatarTop').textContent = user.substring(0, 2).toUpperCase();
     }
     function openAuthModal() {
       const env = getProtheusEnv();
@@ -1553,9 +1548,9 @@
     }
     function logoutProtheus() {
       sessionStorage.removeItem('pcp_reat_token');
+      sessionStorage.removeItem('pcp_auth');
       closeAuthModal();
-      updateAuthUI();
-      showToast('Modo simulado ativado.');
+      setConnBadge('MODO SIMULADO', null);
     }
     async function handleProtheusLogin(e) {
       e.preventDefault();
@@ -1599,87 +1594,111 @@
       if (p === 'Media') return 'Média';
       return p || 'Normal';
     }
+    let twebReady = false;
+    function applyPainelData(data) {
+      if (!data || data.status !== 'OK') {
+        setConnBadge('ERRO AO CARREGAR ERP', false);
+        showToast((data && data.msg) || 'Erro ao carregar dados do Protheus.');
+        return;
+      }
+      if (data.usuario) sessionStorage.setItem('pcp_reat_user', data.usuario);
+      if (Array.isArray(data.reatores) && data.reatores.length > 0) {
+        REACTORS = data.reatores.map(r => ({
+          id: r.id,
+          buffer: r.buffer || '',
+          capacity: Number(r.capacity || 3000),
+          type: r.descri || r.id,
+          status: 'Ativo'
+        }));
+      }
+      if (Array.isArray(data.ops)) {
+        state.ops = data.ops.map(o => ({
+          id: o.id,
+          produtoCod: o.produtoCod || '',
+          produto: o.produto || o.produtoCod || o.id,
+          lote: o.lote || '-',
+          volume: Number(o.volume || 0),
+          produzido: Number(o.produzido || 0),
+          armazem: o.armazem || '',
+          tipoOp: o.tipoOp || 'P',
+          reator: o.reator || null,
+          dataProgramada: o.dataProgramada || '',
+          vencimento: o.vencimento || TODAY,
+          turno: o.turno || '1º Turno',
+          duracaoH: Number(o.duracaoH || 4),
+          cipH: Number(o.cipH || 1),
+          prioridade: normalizeProtheusPrio(o.prioridade),
+          status: normalizeProtheusStatus(o.status),
+          operador: o.operador || 'Não definido',
+          observacoes: o.observacoes || '',
+          qtdReservas: Number(o.qtdReservas || 0),
+          qtdEmpenhos: Number(o.qtdEmpenhos || 0),
+          materiasPrimas: Array.isArray(o.materiasPrimas) ? o.materiasPrimas : [],
+          etapas: Array.isArray(o.etapas) ? o.etapas : []
+        }));
+        if (state.ops.length > 0 && !state.ops.some(o => o.id === state.selectedOpId)) {
+          state.selectedOpId = state.ops[0].id;
+        }
+      }
+      setConnBadge(`PROTHEUS PRODUÇÃO • ${state.ops.length} OPs`, true);
+      updateAuthUI();
+      renderAll();
+    }
     async function loadPainelProtheus() {
-      const token = getProtheusToken();
-      if (!token) return;
-      const env = getProtheusEnv();
+      if (twebReady && typeof twebchannel !== 'undefined') {
+        setConnBadge('CONECTANDO PRODUÇÃO...', null);
+        twebchannel.jsToAdvpl('LOAD_PAINEL', '{}');
+        return;
+      }
+      const auth = getAuthHeaderReat();
+      if (!auth) {
+        setConnBadge('AGUARDANDO LOGIN', null);
+        openAuthModal();
+        return;
+      }
+      setConnBadge('CONECTANDO PRODUÇÃO...', null);
       try {
-        const resp = await fetch(`${REST_ENVS[env].base}/WSPCPREAT/painel`, {
-          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+        const resp = await fetch(`${getApiBaseReat()}/painel`, {
+          headers: { 'Authorization': auth, 'Accept': 'application/json' }
         });
         if (resp.status === 401) {
           sessionStorage.removeItem('pcp_reat_token');
-          updateAuthUI();
+          sessionStorage.removeItem('pcp_auth');
+          setConnBadge('NÃO AUTENTICADO', false);
           openAuthModal();
-          showToast('Sessão expirada. Faça login novamente.');
+          showToast('Sessão expirada. Informe usuário e senha do Protheus.');
           return;
         }
         const data = await resp.json();
-        if (data.status !== 'OK') throw new Error(data.msg || 'Erro ao ler WSPCPREAT/painel');
-        if (Array.isArray(data.reatores) && data.reatores.length > 0) {
-          REACTORS = data.reatores.map(r => ({
-            id: r.id,
-            buffer: r.buffer || '',
-            capacity: Number(r.capacity || 3000),
-            type: r.descri || r.id,
-            status: 'Ativo'
-          }));
-        }
-        if (Array.isArray(data.ops)) {
-          state.ops = data.ops.map(o => ({
-            id: o.id,
-            produtoCod: o.produtoCod || '',
-            produto: o.produto || o.produtoCod || o.id,
-            lote: o.lote || '-',
-            volume: Number(o.volume || 0),
-            produzido: Number(o.produzido || 0),
-            armazem: o.armazem || '',
-            tipoOp: o.tipoOp || 'P',
-            reator: o.reator || null,
-            dataProgramada: o.dataProgramada || '',
-            vencimento: o.vencimento || TODAY,
-            turno: o.turno || '1º Turno',
-            duracaoH: Number(o.duracaoH || 4),
-            cipH: Number(o.cipH || 1),
-            prioridade: normalizeProtheusPrio(o.prioridade),
-            status: normalizeProtheusStatus(o.status),
-            operador: o.operador || 'Não definido',
-            observacoes: o.observacoes || '',
-            qtdReservas: Number(o.qtdReservas || 0),
-            qtdEmpenhos: Number(o.qtdEmpenhos || 0),
-            materiasPrimas: Array.isArray(o.materiasPrimas) ? o.materiasPrimas : [],
-            etapas: Array.isArray(o.etapas) ? o.etapas : []
-          }));
-          if (state.ops.length > 0 && !state.ops.some(o => o.id === state.selectedOpId)) {
-            state.selectedOpId = state.ops[0].id;
-          }
-        }
-        updateAuthUI();
-        renderAll();
-        showToast(`ERP carregado: ${state.ops.length} OPs e ${REACTORS.length} reatores.`);
+        applyPainelData(data);
       } catch (err) {
+        setConnBadge('ERRO AO CONECTAR ERP', false);
         showToast(`Erro ao consultar WSPCPREAT: ${err.message}`);
       }
     }
     async function syncOpProtheus(op) {
-      const token = getProtheusToken();
-      if (!token) return;
-      const env = getProtheusEnv();
+      const payload = {
+        op: op.id,
+        reator: op.reator || '',
+        dataProgramada: op.dataProgramada || '',
+        prioridade: op.prioridade || 'Normal',
+        observacoes: op.observacoes || ''
+      };
+      if (twebReady && typeof twebchannel !== 'undefined') {
+        twebchannel.jsToAdvpl('PROGRAMAR_OP', JSON.stringify(payload));
+        return;
+      }
+      const auth = getAuthHeaderReat();
+      if (!auth) return;
       try {
-        const resp = await fetch(`${REST_ENVS[env].base}/WSPCPREAT/programar`, {
+        const resp = await fetch(`${getApiBaseReat()}/programar`, {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${token}`,
+            'Authorization': auth,
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
-          body: JSON.stringify({
-            op: op.id,
-            reator: op.reator || '',
-            dataProgramada: op.dataProgramada || '',
-            prioridade: op.prioridade || 'Normal',
-            observacoes: op.observacoes || ''
-          })
+          body: JSON.stringify(payload)
         });
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok || data.status !== 'OK') {
@@ -1696,11 +1715,41 @@
       const params = new URLSearchParams(window.location.search);
       const pEnv = params.get('env');
       const pUser = params.get('user');
+      const pApi = params.get('api');
+      const pAuth = params.get('auth');
       if (pEnv && REST_ENVS[pEnv]) sessionStorage.setItem('pcp_reat_env', pEnv);
       if (pUser) sessionStorage.setItem('pcp_reat_user', pUser);
+      if (pApi) sessionStorage.setItem('pcp_reat_api', pApi);
+      if (pAuth) sessionStorage.setItem('pcp_auth', pAuth);
       updateAuthUI();
       renderAll();
-      if (getProtheusToken()) loadPainelProtheus();
+
+      if (params.get('tweb') === '1' && !window.__NO_TWEBCHANNEL__ && typeof twebchannel !== 'undefined') {
+        setConnBadge('CONECTANDO PRODUÇÃO...', null);
+        twebchannel.advplToJs = (codeType, content) => {
+          try {
+            if (codeType === 'PAINEL_DATA') {
+              applyPainelData(JSON.parse(content));
+            } else if (codeType === 'PROGRAMAR_RES') {
+              const res = JSON.parse(content);
+              if (res.status !== 'OK') {
+                showToast(`Protheus não gravou: ${res.msg || 'Erro'}`);
+              } else if (res.op && res.local) {
+                const target = state.ops.find(o => o.id === res.op);
+                if (target) target.armazem = res.local;
+              }
+            }
+          } catch (e) {
+            showToast(`Erro canal Protheus: ${e.message}`);
+          }
+        };
+        twebchannel.connect(() => {
+          twebReady = true;
+          twebchannel.jsToAdvpl('LOAD_PAINEL', '{}');
+        });
+      } else {
+        loadPainelProtheus();
+      }
     });
   </script>
 </body>
