@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PCP Químico - Programação de Reatores, Reservas &amp; Kardex</title>
+  <script src="pcp_auth.js?v=20261220"></script>
+  <link rel="stylesheet" href="style-base.css">
+  <style>
+    .main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .content-scroll { flex: 1; overflow-y: auto; padding: 16px 24px 60px 24px; gap: 14px; }
+
+    /* Barra de Abas Horizontais no Padrão GHS */
+    .tabs-bar {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .tabs-list { display: flex; align-items: center; gap: 4px; }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: #64748b;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: #0f172a; background: #f8fafc; }
+    .tab-btn.active { color: #0072B2; border-bottom-color: #0072B2; background: #f0f9ff; }
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.70rem;
+      font-weight: 800;
+    }
+
+    /* Botões GHS */
+    .btn-ghs {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-ghs:hover { border-color: #0072B2; color: #0072B2; background: #f0f9ff; }
+    .btn-ghs-primary { background: #0072B2; color: #ffffff; border-color: #0072B2; }
+    .btn-ghs-primary:hover { background: #005AB5; border-color: #005AB5; color: #ffffff; }
+    .btn-ghs-sm { height: 30px; padding: 0 10px; font-size: 0.76rem; }
+
+    /* Cards e Grids */
+    .ghs-card {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+    }
+    .ghs-card-head {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ghs-card-title { font-size: 0.90rem; font-weight: 800; color: #0f172a; }
+    .ghs-card-sub { font-size: 0.76rem; color: #64748b; font-weight: 600; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sec-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #475569;
+    }
+    .sec-hint { font-size: 0.74rem; color: #64748b; font-weight: 600; }
+
+    .kpi-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .kpi-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    .kpi-grid-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .kpi-btn {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-btn:hover { border-color: #94a3b8; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04); }
+    .kpi-btn.active { border-color: #0072B2; background: #f0f9ff; box-shadow: 0 0 0 2px rgba(0, 114, 178, 0.15); }
+    .kpi-btn.active-danger { border-color: #dc2626; background: #fef2f2; box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15); }
+    .kpi-btn.active-warn { border-color: #d97706; background: #fffbeb; box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15); }
+    .kpi-btn.active-ok { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15); }
+
+    .kpi-lbl { font-size: 0.74rem; font-weight: 700; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; color: #0f172a; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.70rem; color: #64748b; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .c-blue { color: #0072B2; }
+    .c-red { color: #dc2626; }
+    .c-amber { color: #d97706; }
+    .c-green { color: #16a34a; }
+    .c-indigo { color: #4f46e5; }
+    .c-violet { color: #7c3aed; }
+
+    /* Barra de ocupação do Reator */
+    .prog-track { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 99px; transition: width 0.2s; }
+
+    /* Split Layout 2 colunas */
+    .split-8-4 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+    .split-4-8 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; align-items: start; }
+
+    /* Lista de OPs */
+    .op-list { max-height: 560px; overflow-y: auto; }
+    .op-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      border-left: 4px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.12s;
+    }
+    .op-row:hover { background: #f8fafc; }
+    .op-row.selected { background: #f0f9ff; border-left-color: #0072B2; }
+    .op-code { font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.80rem; color: #0072B2; }
+    .op-name { font-weight: 800; font-size: 0.88rem; color: #0f172a; }
+    .op-meta { font-size: 0.76rem; color: #64748b; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.70rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .st-naoprog { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .st-prog    { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .st-prod    { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .st-cq      { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .st-cip     { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .st-conc    { background: #ecfdf5; color: #15803d; border-color: #bbf7d0; }
+    .pr-alta    { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .pr-media   { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .pr-normal  { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    /* Formulários GHS */
+    .form-pad { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .f-group { display: flex; flex-direction: column; gap: 4px; }
+    .f-group label { font-size: 0.70rem; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.4px; }
+    .f-inp, .f-sel, .f-txt {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+    }
+    .f-inp:focus, .f-sel:focus, .f-txt:focus { border-color: #0072B2; box-shadow: 0 0 0 3px rgba(0, 114, 178, 0.15); }
+    .notice-warn {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    /* Tabelas ERP */
+    .tbl-wrap { overflow-x: auto; }
+    .ghs-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .ghs-table thead th {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.70rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 10px 12px;
+      border-bottom: 1.5px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .ghs-table tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+      vertical-align: middle;
+    }
+    .ghs-table tbody tr:hover { background: #f8fafc; }
+    .ghs-table tfoot td {
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-top: 1.5px solid #cbd5e1;
+      font-size: 0.80rem;
+      font-weight: 800;
+    }
+    .num { text-align: right; font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, monospace; }
+
+    /* Gantt & CIP */
+    .cip-hatch {
+      background-image: repeating-linear-gradient(-45deg, #e2e8f0, #e2e8f0 5px, #cbd5e1 5px, #cbd5e1 10px);
+    }
+    .gantt-block {
+      display: flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: transform 0.1s;
+    }
+    .gantt-block:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1); }
+    .gantt-cip {
+      width: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.60rem;
+      font-weight: 800;
+      color: #475569;
+      border-right: 1px solid #cbd5e1;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+    .gantt-body { flex: 1; padding: 6px 8px; color: #ffffff; min-width: 0; }
+    .bg-prod { background: #0072B2; }
+    .bg-prog { background: #0284c7; }
+    .bg-cq   { background: #7c3aed; }
+    .bg-cip  { background: #d97706; }
+    .bg-conc { background: #16a34a; }
+
+    /* Segmented toggle */
+    .seg-group { display: inline-flex; background: #ffffff; border: 1.5px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+    .seg-btn { border: none; background: transparent; padding: 5px 12px; border-radius: 6px; font-size: 0.76rem; font-weight: 800; color: #64748b; cursor: pointer; }
+    .seg-btn.active { background: #0072B2; color: #ffffff; }
+
+    /* Chips de filtro */
+    .chip-toggle {
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+    .chip-toggle.on { text-decoration: none; }
+    .chip-ent.on { background: #ecfdf5; color: #15803d; border-color: #86efac; }
+    .chip-sai.on { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+    .chip-emp.on { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+    .chip-res.on { background: #f5f3ff; color: #6d28d9; border-color: #c4b5fd; }
+
+    /* Acordeão Kardex */
+    .lote-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+    .lote-card.outras { border-color: #fbbf24; }
+    .lote-head {
+      padding: 12px 16px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      cursor: pointer;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .lote-card.outras .lote-head { background: #fffbeb; }
+    .lote-head.collapsed { border-bottom: none; }
+    .lote-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .lote-stat { padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; border: 1px solid var(--border); background: #ffffff; }
+
+    /* Drawer e Modal */
+    .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 900; display: none; }
+    .backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      z-index: 950;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 980;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-wrap.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 2px solid #0072B2;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Toast */
+    .toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+    .toast-item { background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); border-left: 4px solid #16a34a; }
+
+    .hidden { display: none !important; }
+    .print-only { display: none; }
+
+    @media (max-width: 1100px) {
+      .kpi-grid-5, .kpi-grid-6, .kpi-grid-7 { grid-template-columns: repeat(2, 1fr); }
+      .split-8-4, .split-4-8 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar, .topbar, .tabs-bar, .no-print, .drawer, .backdrop, .modal-wrap, .toast-box { display: none !important; }
+      body, .main-area, .content-scroll { height: auto !important; overflow: visible !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
+      .print-only { display: block !important; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #0f172a; }
+      .lote-card { break-inside: avoid; }
+      .lote-body { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LATERAL FIXA DO GHS -->
+  <aside class="sidebar">
+    <div class="brand-icon">PCP</div>
+    <a href="index.html" class="nav-link" title="Ordens Abertas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Início</span>
+    </a>
+    <a href="comigo.html" class="nav-link" title="Minhas Ordens">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Comigo</span>
+    </a>
+    <a href="historico.html" class="nav-link" title="Ordens Encerradas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Histórico</span>
+    </a>
+    <a href="receita.html" class="nav-link" title="Gestão de Receitas (SZ7)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/>
+        <path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>
+      </svg>
+      <span>Receitas</span>
+    </a>
+    <a href="checklist.html" class="nav-link" title="Checklist de Reatores (SZ3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <span>Checklist</span>
+    </a>
+    <a href="programacao_reatores.html" class="nav-link active" title="Programação de Reatores &amp; Reservas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span>Reatores</span>
+    </a>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="main-area">
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="app-title">PROGRAMAÇÃO DE REATORES, RESERVAS (SC0) &amp; KARDEX</span>
+        <span id="conn-badge" class="badge-online" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">PROTÓTIPO ISOLADO • DADOS SIMULADOS</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <select id="envSelect" class="f-sel" style="width:auto; padding:5px 10px; font-size:0.78rem;" onchange="changeProtheusEnv(this.value)">
+          <option value="homol">Homologação (:10307)</option>
+          <option value="prod">Produção (:10257)</option>
+        </select>
+        <button type="button" id="btnAuthProtheus" class="btn-ghs" onclick="handleAuthButton()">Conectar Protheus</button>
+        <button type="button" class="btn-ghs btn-ghs-primary" onclick="openNewOpModal()">+ Programar OP</button>
+        <div class="user-pill">
+          <div class="user-avatar" id="avatarTop" style="background:#0072B2; color:#ffffff;">--</div>
+          <span id="userLabelTop" style="font-size:0.82rem; font-weight:800; color:#334155;">PCP</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 6 ABAS HORIZONTAIS -->
+    <div class="tabs-bar">
+      <nav id="main-tabs" class="tabs-list" aria-label="Abas do painel"></nav>
+      <span class="sec-hint">Ref. Hoje: 22/12/2026</span>
+    </div>
+
+    <!-- CONTEÚDO -->
+    <main id="app-content" class="content-scroll"></main>
+  </div>
+
+  <!-- DRAWER LATERAL -->
+  <div id="drawer-backdrop" class="backdrop" onclick="closeDrawer()"></div>
+  <aside id="op-drawer" class="drawer">
+    <div class="ghs-card-head">
+      <div>
+        <div id="drawer-op-code" class="op-code"></div>
+        <div id="drawer-op-title" class="op-name"></div>
+      </div>
+      <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeDrawer()">Fechar</button>
+    </div>
+    <div id="drawer-body" style="flex:1; overflow-y:auto;"></div>
+  </aside>
+
+  <!-- MODAL NOVA OP -->
+  <div id="new-op-modal" class="modal-wrap">
+    <div class="modal-card">
+      <div class="ghs-card-head">
+        <div>
+          <div class="ghs-card-title">Nova Ordem de Produção (Prevista)</div>
+          <div class="ghs-card-sub">Cadastre na carteira ou programe diretamente em um reator</div>
+        </div>
+        <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeNewOpModal()">Fechar</button>
+      </div>
+      <form id="new-op-form" onsubmit="handleCreateOp(event)" class="form-pad">
+        <div class="form-grid-2">
+          <div class="f-group" style="grid-column: span 2;">
+            <label>Produto Químico *</label>
+            <input type="text" name="produto" required placeholder="Ex.: Resina Acrílica Base Água 50%" class="f-inp">
+          </div>
+          <div class="f-group">
+            <label>Lote *</label>
+            <input type="text" name="lote" required placeholder="Ex.: LT-2612-15" class="f-inp">
+          </div>
+          <div class="f-group">
+            <label>Volume (kg/L) *</label>
+            <input type="number" name="volume" required min="100" step="50" value="2500" class="f-inp">
+          </div>
+          <div class="f-group">
+            <label>Data de Vencimento *</label>
+            <input type="date" name="vencimento" required value="2026-12-25" class="f-inp">
+          </div>
+          <div class="f-group">
+            <label>Prioridade</label>
+            <select name="prioridade" class="f-sel">
+              <option value="Alta">Alta</option>
+              <option value="Média" selected>Média</option>
+              <option value="Normal">Normal</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Reator (opcional)</label>
+            <select name="reator" class="f-sel">
+              <option value="">-- Deixar Não Programada --</option>
+              <option value="R-01">R-01 (Buffer 81)</option>
+              <option value="R-02">R-02 (Buffer 82)</option>
+              <option value="R-03">R-03 (Buffer 83)</option>
+              <option value="R-04">R-04 (Buffer 84)</option>
+              <option value="R-05">R-05 (Buffer 85)</option>
+              <option value="R-06">R-06 (Buffer 86)</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Data Programada</label>
+            <input type="date" name="dataProgramada" class="f-inp">
+          </div>
+          <div class="f-group">
+            <label>Turno</label>
+            <select name="turno" class="f-sel">
+              <option value="1º Turno">1º Turno</option>
+              <option value="2º Turno">2º Turno</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Operador</label>
+            <select name="operador" class="f-sel">
+              <option value="Carlos Silva">Carlos Silva</option>
+              <option value="Fernanda Costa">Fernanda Costa</option>
+              <option value="Marcos Oliveira">Marcos Oliveira</option>
+              <option value="Rafael Mendes">Rafael Mendes</option>
+              <option value="Juliana Rocha">Juliana Rocha</option>
+              <option value="André Santos">André Santos</option>
+            </select>
+          </div>
+          <div class="f-group" style="grid-column: span 2;">
+            <label>Observações de Processo</label>
+            <textarea name="observacoes" rows="2" class="f-txt" placeholder="Instruções de agitação, temperatura ou CIP..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn-ghs" onclick="closeNewOpModal()">Cancelar</button>
+          <button type="submit" class="btn-ghs btn-ghs-primary">Cadastrar OP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN OAUTH2 PROTHEUS -->
+  <div id="auth-modal" class="modal-wrap">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="ghs-card-head">
+        <div>
+          <div class="ghs-card-title">Conectar ao Protheus (OAuth2)</div>
+          <div class="ghs-card-sub" id="auth-env-label">Autenticação REST sem consumir licença SmartClient</div>
+        </div>
+        <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeAuthModal()">Fechar</button>
+      </div>
+      <form onsubmit="handleProtheusLogin(event)" class="form-pad">
+        <div class="f-group">
+          <label>Usuário Protheus</label>
+          <input type="text" name="username" id="auth-username" required class="f-inp" placeholder="ex: rodrigo.amaral">
+        </div>
+        <div class="f-group">
+          <label>Senha</label>
+          <input type="password" name="password" id="auth-password" required class="f-inp" placeholder="Sua senha do Protheus">
+        </div>
+        <div id="auth-error" style="display:none; font-size:0.78rem; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:8px;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:6px;">
+          <button type="button" class="btn-ghs btn-ghs-sm" onclick="logoutProtheus()">Usar Simulado</button>
+          <button type="submit" id="btnAuthSubmit" class="btn-ghs btn-ghs-primary">Entrar e Carregar ERP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-box"></div>
+
+  <script>
+    const TODAY = '2026-12-22';
+
+    const REST_ENVS = {
+      homol: { label: 'Homologação (:10307)', base: 'https://unimolbrasil207533.protheus.cloudtotvs.com.br:10307/rest' },
+      prod:  { label: 'Produção (:10257)',    base: 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest' }
+    };
+
+    let REACTORS = [
+      { id: 'R-01', buffer: '81', capacity: 5000, type: 'Inox 316L • Resinas', status: 'Em Operação' },
+      { id: 'R-02', buffer: '82', capacity: 5000, type: 'Inox 316L • Emulsões', status: 'Em CQ' },
+      { id: 'R-03', buffer: '83', capacity: 3000, type: 'Aço Carbono • Solventes', status: 'Programado' },
+      { id: 'R-04', buffer: '84', capacity: 3000, type: 'Inox 316L • Polímeros', status: 'Em CIP' },
+      { id: 'R-05', buffer: '85', capacity: 2000, type: 'Vitrificado • Tensoativos', status: 'Disponível' },
+      { id: 'R-06', buffer: '86', capacity: 1500, type: 'Alta Viscosidade • Aditivos', status: 'Programado' }
+    ];
+
+    const OPERATORS = ['Carlos Silva', 'Fernanda Costa', 'Marcos Oliveira', 'Rafael Mendes', 'Juliana Rocha', 'André Santos'];
+    const STATUS_LIST = ['Não Programada', 'Programada', 'Em Produção', 'Em CQ', 'Pausada / CIP', 'Concluída'];
+    const PRIORITY_LIST = ['Alta', 'Média', 'Normal'];
+
+    const KARDEX_DB = {
+      '117.20.000000.33.0.0003': {
+        codigo: '117.20.000000.33.0.0003',
+        descricao: 'ÁLCOOL ETÍLICO 96% (OCQ)',
+        um: 'KG', tipo: 'MP', grupo: '33',
+        saldosIniciais: { '03': 0, '25073602': 350.00, 'OUTRAS': 0 },
+        movimentos: [
+          { armazem: '98', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: '000000256', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 5000.00, saida: 0, empenho: 0, reserva: 0 },
+          { armazem: '98', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: 'SK00NK', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 5000.00, empenho: 0, reserva: 0 },
+          { armazem: '02', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: 'SK00NK', origem: 'MI (DE0)', tipo: 'ENTRADA', entrada: 5000.00, saida: 0, empenho: 0, reserva: 0 },
+          { armazem: '02', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: '000002361', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 1321.87, empenho: 0, reserva: 0 },
+          { armazem: '81', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: '000002361', origem: 'MI (DE0)', tipo: 'ENTRADA', entrada: 1321.87, saida: 0, empenho: 0, reserva: 0 },
+          { armazem: '02', lote: '03', data: '2026-12-22', validade: '2027-12-21', op: '00039201002', documento: '00039201002', origem: 'RESERVA SC0', tipo: 'RESERVA', entrada: 0, saida: 0, empenho: 0, reserva: 146.874 },
+          { armazem: '03', lote: '25073602', data: '2026-12-10', validade: '2027-01-21', op: '', documento: '000000198', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 1200.00, saida: 0, empenho: 0, reserva: 0 },
+          { armazem: '03', lote: '25073602', data: '2026-12-15', validade: '2027-01-21', op: 'OP-2605', documento: 'MI004821', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 300.00, empenho: 0, reserva: 0 },
+          { armazem: '03', lote: '25073602', data: '2026-12-19', validade: '2027-01-21', op: 'OP-2610', documento: 'OP-2610', origem: 'EMPENHO SD4', tipo: 'EMPENHO', entrada: 0, saida: 0, empenho: 400.00, reserva: 0 },
+          { armazem: '02', lote: '', data: '2026-12-18', validade: '', op: '', documento: 'AJ000142', origem: 'MI (DE0)', tipo: 'ENTRADA', entrada: 120.00, saida: 0, empenho: 0, reserva: 0 }
+        ]
+      },
+      'MP-00142': {
+        codigo: 'MP-00142',
+        descricao: 'ÁCIDO SULFÔNICO 96%',
+        um: 'KG', tipo: 'MP', grupo: '33',
+        saldosIniciais: { 'LT-AS96-881': 2500.00, 'OUTRAS': 0 },
+        movimentos: [
+          { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-18', validade: '2027-09-30', op: '', documento: '048921', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 11100.00, saida: 0, empenho: 0, reserva: 0 },
+          { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-21', validade: '2027-09-30', op: 'OP-2605', documento: 'MI005102', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 1100.00, empenho: 0, reserva: 0 },
+          { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-22', validade: '2027-09-30', op: 'OP-2608', documento: 'OP-2608', origem: 'EMPENHO SD4', tipo: 'EMPENHO', entrada: 0, saida: 0, empenho: 1800.00, reserva: 0 },
+          { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-22', validade: '2027-09-30', op: 'OP-2609', documento: '000391044', origem: 'RESERVA SC0', tipo: 'RESERVA', entrada: 0, saida: 0, empenho: 0, reserva: 600.00 }
+        ]
+      },
+      'MP-00219': {
+        codigo: 'MP-00219',
+        descricao: 'ÁLCOOL LAURÍLICO ETOXILADO',
+        um: 'KG', tipo: 'MP', grupo: '33',
+        saldosIniciais: { 'LT-ALE-402': 800.00, 'OUTRAS': 0 },
+        movimentos: [
+          { armazem: '03', lote: 'LT-ALE-402', data: '2026-12-20', validade: '2027-08-20', op: '', documento: '049104', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 4800.00, saida: 0, empenho: 0, reserva: 0 },
+          { armazem: '03', lote: 'LT-ALE-402', data: '2026-12-21', validade: '2027-08-20', op: 'OP-2601', documento: 'MI005188', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 1400.00, empenho: 0, reserva: 0 },
+          { armazem: '03', lote: 'LT-ALE-402', data: '2026-12-22', validade: '2027-08-20', op: 'OP-2601', documento: 'OP-2601', origem: 'EMPENHO SD4', tipo: 'EMPENHO', entrada: 0, saida: 0, empenho: 3100.00, reserva: 0 },
+          { armazem: '04', lote: 'LT-ALE-402', data: '2026-12-22', validade: '2027-08-20', op: 'OP-2602', documento: '000390010', origem: 'RESERVA SC0', tipo: 'RESERVA', entrada: 0, saida: 0, empenho: 0, reserva: 1850.00 }
+        ]
+      }
+    };
+
+    const state = {
+      activeTab: 'sala',
+      salaDueFilter: 'all',
+      salaReactorFilter: 'ALL',
+      selectedOpId: 'OP-2601',
+      cockpitStatusFilter: 'ALL',
+      cockpitSearch: '',
+      expandedOpIds: {},
+      ganttScale: 'semana',
+      calView: 'semana',
+      calReactorFilter: 'ALL',
+      fiscalStatusFilter: 'ALL',
+      fiscalSearch: '',
+      fiscalArmazemFilter: 'ALL',
+      expandedFiscalIds: {},
+      kardexProduto: '117.20.000000.33.0.0003',
+      kardexArmazem: 'TODOS',
+      kardexDtIni: '2026-12-01',
+      kardexDtFim: '2026-12-31',
+      kardexTipos: { ENTRADA: true, SAIDA: true, EMPENHO: true, RESERVA: true },
+      kardexCollapsedLotes: {},
+      drawerOpId: null,
+      fiscalItems: [
+        { id: 'FIS-01', codigo: 'MP-00142', produto: 'Ácido Sulfônico 96%', lote: 'LT-AS96-881', armErp: '01', armWms: '01', saldoErp: 12500, saldoWms: 12500, nf: 'NF 048.921', dataNf: '2026-12-18', cfop: '1101', tes: '001', opVinculada: 'OP-2605', status: 'OK', diagnostico: 'Saldo físico no WMS 100% espelhado com o saldo fiscal no Protheus (SB2/SB8). NF escriturada e liberada.' },
+        { id: 'FIS-02', codigo: 'MP-00219', produto: 'Álcool Laurílico Etoxilado', lote: 'LT-ALE-402', armErp: '03', armWms: '04', saldoErp: 4800, saldoWms: 4800, nf: 'NF 049.104', dataNf: '2026-12-20', cfop: '5905', tes: '504', opVinculada: 'OP-2601', status: 'BLOQUEADO', diagnostico: 'Divergência de armazém: lote no Armazém 03 (ERP) e no Armazém 04 (WMS). Regularizar via MATA261.' },
+        { id: 'FIS-03', codigo: 'MP-00088', produto: 'Soda Cáustica Líquida 50%', lote: 'LT-SC50-910', armErp: '03', armWms: '03', saldoErp: 8200, saldoWms: 8200, nf: 'NF 049.012', dataNf: '2026-12-19', cfop: '1101', tes: '001', opVinculada: 'OP-2609', status: 'OK', diagnostico: 'Cobertura fiscal integral validada no Armazém 03.' },
+        { id: 'FIS-04', codigo: 'MP-00305', produto: 'Lauril Éter Sulfato 27%', lote: 'LT-LES27-115', armErp: '04', armWms: '04', saldoErp: 6000, saldoWms: 4200, nf: 'NF 049.230', dataNf: '2026-12-21', cfop: '1906', tes: '112', opVinculada: 'OP-2604', status: 'ATENCAO', diagnostico: '1.800 kg em trânsito aguardando confirmação no WMS SaaS.' },
+        { id: 'FIS-05', codigo: 'MP-00411', produto: 'Glicerina Bidestilada', lote: 'LT-GLI-339', armErp: '01', armWms: '01', saldoErp: 0, saldoWms: 3150, nf: 'Sem NF', dataNf: '', cfop: '—', tes: 'Pendente', opVinculada: 'OP-2607', status: 'BLOQUEADO', diagnostico: 'Saldo no WMS sem NF escriturada no ERP.' }
+      ],
+      ops: [
+        { id: 'OP-2601', produto: 'Resina Alquídica Média 65%', lote: 'LT-2612-01', volume: 4500, reator: 'R-01', dataProgramada: '2026-12-22', vencimento: '2026-12-23', turno: '1º Turno', duracaoH: 6, cipH: 1.5, prioridade: 'Alta', status: 'Em Produção', operador: 'Carlos Silva', observacoes: 'Controle rigoroso de acidez a cada 90 min.', materiasPrimas: [{ nome: 'Anidrido Ftálico', qtd: '1.200 kg', ok: true }, { nome: 'Óleo de Soja', qtd: '2.100 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Em Andamento' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2602', produto: 'Emulsão Acrílica Estirenada', lote: 'LT-2612-02', volume: 4600, reator: 'R-02', dataProgramada: '2026-12-22', vencimento: '2026-12-22', turno: '1º Turno', duracaoH: 5, cipH: 1, prioridade: 'Alta', status: 'Em CQ', operador: 'Fernanda Costa', observacoes: 'Aguardando viscosidade Brookfield.', materiasPrimas: [{ nome: 'Acrilato Butila', qtd: '2.000 kg', ok: true }, { nome: 'Estireno', qtd: '1.500 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Concluída' }, { nome: 'Ajuste CQ', status: 'Em Andamento' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2603', produto: 'Solvente Desengraxante Industrial', lote: 'LT-2612-03', volume: 2800, reator: 'R-03', dataProgramada: '2026-12-22', vencimento: '2026-12-24', turno: '2º Turno', duracaoH: 4, cipH: 1, prioridade: 'Média', status: 'Programada', operador: 'Marcos Oliveira', observacoes: 'Verificar aterramento.', materiasPrimas: [{ nome: 'Aguarrás', qtd: '1.600 L', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2604', produto: 'Polímero Aniônico Dispersante', lote: 'LT-2612-04', volume: 2700, reator: 'R-04', dataProgramada: '2026-12-22', vencimento: '2026-12-25', turno: '1º Turno', duracaoH: 7, cipH: 2, prioridade: 'Alta', status: 'Pausada / CIP', operador: 'Rafael Mendes', observacoes: 'CIP alcalino em andamento.', materiasPrimas: [{ nome: 'Lauril Éter Sulfato 27%', qtd: '900 kg', ok: false }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2605', produto: 'Tensoativo Base Sulfonado', lote: 'LT-2612-05', volume: 1900, reator: 'R-05', dataProgramada: '2026-12-21', vencimento: '2026-12-22', turno: '1º Turno', duracaoH: 5, cipH: 1.5, prioridade: 'Média', status: 'Concluída', operador: 'Juliana Rocha', observacoes: 'Liberado em IBCs.', materiasPrimas: [{ nome: 'Ácido Sulfônico 96%', qtd: '1.100 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Concluída' }, { nome: 'Ajuste CQ', status: 'Concluída' }, { nome: 'Envase', status: 'Concluída' }] },
+        { id: 'OP-2606', produto: 'Aditivo Antiespumante Siliconado', lote: 'LT-2612-06', volume: 1400, reator: null, dataProgramada: '', vencimento: '2026-12-21', turno: '1º Turno', duracaoH: 4, cipH: 1, prioridade: 'Alta', status: 'Não Programada', operador: 'Carlos Silva', observacoes: 'Pedido em atraso.', materiasPrimas: [{ nome: 'Fluido Silicone', qtd: '800 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2607', produto: 'Resina Epóxi Modificada', lote: 'LT-2612-07', volume: 1350, reator: null, dataProgramada: '', vencimento: '2026-12-22', turno: '2º Turno', duracaoH: 6, cipH: 2, prioridade: 'Alta', status: 'Não Programada', operador: 'André Santos', observacoes: 'Preferência R-06.', materiasPrimas: [{ nome: 'Glicerina Bidestilada', qtd: '400 kg', ok: false }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2608', produto: 'Emulsão Vinílica PVA Adesivo', lote: 'LT-2612-08', volume: 4200, reator: null, dataProgramada: '', vencimento: '2026-12-24', turno: '1º Turno', duracaoH: 5, cipH: 1, prioridade: 'Alta', status: 'Não Programada', operador: 'Fernanda Costa', observacoes: 'Programar após R-02.', materiasPrimas: [{ nome: 'Acetato de Vinila', qtd: '2.400 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2609', produto: 'Dispersante Poliacrílico 40%', lote: 'LT-2612-09', volume: 2800, reator: null, dataProgramada: '', vencimento: '2026-12-25', turno: '2º Turno', duracaoH: 5, cipH: 1, prioridade: 'Média', status: 'Não Programada', operador: 'Marcos Oliveira', observacoes: 'Neutralização com Soda 50%.', materiasPrimas: [{ nome: 'Soda Cáustica 50%', qtd: '800 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2610', produto: 'Solvente Aromático Blend 150', lote: 'LT-2612-10', volume: 2900, reator: null, dataProgramada: '', vencimento: '2026-12-27', turno: '1º Turno', duracaoH: 4, cipH: 1, prioridade: 'Média', status: 'Não Programada', operador: 'Rafael Mendes', observacoes: 'Controle ponto de fulgor.', materiasPrimas: [{ nome: 'Nafta Aromática', qtd: '1.900 L', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2611', produto: 'Resina Poliéster Insaturada', lote: 'LT-2612-11', volume: 4400, reator: null, dataProgramada: '', vencimento: '2026-12-30', turno: '1º Turno', duracaoH: 8, cipH: 2, prioridade: 'Normal', status: 'Não Programada', operador: 'André Santos', observacoes: 'Reposição de estoque.', materiasPrimas: [{ nome: 'Propilenoglicol USP', qtd: '1.600 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+        { id: 'OP-2612', produto: 'Aditivo Nivelante Acrílico', lote: 'LT-2612-12', volume: 4000, reator: 'R-01', dataProgramada: '2026-12-23', vencimento: '2026-12-26', turno: '1º Turno', duracaoH: 5, cipH: 1, prioridade: 'Média', status: 'Programada', operador: 'Carlos Silva', observacoes: 'Filtração bag 25u.', materiasPrimas: [{ nome: 'Copolímero Acrílico', qtd: '2.400 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] }
+      ]
+    };
+
+    function formatNumber(n) { return Number(n || 0).toLocaleString('pt-BR'); }
+    function formatDec(n) { return Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function formatDateBR(iso) { if (!iso) return '—'; const p = iso.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
+    function formatShortDate(iso) { if (!iso) return '—'; const p = iso.split('-'); return `${p[2]}/${p[1]}`; }
+    function diffDays(a, b) { return Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 86400000); }
+
+    function statusClass(s) {
+      return {
+        'Não Programada': 'st-naoprog', 'Programada': 'st-prog',
+        'Em Produção': 'st-prod', 'Em CQ': 'st-cq',
+        'Pausada / CIP': 'st-cip', 'Concluída': 'st-conc'
+      }[s] || 'st-prog';
+    }
+    function ganttBarClass(s) {
+      return { 'Em Produção': 'bg-prod', 'Programada': 'bg-prog', 'Em CQ': 'bg-cq', 'Pausada / CIP': 'bg-cip', 'Concluída': 'bg-conc' }[s] || 'bg-prog';
+    }
+    function prioClass(p) {
+      return p === 'Alta' ? 'pr-alta' : p === 'Média' ? 'pr-media' : 'pr-normal';
+    }
+    function getDueBadge(v) {
+      const d = diffDays(v, TODAY);
+      if (d < 0) return `<span class="pill pr-alta">Vencida (${formatShortDate(v)})</span>`;
+      if (d === 0) return `<span class="pill pr-alta">Hoje (${formatShortDate(v)})</span>`;
+      if (d <= 3) return `<span class="pill pr-media">${formatShortDate(v)} (${d}d)</span>`;
+      return `<span class="pill pr-normal">${formatShortDate(v)}</span>`;
+    }
+
+    function getUnscheduledStats() {
+      const u = state.ops.filter(o => o.status === 'Não Programada');
+      let overdueToday = 0, upTo3 = 0, week = 0, month = 0;
+      u.forEach(op => {
+        const d = diffDays(op.vencimento, TODAY);
+        if (d <= 0) overdueToday++;
+        if (d > 0 && d <= 3) upTo3++;
+        if (d >= 0 && d <= 7) week++;
+        if (op.vencimento && op.vencimento.startsWith('2026-12')) month++;
+      });
+      return { total: u.length, overdueToday, upTo3, week, month };
+    }
+
+    function getReactorMetrics(reactorId) {
+      const r = REACTORS.find(x => x.id === reactorId);
+      const act = state.ops.filter(o => o.reator === reactorId && o.status !== 'Concluída');
+      const hrs = act.reduce((a, o) => a + Number(o.duracaoH || 0) + Number(o.cipH || 0), 0);
+      return { count: act.length, occ: Math.min(100, Math.round((hrs / 16) * 100)), capacity: r ? r.capacity : 0, buffer: r ? r.buffer : '', status: r ? r.status : 'Disponível' };
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function renderTabs() {
+      const blk = state.fiscalItems.filter(i => i.status === 'BLOQUEADO').length;
+      const tabs = [
+        { id: 'sala', label: '1. Sala de Controle' },
+        { id: 'cockpit', label: '2. Cockpit & Grade ERP' },
+        { id: 'gantt', label: '3. Gantt por Reator' },
+        { id: 'calendario', label: '4. Calendário + Carteira' },
+        { id: 'fiscal', label: '5. Cobertura Fiscal', badge: blk },
+        { id: 'kardex', label: '6. Kardex por Lote' }
+      ];
+      document.getElementById('main-tabs').innerHTML = tabs.map(t => `
+        <button class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
+          <span>${t.label}</span>
+          ${t.badge ? `<span class="tab-badge">${t.badge}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function switchTab(id) { state.activeTab = id; renderAll(); }
+
+    function renderSalaDeControle() {
+      const st = getUnscheduledStats();
+      let list = [...state.ops];
+      if (state.salaDueFilter !== 'all') {
+        list = list.filter(op => {
+          if (op.status !== 'Não Programada') return false;
+          const d = diffDays(op.vencimento, TODAY);
+          if (state.salaDueFilter === 'unscheduled') return true;
+          if (state.salaDueFilter === 'overdue_today') return d <= 0;
+          if (state.salaDueFilter === '3days') return d > 0 && d <= 3;
+          if (state.salaDueFilter === 'week') return d >= 0 && d <= 7;
+          if (state.salaDueFilter === 'month') return op.vencimento.startsWith('2026-12');
+          return true;
+        });
+      }
+      if (state.salaReactorFilter !== 'ALL') list = list.filter(o => o.reator === state.salaReactorFilter);
+      list.sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+      const sel = state.ops.find(o => o.id === state.selectedOpId) || list[0] || state.ops[0];
+      if (sel) state.selectedOpId = sel.id;
+
+      const kpis = [
+        { k: 'unscheduled', l: 'Total Não Programadas', v: st.total, s: 'Aguardando reator', c: 'c-blue', act: 'active' },
+        { k: 'overdue_today', l: 'Vencidas / Hoje', v: st.overdueToday, s: 'Ação imediata', c: 'c-red', act: 'active-danger' },
+        { k: '3days', l: 'Vence em até 3 dias', v: st.upTo3, s: 'Prioridade alta', c: 'c-amber', act: 'active-warn' },
+        { k: 'week', l: 'Vence na Semana', v: st.week, s: 'Próximos 7 dias', c: 'c-blue', act: 'active' },
+        { k: 'month', l: 'Vence no Mês', v: st.month, s: 'Carteira Dez/2026', c: '', act: 'active' }
+      ];
+
+      return `
+        <section>
+          <div class="sec-head">
+            <span class="sec-label">OPs Não Programadas — Medidor de Vencimento ${state.salaDueFilter !== 'all' ? `<a href="#" onclick="setSalaDueFilter('all');return false;" style="color:#0072B2;">(Limpar)</a>` : ''}</span>
+            <span class="sec-hint">Clique em um indicador para filtrar</span>
+          </div>
+          <div class="kpi-grid-5">
+            ${kpis.map(c => `
+              <button class="kpi-btn ${state.salaDueFilter === c.k ? c.act : ''}" onclick="setSalaDueFilter('${state.salaDueFilter === c.k ? 'all' : c.k}')">
+                <span class="kpi-lbl">${c.l}</span>
+                <span class="kpi-val ${c.c}">${c.v}</span>
+                <span class="kpi-sub">${c.s}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <span class="sec-label">Reatores da Planta (R-01 a R-06 • Buffer SZ3)</span>
+            <button class="btn-ghs btn-ghs-sm ${state.salaReactorFilter === 'ALL' ? 'btn-ghs-primary' : ''}" onclick="setSalaReactorFilter('ALL')">Todos</button>
+          </div>
+          <div class="kpi-grid-6">
+            ${REACTORS.map(r => {
+              const m = getReactorMetrics(r.id);
+              const fill = m.occ >= 80 ? '#d97706' : m.occ >= 45 ? '#0072B2' : '#16a34a';
+              return `
+                <button class="kpi-btn ${state.salaReactorFilter === r.id ? 'active' : ''}" onclick="setSalaReactorFilter('${state.salaReactorFilter === r.id ? 'ALL' : r.id}')">
+                  <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                    <strong style="font-size:0.92rem;">${r.id}</strong>
+                    <span class="pill pr-normal">Buf ${r.buffer} • ${m.count} OPs</span>
+                  </div>
+                  <span class="kpi-sub">${formatNumber(r.capacity)} L • ${r.status}</span>
+                  <div style="display:flex; justify-content:space-between; font-size:0.70rem; font-weight:700; margin-top:4px;">
+                    <span style="color:#64748b;">Ocupação</span><span>${m.occ}%</span>
+                  </div>
+                  <div class="prog-track"><div class="prog-fill" style="width:${m.occ}%; background:${fill};"></div></div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="split-8-4">
+          <div class="ghs-card">
+            <div class="ghs-card-head">
+              <div>
+                <div class="ghs-card-title">Ordens de Produção (${list.length})</div>
+                <div class="ghs-card-sub">Ordenadas por vencimento • Clique em uma OP para programar</div>
+              </div>
+            </div>
+            <div class="op-list">
+              ${list.length === 0 ? '<div style="padding:36px; text-align:center; color:#64748b;">Nenhuma OP encontrada.</div>' : list.map(op => `
+                <div class="op-row ${sel && sel.id === op.id ? 'selected' : ''}" onclick="selectSalaOp('${op.id}')">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <span class="op-code">${op.id}</span>
+                      <span class="op-name">${op.produto}</span>
+                      <span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span>
+                    </div>
+                    <div class="op-meta">
+                      <span>Lote: <strong>${op.lote}</strong></span>
+                      <span>Vol: <strong>${formatNumber(op.volume)} kg/L</strong></span>
+                      <span>Reator: <strong>${op.reator || 'Não definido'}</strong></span>
+                      <span>Prev: <strong>${formatDateBR(op.dataProgramada)}</strong></span>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                    <span class="pill ${statusClass(op.status)}">${op.status}</span>
+                    ${getDueBadge(op.vencimento)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="ghs-card" style="position:sticky; top:0;">
+            ${sel ? renderOpAdminForm(sel, 'sala') : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderOpAdminForm(op, ctx) {
+      return `
+        <div class="ghs-card-head">
+          <div style="width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="op-code">${op.id} • ${op.lote}</span>
+              <span class="pill ${statusClass(op.status)}">${op.status}</span>
+            </div>
+            <div class="op-name" style="margin-top:4px;">${op.produto}</div>
+            <div class="ghs-card-sub">Vol: ${formatNumber(op.volume)} kg/L • Venc: ${formatDateBR(op.vencimento)}</div>
+          </div>
+        </div>
+        <form onsubmit="handleSaveOp(event, '${op.id}', '${ctx}')" class="form-pad">
+          ${op.status === 'Não Programada' ? '<div class="notice-warn">Ao definir <strong>Reator</strong> e <strong>Data Programada</strong> e salvar, a OP muda para <strong>Programada</strong>.</div>' : ''}
+          <div class="form-grid-2">
+            <div class="f-group">
+              <label>Reator</label>
+              <select name="reator" class="f-sel">
+                <option value="">-- Não definido --</option>
+                ${REACTORS.map(r => `<option value="${r.id}" ${op.reator === r.id ? 'selected' : ''}>${r.id} (Buf ${r.buffer})</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-group">
+              <label>Data Programada</label>
+              <input type="date" name="dataProgramada" value="${op.dataProgramada || ''}" class="f-inp">
+            </div>
+            <div class="f-group">
+              <label>Turno</label>
+              <select name="turno" class="f-sel">
+                <option value="1º Turno" ${op.turno === '1º Turno' ? 'selected' : ''}>1º Turno</option>
+                <option value="2º Turno" ${op.turno === '2º Turno' ? 'selected' : ''}>2º Turno</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label>Prioridade</label>
+              <select name="prioridade" class="f-sel">
+                ${PRIORITY_LIST.map(p => `<option value="${p}" ${op.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-group">
+              <label>Status</label>
+              <select name="status" class="f-sel">
+                ${STATUS_LIST.map(s => `<option value="${s}" ${op.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-group">
+              <label>Operador</label>
+              <select name="operador" class="f-sel">
+                ${OPERATORS.map(o => `<option value="${o}" ${op.operador === o ? 'selected' : ''}>${o}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="f-group">
+            <label>Observações</label>
+            <textarea name="observacoes" rows="3" class="f-txt">${op.observacoes || ''}</textarea>
+          </div>
+          <button type="submit" class="btn-ghs btn-ghs-primary" style="width:100%; justify-content:center; height:40px;">Salvar Alterações</button>
+        </form>
+      `;
+    }
+
+    function setSalaDueFilter(k) { state.salaDueFilter = k; renderAll(); }
+    function setSalaReactorFilter(r) { state.salaReactorFilter = r; renderAll(); }
+    function selectSalaOp(id) { state.selectedOpId = id; renderAll(); }
+    async function handleSaveOp(e, id, ctx) {
+      e.preventDefault();
+      const op = state.ops.find(o => o.id === id);
+      if (!op) return;
+      const fd = new FormData(e.target);
+      const r = fd.get('reator') || null;
+      const d = fd.get('dataProgramada') || '';
+      let st = fd.get('status');
+      if (op.status === 'Não Programada' && st === 'Não Programada' && r && d) st = 'Programada';
+      op.reator = r; op.dataProgramada = d; op.turno = fd.get('turno');
+      op.prioridade = fd.get('prioridade'); op.status = st;
+      op.operador = fd.get('operador'); op.observacoes = fd.get('observacoes');
+      if (ctx === 'drawer') closeDrawer();
+      await syncOpProtheus(op);
+      showToast(`${op.id} atualizada (${op.status}).`);
+      renderAll();
+    }
+
+    function renderCockpitERP() {
+      const cnt = (s) => state.ops.filter(o => o.status === s).length;
+      const cards = [
+        { k: 'ALL', l: 'Total OPs', v: state.ops.length, c: '' },
+        { k: 'Não Programada', l: 'Não Programadas', v: cnt('Não Programada'), c: 'c-red' },
+        { k: 'Programada', l: 'Programadas', v: cnt('Programada'), c: 'c-blue' },
+        { k: 'Em Produção', l: 'Em Produção', v: cnt('Em Produção'), c: 'c-indigo' },
+        { k: 'Em CQ', l: 'Em CQ', v: cnt('Em CQ'), c: 'c-violet' },
+        { k: 'Pausada / CIP', l: 'Pausadas / CIP', v: cnt('Pausada / CIP'), c: 'c-amber' },
+        { k: 'Concluída', l: 'Concluídas', v: cnt('Concluída'), c: 'c-green' }
+      ];
+      const q = state.cockpitSearch.trim().toLowerCase();
+      const list = state.ops.filter(o =>
+        (state.cockpitStatusFilter === 'ALL' || o.status === state.cockpitStatusFilter) &&
+        (!q || o.id.toLowerCase().includes(q) || o.produto.toLowerCase().includes(q) || o.lote.toLowerCase().includes(q) || (o.reator || '').toLowerCase().includes(q))
+      );
+
+      return `
+        <div class="kpi-grid-7">
+          ${cards.map(c => `
+            <button class="kpi-btn ${state.cockpitStatusFilter === c.k ? 'active' : ''}" onclick="setCockpitStatusFilter('${c.k}')">
+              <span class="kpi-lbl">${c.l}</span>
+              <span class="kpi-val ${c.c}">${c.v}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="ghs-card">
+          <div class="ghs-card-head">
+            <input type="text" class="f-inp" style="max-width:340px;" value="${state.cockpitSearch}" oninput="setCockpitSearch(this.value)" placeholder="Buscar por OP, produto, lote ou reator...">
+            <span class="ghs-card-sub">Exibindo ${list.length} de ${state.ops.length} OPs • Edição inline ativa</span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="ghs-table">
+              <thead>
+                <tr>
+                  <th></th><th>OP / Lote</th><th>Produto</th><th class="num">Volume</th>
+                  <th>Vencimento</th><th>Reator</th><th>Data Prog.</th><th>Prioridade</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(op => {
+                  const exp = !!state.expandedOpIds[op.id];
+                  return `
+                    <tr>
+                      <td><button class="btn-ghs btn-ghs-sm" onclick="toggleExpandOp('${op.id}')">${exp ? '▾' : '▸'}</button></td>
+                      <td><div class="op-code">${op.id}</div><div class="ghs-card-sub">${op.lote}</div></td>
+                      <td><strong>${op.produto}</strong></td>
+                      <td class="num">${formatNumber(op.volume)} kg/L</td>
+                      <td>${getDueBadge(op.vencimento)}</td>
+                      <td>
+                        <select class="f-sel" style="padding:4px 8px; font-size:0.78rem;" onchange="inlineUpdateOp('${op.id}','reator',this.value)">
+                          <option value="">--</option>
+                          ${REACTORS.map(r => `<option value="${r.id}" ${op.reator === r.id ? 'selected' : ''}>${r.id}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td><input type="date" class="f-inp" style="padding:4px 8px; font-size:0.78rem;" value="${op.dataProgramada || ''}" onchange="inlineUpdateOp('${op.id}','dataProgramada',this.value)"></td>
+                      <td>
+                        <select class="f-sel" style="padding:4px 8px; font-size:0.78rem;" onchange="inlineUpdateOp('${op.id}','prioridade',this.value)">
+                          ${PRIORITY_LIST.map(p => `<option value="${p}" ${op.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td>
+                        <select class="f-sel" style="padding:4px 8px; font-size:0.78rem;" onchange="inlineUpdateOp('${op.id}','status',this.value)">
+                          ${STATUS_LIST.map(s => `<option value="${s}" ${op.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                      </td>
+                    </tr>
+                    ${exp ? `
+                      <tr style="background:#f8fafc;">
+                        <td colspan="9" style="padding:14px 20px;">
+                          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+                            <div class="ghs-card" style="padding:10px 12px;">
+                              <div class="sec-label">Execução &amp; CIP</div>
+                              <div style="font-size:0.78rem; margin-top:6px;">Operador: <strong>${op.operador}</strong> | ${op.turno}</div>
+                              <div style="font-size:0.78rem;">Duração: <strong>${op.duracaoH}h</strong> | CIP: <strong>${op.cipH}h</strong></div>
+                              <div style="font-size:0.74rem; color:#64748b; margin-top:4px;">${op.observacoes || ''}</div>
+                            </div>
+                            <div class="ghs-card" style="padding:10px 12px;">
+                              <div class="sec-label">Matérias-Primas</div>
+                              ${op.materiasPrimas.map(m => `<div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-top:4px;"><span>${m.nome} (${m.qtd})</span><span class="pill ${m.ok ? 'st-conc' : 'st-cip'}">${m.ok ? 'OK' : 'Pendente'}</span></div>`).join('')}
+                            </div>
+                            <div class="ghs-card" style="padding:10px 12px;">
+                              <div class="sec-label">Etapas</div>
+                              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+                                ${op.etapas.map(et => `<div style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.72rem;"><strong>${et.nome}</strong><div>${et.status}</div></div>`).join('')}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ` : ''}
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setCockpitStatusFilter(s) { state.cockpitStatusFilter = s; renderAll(); }
+    function setCockpitSearch(v) { state.cockpitSearch = v; renderAll(); }
+    function toggleExpandOp(id) { state.expandedOpIds[id] = !state.expandedOpIds[id]; renderAll(); }
+    async function inlineUpdateOp(id, f, v) {
+      const op = state.ops.find(o => o.id === id);
+      if (!op) return;
+      op[f] = f === 'reator' ? (v || null) : v;
+      if (op.status === 'Não Programada' && op.reator && op.dataProgramada) op.status = 'Programada';
+      await syncOpProtheus(op);
+      showToast(`${op.id} atualizada.`);
+      renderAll();
+    }
+
+    function renderGantt() {
+      const sched = state.ops.filter(o => o.reator && o.dataProgramada);
+      const cip = sched.reduce((s, o) => s + Number(o.cipH || 0), 0);
+      const avg = Math.round(REACTORS.reduce((s, r) => s + getReactorMetrics(r.id).occ, 0) / REACTORS.length);
+      const cols = state.ganttScale === 'dia'
+        ? [{ k: '1º Turno', l: '06h–14h (1º Turno)' }, { k: '2º Turno', l: '14h–22h (2º Turno)' }]
+        : state.ganttScale === 'semana'
+          ? [
+              { k: '2026-12-21', l: 'Seg 21/12' }, { k: '2026-12-22', l: 'Ter 22/12 (Hoje)' },
+              { k: '2026-12-23', l: 'Qua 23/12' }, { k: '2026-12-24', l: 'Qui 24/12' },
+              { k: '2026-12-25', l: 'Sex 25/12' }, { k: '2026-12-26', l: 'Sáb 26/12' }
+            ]
+          : [{ k: 'W1', l: '01–07 Dez' }, { k: 'W2', l: '08–14 Dez' }, { k: 'W3', l: '15–21 Dez' }, { k: 'W4', l: '22–28 Dez' }, { k: 'W5', l: '29–31 Dez' }];
+
+      const getCell = (rid, ck) => sched.filter(op => {
+        if (op.reator !== rid) return false;
+        if (state.ganttScale === 'dia') return op.dataProgramada === TODAY && op.turno === ck;
+        if (state.ganttScale === 'semana') return op.dataProgramada === ck;
+        const d = parseInt(op.dataProgramada.split('-')[2], 10);
+        if (ck === 'W1') return d <= 7; if (ck === 'W2') return d <= 14; if (ck === 'W3') return d <= 21; if (ck === 'W4') return d <= 28; return d >= 29;
+      });
+
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div class="kpi-btn"><span class="kpi-lbl">Ocupação Média</span><span class="kpi-val c-blue">${avg}%</span></div>
+            <div class="kpi-btn"><span class="kpi-lbl">OPs Programadas</span><span class="kpi-val">${sched.length}</span></div>
+            <div class="kpi-btn"><span class="kpi-lbl">Horas de CIP</span><span class="kpi-val c-amber">${cip}h</span></div>
+          </div>
+          <div class="seg-group">
+            ${['dia', 'semana', 'mes'].map(s => `<button class="seg-btn ${state.ganttScale === s ? 'active' : ''}" onclick="setGanttScale('${s}')">${s === 'dia' ? 'Dia' : s === 'semana' ? 'Semana' : 'Mês'}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ghs-card">
+          <div class="tbl-wrap">
+            <table class="ghs-table">
+              <thead><tr><th style="width:150px;">Reator</th>${cols.map(c => `<th>${c.l}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${REACTORS.map(r => `
+                  <tr>
+                    <td><strong>${r.id}</strong><div class="ghs-card-sub">Buf ${r.buffer} • ${formatNumber(r.capacity)} L</div></td>
+                    ${cols.map(c => `<td style="vertical-align:top;">${getCell(r.id, c.k).map(op => `
+                      <div class="gantt-block" onclick="openDrawer('${op.id}')">
+                        ${op.cipH > 0 ? `<div class="gantt-cip cip-hatch" title="CIP ${op.cipH}h">CIP</div>` : ''}
+                        <div class="gantt-body ${ganttBarClass(op.status)}">
+                          <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800;"><span>${op.id}</span><span>${op.duracaoH}h</span></div>
+                          <div style="font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${op.produto}</div>
+                        </div>
+                      </div>`).join('')}</td>`).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    function setGanttScale(s) { state.ganttScale = s; renderAll(); }
+
+    function renderCalendarioCarteira() {
+      const unsched = state.ops.filter(o => o.status === 'Não Programada').sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+      const sched = state.ops.filter(o => o.dataProgramada && (state.calReactorFilter === 'ALL' || o.reator === state.calReactorFilter));
+      const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
+
+      return `
+        <div class="split-4-8">
+          <div class="ghs-card">
+            <div class="ghs-card-head"><div><div class="ghs-card-title">Carteira a Programar (${unsched.length})</div><div class="ghs-card-sub">Ordenadas por vencimento</div></div></div>
+            <div class="form-pad" style="max-height:560px; overflow-y:auto;">
+              ${unsched.map(op => `
+                <div style="padding:10px 12px; border:1.5px solid var(--border); border-radius:10px;">
+                  <div style="display:flex; justify-content:space-between;"><span class="op-code">${op.id}</span>${getDueBadge(op.vencimento)}</div>
+                  <div class="op-name" style="margin-top:4px;">${op.produto}</div>
+                  <div class="ghs-card-sub" style="margin-top:2px;">Lote ${op.lote} • ${formatNumber(op.volume)} kg/L</div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                    <span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span>
+                    <button class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="openDrawer('${op.id}')">Programar</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="ghs-card">
+            <div class="ghs-card-head">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn-ghs btn-ghs-sm ${state.calReactorFilter === 'ALL' ? 'btn-ghs-primary' : ''}" onclick="setCalReactorFilter('ALL')">Todos</button>
+                ${REACTORS.map(r => `<button class="btn-ghs btn-ghs-sm ${state.calReactorFilter === r.id ? 'btn-ghs-primary' : ''}" onclick="setCalReactorFilter('${r.id}')">${r.id}</button>`).join('')}
+              </div>
+              <div class="seg-group">
+                ${['dia', 'semana', 'mes'].map(v => `<button class="seg-btn ${state.calView === v ? 'active' : ''}" onclick="setCalView('${v}')">${v === 'dia' ? 'Dia' : v === 'semana' ? 'Semana' : 'Mês'}</button>`).join('')}
+              </div>
+            </div>
+            <div class="tbl-wrap">
+              <table class="ghs-table">
+                <thead><tr><th>Turno</th>${days.map(d => `<th>${formatShortDate(d)}${d === TODAY ? ' (Hoje)' : ''}</th>`).join('')}</tr></thead>
+                <tbody>
+                  ${['1º Turno', '2º Turno'].map(t => `
+                    <tr>
+                      <td><strong>${t}</strong></td>
+                      ${days.map(d => `<td style="vertical-align:top;">${sched.filter(o => o.dataProgramada === d && o.turno === t).map(op => `
+                        <div onclick="openDrawer('${op.id}')" style="padding:6px 8px; border-radius:8px; margin-bottom:6px; cursor:pointer;" class="${statusClass(op.status)}">
+                          <div style="font-size:0.74rem; font-weight:800;">${op.id} • ${op.reator}</div>
+                          <div style="font-size:0.72rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px;">${op.produto}</div>
+                        </div>`).join('')}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function setCalView(v) { state.calView = v; renderAll(); }
+    function setCalReactorFilter(r) { state.calReactorFilter = r; renderAll(); }
+
+    function renderCoberturaFiscal() {
+      const ok = state.fiscalItems.filter(i => i.status === 'OK').length;
+      const at = state.fiscalItems.filter(i => i.status === 'ATENCAO').length;
+      const bl = state.fiscalItems.filter(i => i.status === 'BLOQUEADO').length;
+      const q = state.fiscalSearch.trim().toLowerCase();
+      const list = state.fiscalItems.filter(i =>
+        (state.fiscalStatusFilter === 'ALL' || i.status === state.fiscalStatusFilter) &&
+        (state.fiscalArmazemFilter === 'ALL' || i.armErp === state.fiscalArmazemFilter) &&
+        (!q || i.produto.toLowerCase().includes(q) || i.codigo.toLowerCase().includes(q) || i.lote.toLowerCase().includes(q) || i.nf.toLowerCase().includes(q))
+      );
+
+      return `
+        <div class="kpi-grid-4">
+          <button class="kpi-btn ${state.fiscalStatusFilter === 'ALL' ? 'active' : ''}" onclick="setFiscalStatusFilter('ALL')"><span class="kpi-lbl">Total Monitorado</span><span class="kpi-val">${state.fiscalItems.length}</span></button>
+          <button class="kpi-btn ${state.fiscalStatusFilter === 'OK' ? 'active-ok' : ''}" onclick="setFiscalStatusFilter('OK')"><span class="kpi-lbl">Cobertura OK</span><span class="kpi-val c-green">${ok}</span></button>
+          <button class="kpi-btn ${state.fiscalStatusFilter === 'ATENCAO' ? 'active-warn' : ''}" onclick="setFiscalStatusFilter('ATENCAO')"><span class="kpi-lbl">Atenção / Trânsito</span><span class="kpi-val c-amber">${at}</span></button>
+          <button class="kpi-btn ${state.fiscalStatusFilter === 'BLOQUEADO' ? 'active-danger' : ''}" onclick="setFiscalStatusFilter('BLOQUEADO')"><span class="kpi-lbl">Bloqueado</span><span class="kpi-val c-red">${bl}</span></button>
+        </div>
+
+        <div class="ghs-card">
+          <div class="ghs-card-head">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input type="text" class="f-inp" style="width:280px;" value="${state.fiscalSearch}" oninput="setFiscalSearch(this.value)" placeholder="Buscar produto, lote, NF ou OP...">
+              <select class="f-sel" style="width:160px;" onchange="setFiscalArmazemFilter(this.value)">
+                <option value="ALL">Armazém: Todos</option>
+                <option value="01" ${state.fiscalArmazemFilter === '01' ? 'selected' : ''}>Armazém 01</option>
+                <option value="03" ${state.fiscalArmazemFilter === '03' ? 'selected' : ''}>Armazém 03</option>
+                <option value="04" ${state.fiscalArmazemFilter === '04' ? 'selected' : ''}>Armazém 04</option>
+              </select>
+            </div>
+            <span class="ghs-card-sub">Exibindo ${list.length} registros ERP × WMS</span>
+          </div>
+          <div class="tbl-wrap">
+            <table class="ghs-table">
+              <thead>
+                <tr><th></th><th>Produto / Lote</th><th>Arm. ERP × WMS</th><th class="num">Saldo ERP</th><th class="num">Saldo WMS</th><th class="num">Dif.</th><th>NF / CFOP</th><th>OP</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                ${list.map(it => {
+                  const exp = !!state.expandedFiscalIds[it.id];
+                  const dif = it.saldoErp - it.saldoWms;
+                  const stCls = it.status === 'OK' ? 'st-conc' : it.status === 'ATENCAO' ? 'st-cip' : 'st-naoprog';
+                  return `
+                    <tr>
+                      <td><button class="btn-ghs btn-ghs-sm" onclick="toggleExpandFiscal('${it.id}')">${exp ? '▾' : '▸'}</button></td>
+                      <td><strong>${it.produto}</strong><div class="ghs-card-sub mono">${it.codigo} • ${it.lote}</div></td>
+                      <td><span class="pill ${it.armErp !== it.armWms ? 'pr-alta' : 'pr-normal'}">${it.armErp} × ${it.armWms}</span></td>
+                      <td class="num">${formatNumber(it.saldoErp)} kg</td>
+                      <td class="num">${formatNumber(it.saldoWms)} kg</td>
+                      <td class="num ${dif !== 0 ? 'c-red' : 'c-green'}">${formatNumber(dif)} kg</td>
+                      <td>${it.nf} <span class="ghs-card-sub">CFOP ${it.cfop}</span></td>
+                      <td class="op-code">${it.opVinculada}</td>
+                      <td><span class="pill ${stCls}">${it.status}</span></td>
+                    </tr>
+                    ${exp ? `
+                      <tr style="background:#f8fafc;">
+                        <td colspan="9" style="padding:12px 20px;">
+                          <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+                            <div style="font-size:0.80rem; max-width:700px;"><strong>Diagnóstico:</strong> ${it.diagnostico}</div>
+                            <div style="display:flex; gap:8px;">
+                              ${KARDEX_DB[it.codigo] ? `<button class="btn-ghs btn-ghs-sm" onclick="openProductInKardex('${it.codigo}')">Abrir no Kardex</button>` : ''}
+                              ${it.status !== 'OK' ? `<button class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="conciliarFiscalItem('${it.id}')">Conciliar / Regularizar</button>` : ''}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ` : ''}
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    function setFiscalStatusFilter(s) { state.fiscalStatusFilter = s; renderAll(); }
+    function setFiscalSearch(v) { state.fiscalSearch = v; renderAll(); }
+    function setFiscalArmazemFilter(v) { state.fiscalArmazemFilter = v; renderAll(); }
+    function toggleExpandFiscal(id) { state.expandedFiscalIds[id] = !state.expandedFiscalIds[id]; renderAll(); }
+    function conciliarFiscalItem(id) {
+      const it = state.fiscalItems.find(x => x.id === id);
+      if (!it) return;
+      const t = Math.max(it.saldoErp, it.saldoWms);
+      it.saldoErp = t; it.saldoWms = t; it.armWms = it.armErp;
+      if (it.nf === 'Sem NF') { it.nf = 'NF 049.305'; it.cfop = '1101'; it.tes = '001'; }
+      it.status = 'OK'; it.diagnostico = 'Conciliado ERP × WMS e liberado para reserva SC0.';
+      showToast(`${it.produto} regularizado.`);
+      renderAll();
+    }
+    function openProductInKardex(c) { state.kardexProduto = c; state.kardexArmazem = 'TODOS'; state.kardexCollapsedLotes = {}; state.activeTab = 'kardex'; renderAll(); }
+
+    function getKardexComputedData() {
+      const prod = KARDEX_DB[state.kardexProduto];
+      if (!prod) return null;
+      const filtered = prod.movimentos.filter(m =>
+        (state.kardexArmazem === 'TODOS' || m.armazem === state.kardexArmazem) &&
+        (!state.kardexDtIni || m.data >= state.kardexDtIni) &&
+        (!state.kardexDtFim || m.data <= state.kardexDtFim) &&
+        !!state.kardexTipos[m.tipo]
+      );
+      const map = new Map();
+      filtered.forEach(m => {
+        const key = (m.lote && String(m.lote).trim() !== '') ? String(m.lote).trim() : 'OUTRAS';
+        if (!map.has(key)) map.set(key, { lote: key, validade: m.validade || '', saldoInicial: state.kardexArmazem === 'TODOS' ? Number(prod.saldosIniciais[key] || 0) : 0, itens: [] });
+        const g = map.get(key);
+        if (!g.validade && m.validade) g.validade = m.validade;
+        g.itens.push(m);
+      });
+      const lotes = Array.from(map.values()).sort((a, b) => a.lote === 'OUTRAS' ? 1 : b.lote === 'OUTRAS' ? -1 : a.lote.localeCompare(b.lote));
+      let tIni = 0, tEnt = 0, tSai = 0, tEmp = 0, tRes = 0;
+      lotes.forEach(g => {
+        let sEnt = 0, sSai = 0, sEmp = 0, sRes = 0, ac = g.saldoInicial;
+        g.itens = g.itens.map(it => {
+          sEnt += it.entrada; sSai += it.saida; sEmp += it.empenho; sRes += it.reserva;
+          ac += (it.entrada - it.saida);
+          return { ...it, saldoAcumulado: ac };
+        });
+        g.totalEntrada = sEnt; g.totalSaida = sSai; g.totalEmpenho = sEmp; g.totalReserva = sRes;
+        g.saldoFisico = g.saldoInicial + sEnt - sSai;
+        g.saldoDisponivel = g.saldoFisico - sEmp - sRes;
+        tIni += g.saldoInicial; tEnt += sEnt; tSai += sSai; tEmp += sEmp; tRes += sRes;
+      });
+      const fis = tIni + tEnt - tSai;
+      return { prod, filtered, lotes, totais: { saldoInicial: tIni, entrada: tEnt, saida: tSai, empenho: tEmp, reserva: tRes, comprometido: tEmp + tRes, fisico: fis, disponivel: fis - tEmp - tRes } };
+    }
+
+    function renderKardexPorLote() {
+      const data = getKardexComputedData();
+      if (!data) return '';
+      const { prod, lotes, totais } = data;
+      const neg = totais.disponivel < 0;
+      const allCol = lotes.length > 0 && lotes.every(l => !!state.kardexCollapsedLotes[l.lote]);
+
+      return `
+        <div class="print-only">
+          <strong>PCP Químico • Kardex por Lote</strong> — ${prod.codigo} (${prod.descricao}) | Armazém: ${state.kardexArmazem} | Período: ${formatDateBR(state.kardexDtIni)} a ${formatDateBR(state.kardexDtFim)}
+        </div>
+
+        <section class="ghs-card no-print">
+          <div class="form-pad">
+            <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:10px; align-items:end;">
+              <div class="f-group">
+                <label>Produto</label>
+                <select class="f-sel" onchange="setKardexFilter('kardexProduto', this.value)">
+                  ${Object.values(KARDEX_DB).map(p => `<option value="${p.codigo}" ${state.kardexProduto === p.codigo ? 'selected' : ''}>${p.codigo} — ${p.descricao}</option>`).join('')}
+                </select>
+              </div>
+              <div class="f-group">
+                <label>Armazém</label>
+                <select class="f-sel" onchange="setKardexFilter('kardexArmazem', this.value)">
+                  ${['TODOS', '01', '02', '03', '04', '81', '98'].map(a => `<option value="${a}" ${state.kardexArmazem === a ? 'selected' : ''}>${a === 'TODOS' ? 'Todos' : 'Armazém ' + a}</option>`).join('')}
+                </select>
+              </div>
+              <div class="f-group"><label>Data Inicial</label><input type="date" class="f-inp" value="${state.kardexDtIni}" onchange="setKardexFilter('kardexDtIni', this.value)"></div>
+              <div class="f-group"><label>Data Final</label><input type="date" class="f-inp" value="${state.kardexDtFim}" onchange="setKardexFilter('kardexDtFim', this.value)"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="sec-hint">Exibir:</span>
+                <button class="chip-toggle chip-ent ${state.kardexTipos.ENTRADA ? 'on' : ''}" onclick="toggleKardexTipo('ENTRADA')">Entradas</button>
+                <button class="chip-toggle chip-sai ${state.kardexTipos.SAIDA ? 'on' : ''}" onclick="toggleKardexTipo('SAIDA')">Saídas</button>
+                <button class="chip-toggle chip-emp ${state.kardexTipos.EMPENHO ? 'on' : ''}" onclick="toggleKardexTipo('EMPENHO')">Empenhos (SD4)</button>
+                <button class="chip-toggle chip-res ${state.kardexTipos.RESERVA ? 'on' : ''}" onclick="toggleKardexTipo('RESERVA')">Reservas (SC0)</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-ghs btn-ghs-sm" onclick="toggleAllKardexLotes(${!allCol})">${allCol ? 'Expandir Todos' : 'Recolher Todos'}</button>
+                <button class="btn-ghs btn-ghs-sm" onclick="exportarKardexCSV()">Exportar CSV</button>
+                <button class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="window.print()">Imprimir / PDF</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="kpi-grid-5">
+          <div class="kpi-btn"><span class="kpi-lbl">Saldo Inicial (SBJ)</span><span class="kpi-val">${formatDec(totais.saldoInicial)}</span><span class="kpi-sub">${prod.um}</span></div>
+          <div class="kpi-btn"><span class="kpi-lbl">Entradas (SD1/SD3)</span><span class="kpi-val c-green">${formatDec(totais.entrada)}</span><span class="kpi-sub">${prod.um}</span></div>
+          <div class="kpi-btn"><span class="kpi-lbl">Saídas (SD2/SD3)</span><span class="kpi-val c-red">${formatDec(totais.saida)}</span><span class="kpi-sub">${prod.um}</span></div>
+          <div class="kpi-btn"><span class="kpi-lbl">Empenho + Reserva</span><span class="kpi-val c-amber">${formatDec(totais.comprometido)}</span><span class="kpi-sub">SD4: ${formatDec(totais.empenho)} • SC0: ${formatDec(totais.reserva)}</span></div>
+          <div class="kpi-btn ${neg ? 'active-danger' : ''}"><span class="kpi-lbl">Saldo Disponível</span><span class="kpi-val ${neg ? 'c-red' : 'c-blue'}">${formatDec(totais.disponivel)}</span><span class="kpi-sub">Físico: ${formatDec(totais.fisico)} ${prod.um}</span></div>
+        </section>
+
+        <section>
+          ${lotes.map(g => {
+            const isOutras = g.lote === 'OUTRAS';
+            const col = !!state.kardexCollapsedLotes[g.lote];
+            return `
+              <div class="lote-card ${isOutras ? 'outras' : ''}">
+                <div class="lote-head ${col ? 'collapsed' : ''}" onclick="toggleKardexLote('${g.lote}')">
+                  <div>
+                    <strong>${isOutras ? 'OUTRAS (Sem Lote)' : 'Lote: ' + g.lote}</strong>
+                    <span class="ghs-card-sub" style="margin-left:10px;">Validade: ${formatDateBR(g.validade)}</span>
+                  </div>
+                  <div class="lote-badges">
+                    <span class="lote-stat">Físico: ${formatDec(g.saldoFisico)}</span>
+                    <span class="lote-stat c-amber">SD4: ${formatDec(g.totalEmpenho)}</span>
+                    <span class="lote-stat c-violet">SC0: ${formatDec(g.totalReserva)}</span>
+                    <span class="lote-stat ${g.saldoDisponivel < 0 ? 'c-red' : 'c-blue'}">Disp: ${formatDec(g.saldoDisponivel)}</span>
+                  </div>
+                </div>
+                <div class="lote-body tbl-wrap ${col ? 'hidden' : ''}">
+                  <table class="ghs-table">
+                    <thead>
+                      <tr><th>Arm.</th><th>Data</th><th>Validade</th><th>OP</th><th>Documento</th><th>Origem</th><th>Tipo</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">SD4</th><th class="num">SC0</th><th class="num">Acumulado</th></tr>
+                    </thead>
+                    <tbody>
+                      ${g.itens.map(it => `
+                        <tr>
+                          <td><strong>${it.armazem}</strong></td>
+                          <td>${formatDateBR(it.data)}</td>
+                          <td>${formatDateBR(it.validade)}</td>
+                          <td class="op-code">${it.op || '—'}</td>
+                          <td class="mono">${it.documento}</td>
+                          <td>${it.origem}</td>
+                          <td><span class="pill ${it.tipo === 'ENTRADA' ? 'st-conc' : it.tipo === 'SAIDA' ? 'st-naoprog' : it.tipo === 'EMPENHO' ? 'st-cip' : 'st-cq'}">${it.tipo}</span></td>
+                          <td class="num c-green">${formatDec(it.entrada)}</td>
+                          <td class="num c-red">${formatDec(it.saida)}</td>
+                          <td class="num c-amber">${formatDec(it.empenho)}</td>
+                          <td class="num c-violet">${formatDec(it.reserva)}</td>
+                          <td class="num"><strong>${formatDec(it.saldoAcumulado)}</strong></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td colspan="7">Totais ${g.lote} (Físico: ${formatDec(g.saldoFisico)} | Disponível: ${formatDec(g.saldoDisponivel)} ${prod.um})</td>
+                        <td class="num c-green">${formatDec(g.totalEntrada)}</td>
+                        <td class="num c-red">${formatDec(g.totalSaida)}</td>
+                        <td class="num c-amber">${formatDec(g.totalEmpenho)}</td>
+                        <td class="num c-violet">${formatDec(g.totalReserva)}</td>
+                        <td class="num ${g.saldoDisponivel < 0 ? 'c-red' : 'c-blue'}">${formatDec(g.saldoDisponivel)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+    function setKardexFilter(f, v) { state[f] = v; if (f === 'kardexProduto') state.kardexCollapsedLotes = {}; renderAll(); }
+    function toggleKardexTipo(t) { state.kardexTipos[t] = !state.kardexTipos[t]; renderAll(); }
+    function toggleKardexLote(k) { state.kardexCollapsedLotes[k] = !state.kardexCollapsedLotes[k]; renderAll(); }
+    function toggleAllKardexLotes(c) { const d = getKardexComputedData(); if (d) d.lotes.forEach(g => state.kardexCollapsedLotes[g.lote] = c); renderAll(); }
+    function exportarKardexCSV() {
+      const d = getKardexComputedData();
+      if (!d || !d.lotes.length) return showToast('Nenhum dado para exportar.');
+      const f = v => Number(v || 0).toFixed(2).replace('.', ',');
+      const lines = ['Produto;Descricao;Lote;Armazem;Data;Validade;OP;Documento;Origem;Tipo;Entrada;Saida;SD4;SC0;Acumulado'];
+      d.lotes.forEach(g => g.itens.forEach(i => lines.push([d.prod.codigo, d.prod.descricao, g.lote, i.armazem, formatDateBR(i.data), formatDateBR(i.validade), i.op || '', i.documento, i.origem, i.tipo, f(i.entrada), f(i.saida), f(i.empenho), f(i.reserva), f(i.saldoAcumulado)].join(';'))));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `kardex_${d.prod.codigo.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+      a.click();
+      showToast('CSV exportado.');
+    }
+
+    function openDrawer(id) {
+      const op = state.ops.find(o => o.id === id);
+      if (!op) return;
+      document.getElementById('drawer-op-code').textContent = `${op.id} • ${op.lote}`;
+      document.getElementById('drawer-op-title').textContent = op.produto;
+      document.getElementById('drawer-body').innerHTML = renderOpAdminForm(op, 'drawer');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('op-drawer').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('op-drawer').classList.remove('open');
+    }
+    function openNewOpModal() { document.getElementById('new-op-modal').classList.add('open'); }
+    function closeNewOpModal() { document.getElementById('new-op-modal').classList.remove('open'); }
+    function handleCreateOp(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const r = fd.get('reator') || null;
+      const d = fd.get('dataProgramada') || '';
+      const op = {
+        id: `OP-${2601 + state.ops.length}`, produto: fd.get('produto'), lote: fd.get('lote'),
+        volume: Number(fd.get('volume')), reator: r, dataProgramada: d, vencimento: fd.get('vencimento'),
+        turno: fd.get('turno'), duracaoH: 5, cipH: 1, prioridade: fd.get('prioridade'),
+        status: r && d ? 'Programada' : 'Não Programada', operador: fd.get('operador'),
+        observacoes: fd.get('observacoes') || '', materiasPrimas: [{ nome: 'Matéria-Prima Base', qtd: '60%', ok: true }],
+        etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }]
+      };
+      state.ops.unshift(op); state.selectedOpId = op.id;
+      e.target.reset(); closeNewOpModal();
+      showToast(`${op.id} cadastrada.`);
+      renderAll();
+    }
+
+    function renderAll() {
+      renderTabs();
+      const c = document.getElementById('app-content');
+      if (state.activeTab === 'sala') c.innerHTML = renderSalaDeControle();
+      else if (state.activeTab === 'cockpit') c.innerHTML = renderCockpitERP();
+      else if (state.activeTab === 'gantt') c.innerHTML = renderGantt();
+      else if (state.activeTab === 'calendario') c.innerHTML = renderCalendarioCarteira();
+      else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
+      else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
+    }
+
+    function getProtheusEnv() {
+      return sessionStorage.getItem('pcp_reat_env') || 'homol';
+    }
+    function getProtheusToken() {
+      return sessionStorage.getItem('pcp_reat_token') || '';
+    }
+    function changeProtheusEnv(env) {
+      sessionStorage.setItem('pcp_reat_env', env);
+      sessionStorage.removeItem('pcp_reat_token');
+      updateAuthUI();
+      showToast(`Ambiente alterado para ${REST_ENVS[env].label}. Conecte novamente.`);
+    }
+    function updateAuthUI() {
+      const env = getProtheusEnv();
+      const token = getProtheusToken();
+      const user = sessionStorage.getItem('pcp_reat_user') || (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : '') || 'PCP';
+      const sel = document.getElementById('envSelect');
+      if (sel) sel.value = env;
+      document.getElementById('userLabelTop').textContent = user;
+      document.getElementById('avatarTop').textContent = user.substring(0, 2).toUpperCase();
+      const badge = document.getElementById('conn-badge');
+      const btn = document.getElementById('btnAuthProtheus');
+      if (token) {
+        badge.textContent = `PROTHEUS CONECTADO • ${env.toUpperCase()}`;
+        badge.style.background = '#ecfdf5';
+        badge.style.color = '#047857';
+        badge.style.borderColor = '#a7f3d0';
+        btn.textContent = 'Atualizar ERP';
+      } else {
+        badge.textContent = 'PROTÓTIPO ISOLADO • DADOS SIMULADOS';
+        badge.style.background = '#fffbeb';
+        badge.style.color = '#b45309';
+        badge.style.borderColor = '#fde68a';
+        btn.textContent = 'Conectar Protheus';
+      }
+    }
+    function handleAuthButton() {
+      if (getProtheusToken()) loadPainelProtheus();
+      else openAuthModal();
+    }
+    function openAuthModal() {
+      const env = getProtheusEnv();
+      document.getElementById('auth-env-label').textContent = `Ambiente: ${REST_ENVS[env].label} (sem consumir licença)`;
+      document.getElementById('auth-error').style.display = 'none';
+      const savedUser = sessionStorage.getItem('pcp_reat_user') || (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : '') || '';
+      if (savedUser) document.getElementById('auth-username').value = savedUser;
+      document.getElementById('auth-modal').classList.add('open');
+    }
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.remove('open');
+    }
+    function logoutProtheus() {
+      sessionStorage.removeItem('pcp_reat_token');
+      closeAuthModal();
+      updateAuthUI();
+      showToast('Modo simulado ativado.');
+    }
+    async function handleProtheusLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error');
+      const btn = document.getElementById('btnAuthSubmit');
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Autenticando...';
+      try {
+        const fd = new FormData(e.target);
+        const user = (fd.get('username') || '').toString().trim();
+        const pass = (fd.get('password') || '').toString();
+        const env = getProtheusEnv();
+        const url = `${REST_ENVS[env].base}/api/oauth2/v1/token?grant_type=password&username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
+        const resp = await fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' } });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.access_token) {
+          throw new Error(data.message || data.error_description || `HTTP ${resp.status}`);
+        }
+        sessionStorage.setItem('pcp_reat_token', data.access_token);
+        sessionStorage.setItem('pcp_reat_user', user);
+        document.getElementById('auth-password').value = '';
+        closeAuthModal();
+        updateAuthUI();
+        await loadPainelProtheus();
+      } catch (err) {
+        errBox.textContent = `Falha na autenticação: ${err.message}`;
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar e Carregar ERP';
+      }
+    }
+    function normalizeProtheusStatus(s) {
+      if (s === 'Nao Programada') return 'Não Programada';
+      if (s === 'Em Producao') return 'Em Produção';
+      if (s === 'Concluida') return 'Concluída';
+      return s || 'Não Programada';
+    }
+    function normalizeProtheusPrio(p) {
+      if (p === 'Media') return 'Média';
+      return p || 'Normal';
+    }
+    async function loadPainelProtheus() {
+      const token = getProtheusToken();
+      if (!token) return;
+      const env = getProtheusEnv();
+      try {
+        const resp = await fetch(`${REST_ENVS[env].base}/WSPCPREAT/painel`, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+        });
+        if (resp.status === 401) {
+          sessionStorage.removeItem('pcp_reat_token');
+          updateAuthUI();
+          openAuthModal();
+          showToast('Sessão expirada. Faça login novamente.');
+          return;
+        }
+        const data = await resp.json();
+        if (data.status !== 'OK') throw new Error(data.msg || 'Erro ao ler WSPCPREAT/painel');
+        if (Array.isArray(data.reatores) && data.reatores.length > 0) {
+          REACTORS = data.reatores.map(r => ({
+            id: r.id,
+            buffer: r.buffer || '',
+            capacity: Number(r.capacity || 3000),
+            type: r.descri || r.id,
+            status: 'Ativo'
+          }));
+        }
+        if (Array.isArray(data.ops)) {
+          state.ops = data.ops.map(o => ({
+            id: o.id,
+            produtoCod: o.produtoCod || '',
+            produto: o.produto || o.produtoCod || o.id,
+            lote: o.lote || '-',
+            volume: Number(o.volume || 0),
+            produzido: Number(o.produzido || 0),
+            armazem: o.armazem || '',
+            tipoOp: o.tipoOp || 'P',
+            reator: o.reator || null,
+            dataProgramada: o.dataProgramada || '',
+            vencimento: o.vencimento || TODAY,
+            turno: o.turno || '1º Turno',
+            duracaoH: Number(o.duracaoH || 4),
+            cipH: Number(o.cipH || 1),
+            prioridade: normalizeProtheusPrio(o.prioridade),
+            status: normalizeProtheusStatus(o.status),
+            operador: o.operador || 'Não definido',
+            observacoes: o.observacoes || '',
+            qtdReservas: Number(o.qtdReservas || 0),
+            qtdEmpenhos: Number(o.qtdEmpenhos || 0),
+            materiasPrimas: Array.isArray(o.materiasPrimas) ? o.materiasPrimas : [],
+            etapas: Array.isArray(o.etapas) ? o.etapas : []
+          }));
+          if (state.ops.length > 0 && !state.ops.some(o => o.id === state.selectedOpId)) {
+            state.selectedOpId = state.ops[0].id;
+          }
+        }
+        updateAuthUI();
+        renderAll();
+        showToast(`ERP carregado: ${state.ops.length} OPs e ${REACTORS.length} reatores.`);
+      } catch (err) {
+        showToast(`Erro ao consultar WSPCPREAT: ${err.message}`);
+      }
+    }
+    async function syncOpProtheus(op) {
+      const token = getProtheusToken();
+      if (!token) return;
+      const env = getProtheusEnv();
+      try {
+        const resp = await fetch(`${REST_ENVS[env].base}/WSPCPREAT/programar`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            op: op.id,
+            reator: op.reator || '',
+            dataProgramada: op.dataProgramada || '',
+            prioridade: op.prioridade || 'Normal',
+            observacoes: op.observacoes || ''
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.status !== 'OK') {
+          showToast(`Protheus não gravou ${op.id}: ${data.msg || resp.status}`);
+          return;
+        }
+        if (data.local) op.armazem = data.local;
+      } catch (err) {
+        showToast(`Falha ao gravar no Protheus: ${err.message}`);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAuthUI();
+      renderAll();
+      if (getProtheusToken()) loadPainelProtheus();
+    });
+  </script>
+</body>
+</html>
