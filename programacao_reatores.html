@@ -554,34 +554,6 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN OAUTH2 PROTHEUS -->
-  <div id="auth-modal" class="modal-wrap">
-    <div class="modal-card" style="max-width:420px;">
-      <div class="ghs-card-head">
-        <div>
-          <div class="ghs-card-title">Conectar ao Protheus (OAuth2)</div>
-          <div class="ghs-card-sub" id="auth-env-label">Autenticação REST sem consumir licença SmartClient</div>
-        </div>
-        <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeAuthModal()">Fechar</button>
-      </div>
-      <form onsubmit="handleProtheusLogin(event)" class="form-pad">
-        <div class="f-group">
-          <label>Usuário Protheus</label>
-          <input type="text" name="username" id="auth-username" required class="f-inp" placeholder="ex: rodrigo.amaral">
-        </div>
-        <div class="f-group">
-          <label>Senha</label>
-          <input type="password" name="password" id="auth-password" required class="f-inp" placeholder="Sua senha do Protheus">
-        </div>
-        <div id="auth-error" style="display:none; font-size:0.78rem; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:8px;"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:6px;">
-          <button type="button" class="btn-ghs btn-ghs-sm" onclick="logoutProtheus()">Usar Simulado</button>
-          <button type="submit" id="btnAuthSubmit" class="btn-ghs btn-ghs-primary">Entrar e Carregar ERP</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="toast-container" class="toast-box"></div>
 
   <script>
@@ -1535,55 +1507,6 @@
       document.getElementById('userLabelTop').textContent = user;
       document.getElementById('avatarTop').textContent = user.substring(0, 2).toUpperCase();
     }
-    function openAuthModal() {
-      const env = getProtheusEnv();
-      document.getElementById('auth-env-label').textContent = `Ambiente: ${REST_ENVS[env].label} (sem consumir licença)`;
-      document.getElementById('auth-error').style.display = 'none';
-      const savedUser = sessionStorage.getItem('pcp_reat_user') || (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : '') || '';
-      if (savedUser) document.getElementById('auth-username').value = savedUser;
-      document.getElementById('auth-modal').classList.add('open');
-    }
-    function closeAuthModal() {
-      document.getElementById('auth-modal').classList.remove('open');
-    }
-    function logoutProtheus() {
-      sessionStorage.removeItem('pcp_reat_token');
-      sessionStorage.removeItem('pcp_auth');
-      closeAuthModal();
-      setConnBadge('MODO SIMULADO', null);
-    }
-    async function handleProtheusLogin(e) {
-      e.preventDefault();
-      const errBox = document.getElementById('auth-error');
-      const btn = document.getElementById('btnAuthSubmit');
-      errBox.style.display = 'none';
-      btn.disabled = true;
-      btn.textContent = 'Autenticando...';
-      try {
-        const fd = new FormData(e.target);
-        const user = (fd.get('username') || '').toString().trim();
-        const pass = (fd.get('password') || '').toString();
-        const env = getProtheusEnv();
-        const url = `${REST_ENVS[env].base}/api/oauth2/v1/token?grant_type=password&username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}`;
-        const resp = await fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' } });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok || !data.access_token) {
-          throw new Error(data.message || data.error_description || `HTTP ${resp.status}`);
-        }
-        sessionStorage.setItem('pcp_reat_token', data.access_token);
-        sessionStorage.setItem('pcp_reat_user', user);
-        document.getElementById('auth-password').value = '';
-        closeAuthModal();
-        updateAuthUI();
-        await loadPainelProtheus();
-      } catch (err) {
-        errBox.textContent = `Falha na autenticação: ${err.message}`;
-        errBox.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Entrar e Carregar ERP';
-      }
-    }
     function normalizeProtheusStatus(s) {
       if (s === 'Nao Programada') return 'Não Programada';
       if (s === 'Em Producao') return 'Em Produção';
@@ -1652,8 +1575,7 @@
       }
       const auth = getAuthHeaderReat();
       if (!auth) {
-        setConnBadge('AGUARDANDO LOGIN', null);
-        openAuthModal();
+        setConnBadge('ABRA PELO PROTHEUS (U_PCPREAT)', null);
         return;
       }
       setConnBadge('CONECTANDO PRODUÇÃO...', null);
@@ -1662,11 +1584,8 @@
           headers: { 'Authorization': auth, 'Accept': 'application/json' }
         });
         if (resp.status === 401) {
-          sessionStorage.removeItem('pcp_reat_token');
-          sessionStorage.removeItem('pcp_auth');
-          setConnBadge('NÃO AUTENTICADO', false);
-          openAuthModal();
-          showToast('Sessão expirada. Informe usuário e senha do Protheus.');
+          setConnBadge('SESSÃO NÃO AUTENTICADA', false);
+          showToast('Abra pela rotina U_PCPREAT dentro do Protheus.');
           return;
         }
         const data = await resp.json();
