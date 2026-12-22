@@ -668,7 +668,7 @@
       kardexProdData: null,
       kardexLoading: false,
       kardexArmazem: 'TODOS',
-      kardexDtIni: '2026-12-01',
+      kardexDtIni: '2026-10-28',
       kardexDtFim: '2026-12-31',
       kardexTipos: { ENTRADA: true, SAIDA: true, EMPENHO: true, RESERVA: true },
       kardexExpandedLotes: {},
@@ -1297,9 +1297,15 @@
         !!state.kardexTipos[m.tipo]
       );
       const map = new Map();
+      const salIniMap = prod.saldosIniciais || {};
+      Object.keys(salIniMap).forEach(k => {
+        if (Number(salIniMap[k] || 0) !== 0) {
+          map.set(k, { lote: k, validade: '', saldoInicial: Number(salIniMap[k] || 0), itens: [] });
+        }
+      });
       filtered.forEach(m => {
         const key = (m.lote && String(m.lote).trim() !== '') ? String(m.lote).trim() : 'OUTRAS';
-        if (!map.has(key)) map.set(key, { lote: key, validade: m.validade || '', saldoInicial: state.kardexArmazem === 'TODOS' ? Number(prod.saldosIniciais[key] || 0) : 0, itens: [] });
+        if (!map.has(key)) map.set(key, { lote: key, validade: m.validade || '', saldoInicial: Number(salIniMap[key] || 0), itens: [] });
         const g = map.get(key);
         if (!g.validade && m.validade) g.validade = m.validade;
         g.itens.push(m);
@@ -1307,6 +1313,11 @@
       const lotes = Array.from(map.values()).sort((a, b) => a.lote === 'OUTRAS' ? 1 : b.lote === 'OUTRAS' ? -1 : a.lote.localeCompare(b.lote));
       let tIni = 0, tEnt = 0, tSai = 0, tEmp = 0, tRes = 0;
       lotes.forEach(g => {
+        g.itens.sort((a, b) =>
+          String(a.data || '9999-99-99').localeCompare(String(b.data || '9999-99-99')) ||
+          Number(a.ordem || 0) - Number(b.ordem || 0) ||
+          Number(a.seq || 0) - Number(b.seq || 0)
+        );
         let sEnt = 0, sSai = 0, sEmp = 0, sRes = 0, ac = g.saldoInicial;
         g.itens = g.itens.map(it => {
           sEnt += it.entrada; sSai += it.saida; sEmp += it.empenho; sRes += it.reserva;
@@ -1352,8 +1363,8 @@
                   ${['TODOS', '01', '02', '03', '04', '10', '81', '82', '83', '84', '98'].map(a => `<option value="${a}" ${state.kardexArmazem === a ? 'selected' : ''}>${a === 'TODOS' ? 'Todos' : 'Armazém ' + a}</option>`).join('')}
                 </select>
               </div>
-              <div class="f-group"><label>Data Inicial</label><input type="date" class="f-inp" value="${state.kardexDtIni}" onchange="setKardexFilter('kardexDtIni', this.value)"></div>
-              <div class="f-group"><label>Data Final</label><input type="date" class="f-inp" value="${state.kardexDtFim}" onchange="setKardexFilter('kardexDtFim', this.value)"></div>
+              <div class="f-group"><label>Data Inicial</label><input type="date" class="f-inp" min="2026-10-28" value="${state.kardexDtIni}" onchange="setKardexFilter('kardexDtIni', this.value)"></div>
+              <div class="f-group"><label>Data Final</label><input type="date" class="f-inp" min="2026-10-28" value="${state.kardexDtFim}" onchange="setKardexFilter('kardexDtFim', this.value)"></div>
               <button type="button" class="btn-ghs btn-ghs-primary" style="height:36px;" onclick="consultarKardex()">Consultar</button>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
@@ -1406,6 +1417,7 @@
                     <span class="ghs-card-sub" style="margin-left:10px;">Validade: ${formatDateBR(g.validade)}</span>
                   </div>
                   <div class="lote-badges">
+                    <span class="lote-stat">Ini: ${formatDec(g.saldoInicial)}</span>
                     <span class="lote-stat">Físico: ${formatDec(g.saldoFisico)}</span>
                     <span class="lote-stat c-amber">SD4: ${formatDec(g.totalEmpenho)}</span>
                     <span class="lote-stat c-violet">SC0: ${formatDec(g.totalReserva)}</span>
@@ -1566,7 +1578,14 @@
       state.kardexExpandedLotes = {};
       renderAll();
     }
-    function setKardexFilter(f, v) { state[f] = v; if (state.kardexProduto) consultarKardex(); else renderAll(); }
+    function setKardexFilter(f, v) {
+      if ((f === 'kardexDtIni' || f === 'kardexDtFim') && v && v < '2026-10-28') {
+        v = '2026-10-28';
+        showToast('Data mínima de corte do Kardex é 28/10/2026.');
+      }
+      state[f] = v;
+      if (state.kardexProduto) consultarKardex(); else renderAll();
+    }
     function toggleKardexTipo(t) { state.kardexTipos[t] = !state.kardexTipos[t]; renderAll(); }
     function toggleKardexLote(k) { state.kardexExpandedLotes[k] = !state.kardexExpandedLotes[k]; renderAll(); }
     function toggleAllKardexLotes(exp) { const d = getKardexComputedData(); if (d) d.lotes.forEach(g => state.kardexExpandedLotes[g.lote] = exp); renderAll(); }
