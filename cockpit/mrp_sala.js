@@ -15,32 +15,14 @@ function getReactorProdMetrics(reactorId) {
   const cap = r ? Number(r.capacity || 0) : 0;
   const ops = state.ops.filter(o => o.reator === reactorId && (o.status === 'Em Produção' || o.status === 'Em CQ'));
   const fila = state.ops.filter(o => o.reator === reactorId && (o.status === 'Prevista' || o.status === 'Programada'));
-  let volOp = 0;
-  let volExcedenteBatelada = 0;
-  let bateladasExtra = 0;
-  ops.forEach(o => {
+  const volOp = ops.reduce((a, o) => {
     const saldo = Math.max(0, Number(o.volume || 0) - Number(o.produzido || 0)) || Number(o.volume || 0);
-    if (cap > 0 && saldo > cap) {
-      volOp += cap;
-      const exc = saldo - cap;
-      volExcedenteBatelada += exc;
-      bateladasExtra += Math.ceil(exc / cap);
-    } else {
-      volOp += saldo;
-    }
-  });
-  const volFila = fila.reduce((a, o) => a + Number(o.volume || 0), 0) + volExcedenteBatelada;
+    return a + saldo;
+  }, 0);
+  const volFila = fila.reduce((a, o) => a + Number(o.volume || 0), 0);
+  const batOp = (cap > 0 && volOp > 0) ? Math.ceil(volOp / cap) : 0;
   const occ = cap > 0 ? Math.min(100, Math.round((volOp / cap) * 100)) : 0;
-  return {
-    cap,
-    ops,
-    count: ops.length,
-    volOp,
-    fila,
-    filaCount: fila.length + (bateladasExtra > 0 ? bateladasExtra : 0),
-    volFila,
-    occ
-  };
+  return { cap, ops, count: ops.length, volOp, batOp, fila, filaCount: fila.length, volFila, occ };
 }
 
 function renderSalaDeControle() {
@@ -95,7 +77,7 @@ function renderSalaDeControle() {
                   </div>
                 </div>
                 <div class="reat-card-foot" style="white-space:normal; line-height:1.45;">
-                  <div><strong>Operando:</strong> ${m.count} OP(s) - ${formatDec(m.volOp)} KG</div>
+                  <div><strong>Operando:</strong> ${m.count} OP(s) - ${formatDec(m.volOp)} KG${m.batOp > 1 ? ` • <strong style="color:#dc2626;">${m.batOp} bateladas</strong>` : m.batOp === 1 ? ' • 1 batelada' : ''}</div>
                   <div style="color:#64748b;"><strong>Em Fila:</strong> ${m.filaCount} OP(s) - ${formatDec(m.volFila)} KG</div>
                 </div>
               </button>
