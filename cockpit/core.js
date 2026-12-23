@@ -11,13 +11,13 @@ let REACTORS = [
   { id: 'R-01', buffer: '81', capacity: 5000, type: 'Inox 316L • Resinas', status: 'Em Operação' },
   { id: 'R-02', buffer: '82', capacity: 5000, type: 'Inox 316L • Emulsões', status: 'Em CQ' },
   { id: 'R-03', buffer: '83', capacity: 3000, type: 'Aço Carbono • Solventes', status: 'Programado' },
-  { id: 'R-04', buffer: '84', capacity: 3000, type: 'Inox 316L • Polímeros', status: 'Em CIP' },
+  { id: 'R-04', buffer: '84', capacity: 3000, type: 'Inox 316L • Polímeros', status: 'Em Limpeza' },
   { id: 'R-05', buffer: '85', capacity: 2000, type: 'Vitrificado • Tensoativos', status: 'Disponível' },
   { id: 'R-06', buffer: '86', capacity: 1500, type: 'Alta Viscosidade • Aditivos', status: 'Programado' }
 ];
 
 const OPERATORS = ['Carlos Silva', 'Fernanda Costa', 'Marcos Oliveira', 'Rafael Mendes', 'Juliana Rocha', 'André Santos'];
-const STATUS_LIST = ['Não Programada', 'Programada', 'Em Produção', 'Em CQ', 'Pausada / CIP', 'Concluída'];
+const STATUS_LIST = ['Não Programada', 'Programada', 'Em Produção', 'Em CQ', 'Pausada / Limpeza', 'Concluída'];
 const PRIORITY_LIST = ['Alta', 'Média', 'Normal'];
 
 const KARDEX_DB = {
@@ -102,7 +102,7 @@ const state = {
     { id: 'OP-2601', produto: 'Resina Alquídica Média 65%', lote: 'LT-2612-01', volume: 4500, reator: 'R-01', dataProgramada: '2026-12-22', vencimento: '2026-12-23', turno: '1º Turno', duracaoH: 6, cipH: 1.5, prioridade: 'Alta', status: 'Em Produção', operador: 'Carlos Silva', observacoes: 'Controle rigoroso de acidez a cada 90 min.', materiasPrimas: [{ nome: 'Anidrido Ftálico', qtd: '1.200 kg', ok: true }, { nome: 'Óleo de Soja', qtd: '2.100 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Em Andamento' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
     { id: 'OP-2602', produto: 'Emulsão Acrílica Estirenada', lote: 'LT-2612-02', volume: 4600, reator: 'R-02', dataProgramada: '2026-12-22', vencimento: '2026-12-22', turno: '1º Turno', duracaoH: 5, cipH: 1, prioridade: 'Alta', status: 'Em CQ', operador: 'Fernanda Costa', observacoes: 'Aguardando viscosidade Brookfield.', materiasPrimas: [{ nome: 'Acrilato Butila', qtd: '2.000 kg', ok: true }, { nome: 'Estireno', qtd: '1.500 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Concluída' }, { nome: 'Ajuste CQ', status: 'Em Andamento' }, { nome: 'Envase', status: 'Pendente' }] },
     { id: 'OP-2603', produto: 'Solvente Desengraxante Industrial', lote: 'LT-2612-03', volume: 2800, reator: 'R-03', dataProgramada: '2026-12-22', vencimento: '2026-12-24', turno: '2º Turno', duracaoH: 4, cipH: 1, prioridade: 'Média', status: 'Programada', operador: 'Marcos Oliveira', observacoes: 'Verificar aterramento.', materiasPrimas: [{ nome: 'Aguarrás', qtd: '1.600 L', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2604', produto: 'Polímero Aniônico Dispersante', lote: 'LT-2612-04', volume: 2700, reator: 'R-04', dataProgramada: '2026-12-22', vencimento: '2026-12-25', turno: '1º Turno', duracaoH: 7, cipH: 2, prioridade: 'Alta', status: 'Pausada / CIP', operador: 'Rafael Mendes', observacoes: 'CIP alcalino em andamento.', materiasPrimas: [{ nome: 'Lauril Éter Sulfato 27%', qtd: '900 kg', ok: false }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
+    { id: 'OP-2604', produto: 'Polímero Aniônico Dispersante', lote: 'LT-2612-04', volume: 2700, reator: 'R-04', dataProgramada: '2026-12-22', vencimento: '2026-12-25', turno: '1º Turno', duracaoH: 7, cipH: 2, prioridade: 'Alta', status: 'Pausada / Limpeza', operador: 'Rafael Mendes', observacoes: 'Limpeza alcalina em andamento.', materiasPrimas: [{ nome: 'Lauril Éter Sulfato 27%', qtd: '900 kg', ok: false }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
     { id: 'OP-2605', produto: 'Tensoativo Base Sulfonado', lote: 'LT-2612-05', volume: 1900, reator: 'R-05', dataProgramada: '2026-12-21', vencimento: '2026-12-22', turno: '1º Turno', duracaoH: 5, cipH: 1.5, prioridade: 'Média', status: 'Concluída', operador: 'Juliana Rocha', observacoes: 'Liberado em IBCs.', materiasPrimas: [{ nome: 'Ácido Sulfônico 96%', qtd: '1.100 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Concluída' }, { nome: 'Ajuste CQ', status: 'Concluída' }, { nome: 'Envase', status: 'Concluída' }] },
     { id: 'OP-2606', produto: 'Aditivo Antiespumante Siliconado', lote: 'LT-2612-06', volume: 1400, reator: null, dataProgramada: '', vencimento: '2026-12-21', turno: '1º Turno', duracaoH: 4, cipH: 1, prioridade: 'Alta', status: 'Não Programada', operador: 'Carlos Silva', observacoes: 'Pedido em atraso.', materiasPrimas: [{ nome: 'Fluido Silicone', qtd: '800 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
     { id: 'OP-2607', produto: 'Resina Epóxi Modificada', lote: 'LT-2612-07', volume: 1350, reator: null, dataProgramada: '', vencimento: '2026-12-22', turno: '2º Turno', duracaoH: 6, cipH: 2, prioridade: 'Alta', status: 'Não Programada', operador: 'André Santos', observacoes: 'Preferência R-06.', materiasPrimas: [{ nome: 'Glicerina Bidestilada', qtd: '400 kg', ok: false }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
@@ -124,11 +124,11 @@ function statusClass(s) {
   return {
     'Não Programada': 'st-naoprog', 'Programada': 'st-prog',
     'Em Produção': 'st-prod', 'Em CQ': 'st-cq',
-    'Pausada / CIP': 'st-cip', 'Concluída': 'st-conc'
+    'Pausada / Limpeza': 'st-cip', 'Concluída': 'st-conc'
   }[s] || 'st-prog';
 }
 function ganttBarClass(s) {
-  return { 'Em Produção': 'bg-prod', 'Programada': 'bg-prog', 'Em CQ': 'bg-cq', 'Pausada / CIP': 'bg-cip', 'Concluída': 'bg-conc' }[s] || 'bg-prog';
+  return { 'Em Produção': 'bg-prod', 'Programada': 'bg-prog', 'Em CQ': 'bg-cq', 'Pausada / Limpeza': 'bg-cip', 'Concluída': 'bg-conc' }[s] || 'bg-prog';
 }
 function prioClass(p) {
   return p === 'Alta' ? 'pr-alta' : p === 'Média' ? 'pr-media' : 'pr-normal';

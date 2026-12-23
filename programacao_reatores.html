@@ -712,6 +712,20 @@
         <div class="po-subitem" data-tab="fiscal" onclick="setActiveTab('fiscal')">Cobertura Fiscal <span id="menu-badge-fiscal" class="tab-badge" style="margin-left:6px; display:none;">0</span></div>
         <div class="po-subitem" data-tab="kardex" onclick="setActiveTab('kardex')">Kardex por Lote</div>
       </div>
+      <div id="menu-grp-almox" class="po-item" data-label="almoxarifado" onclick="togglePoGroup('grp-almox')" title="Almoxarifado">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>
+        <span class="po-item-lbl-col">Almox.</span>
+        <span class="po-item-lbl-exp">Almoxarifado</span>
+        <span class="po-chev" id="chev-grp-almox">▸</span>
+      </div>
+      <div id="grp-almox" class="po-submenu"></div>
+      <div id="menu-grp-manut" class="po-item" data-label="manutencao" onclick="togglePoGroup('grp-manut')" title="Manutenção">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span class="po-item-lbl-col">Manut.</span>
+        <span class="po-item-lbl-exp">Manutenção</span>
+        <span class="po-chev" id="chev-grp-manut">▸</span>
+      </div>
+      <div id="grp-manut" class="po-submenu"></div>
     </nav>
     <button type="button" class="po-footer-btn" onclick="togglePoSidebar()" title="Expandir / Recolher menu">
       <svg id="po-toggle-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -826,7 +840,7 @@
           </div>
           <div class="f-group" style="grid-column: span 2;">
             <label>Observações de Processo</label>
-            <textarea name="observacoes" rows="2" class="f-txt" placeholder="Instruções de agitação, temperatura ou CIP..."></textarea>
+            <textarea name="observacoes" rows="2" class="f-txt" placeholder="Instruções de agitação, temperatura ou limpeza..."></textarea>
           </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
@@ -861,11 +875,11 @@
 
   <div id="toast-container" class="toast-box"></div>
 
-  <script src="cockpit/core.js?v=20261222_17"></script>
-  <script src="cockpit/inicio.js?v=20261222_17"></script>
-  <script src="cockpit/mrp_sala.js?v=20261222_18"></script>
-  <script src="cockpit/mrp_grade.js?v=20261222_17"></script>
-  <script src="cockpit/mrp_gantt.js?v=20261222_17"></script>
+  <script src="cockpit/core.js?v=20261222_21"></script>
+  <script src="cockpit/inicio.js?v=20261222_21"></script>
+  <script src="cockpit/mrp_sala.js?v=20261222_21"></script>
+  <script src="cockpit/mrp_grade.js?v=20261222_21"></script>
+  <script src="cockpit/mrp_gantt.js?v=20261222_21"></script>
   <script src="cockpit/mrp_calendario.js?v=20261222_17"></script>
   <script src="cockpit/log_fiscal.js?v=20261222_17"></script>
   <script src="cockpit/log_kardex.js?v=20261222_17"></script>

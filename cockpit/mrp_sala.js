@@ -55,17 +55,18 @@ function renderSalaDeControle() {
           const m = getReactorMetrics(r.id);
           const opsReat = state.ops.filter(o => o.reator === r.id && o.status !== 'Concluída');
           const topOp = opsReat.find(o => o.status === 'Em Produção' || o.status === 'Em CQ') || opsReat[0] || null;
-          const isCip = (topOp && topOp.status === 'Pausada / CIP') || String(r.status || '').toUpperCase().includes('CIP');
+          const isCip = (topOp && (topOp.status === 'Pausada / Limpeza' || topOp.status === 'Pausada / CIP')) || String(r.status || '').toUpperCase().includes('LIMPEZA') || String(r.status || '').toUpperCase().includes('CIP');
           const isLivre = opsReat.length === 0;
-          const stLabel = isCip ? 'CIP / Limpeza' : isLivre ? 'Livre' : 'Operando';
+          const stLabel = isCip ? 'Limpeza' : isLivre ? 'Livre' : 'Operando';
           const stClass = isCip ? 'st-cip' : isLivre ? 'pr-normal' : 'st-conc';
-          const tankColor = isCip ? '#f97316' : '#4f46e5';
-          const pctFill = isLivre ? 12 : Math.max(20, m.occ);
+          const tankColor = isCip ? '#f97316' : isLivre ? '#cbd5e1' : m.occ >= 95 ? '#ef4444' : m.occ >= 80 ? '#f59e0b' : '#10b981';
+          const pctColor = isCip ? '#ea580c' : isLivre ? '#64748b' : m.occ >= 95 ? '#dc2626' : m.occ >= 80 ? '#d97706' : '#059669';
+          const pctFill = isLivre ? 8 : Math.max(20, m.occ);
           return `
             <button type="button" class="reat-card ${state.salaReactorFilter === r.id ? 'active' : ''}" onclick="setSalaReactorFilter('${state.salaReactorFilter === r.id ? 'ALL' : r.id}')">
               <div class="reat-card-top">
                 <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
-                  <div class="reat-tank" title="Ocupação: ${m.occ}%">
+                  <div class="reat-tank" style="border-color:${isLivre ? '#cbd5e1' : tankColor};" title="Ocupação: ${m.occ}%">
                     <div class="reat-tank-fill" style="height:${pctFill}%; background:${tankColor};"></div>
                   </div>
                   <div style="min-width:0; flex:1;">
@@ -75,7 +76,7 @@ function renderSalaDeControle() {
                   </div>
                 </div>
                 <div style="text-align:right; flex-shrink:0;">
-                  <div style="font-size:0.98rem; font-weight:800; color:#4338ca;">${m.occ}%</div>
+                  <div style="font-size:0.98rem; font-weight:800; color:${pctColor};">${m.occ}%</div>
                   <div class="kpi-sub">${m.count} OP(s)</div>
                 </div>
               </div>

@@ -8,7 +8,7 @@ function renderCockpitERP() {
     { k: 'Programada', l: 'Programadas', v: cnt('Programada'), c: 'c-blue' },
     { k: 'Em Produção', l: 'Em Produção', v: cnt('Em Produção'), c: 'c-indigo' },
     { k: 'Em CQ', l: 'Em CQ', v: cnt('Em CQ'), c: 'c-violet' },
-    { k: 'Pausada / CIP', l: 'Pausadas / CIP', v: cnt('Pausada / CIP'), c: 'c-amber' },
+    { k: 'Pausada / Limpeza', l: 'Pausadas / Limpeza', v: cnt('Pausada / Limpeza'), c: 'c-amber' },
     { k: 'Concluída', l: 'Concluídas', v: cnt('Concluída'), c: 'c-green' }
   ];
   const q = state.cockpitSearch.trim().toLowerCase();
@@ -73,9 +73,9 @@ function renderCockpitERP() {
                     <td colspan="9" style="padding:14px 20px;">
                       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
                         <div class="ghs-card" style="padding:10px 12px;">
-                          <div class="sec-label">Execução &amp; CIP</div>
+                          <div class="sec-label">Execução &amp; Limpeza</div>
                           <div style="font-size:0.78rem; margin-top:6px;">Operador: <strong>${op.operador}</strong> | ${op.turno}</div>
-                          <div style="font-size:0.78rem;">Duração: <strong>${op.duracaoH}h</strong> | CIP: <strong>${op.cipH}h</strong></div>
+                          <div style="font-size:0.78rem;">Duração: <strong>${op.duracaoH}h</strong> | Limpeza: <strong>${op.cipH}h</strong></div>
                           <div style="font-size:0.74rem; color:#64748b; margin-top:4px;">${op.observacoes || ''}</div>
                         </div>
                         <div class="ghs-card" style="padding:10px 12px;">
