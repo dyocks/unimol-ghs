@@ -873,12 +873,32 @@
     </div>
   </div>
 
+  <!-- MODAL AÇÕES DA GRADE ERP (SEM AÇÃO BACKEND POR ENQUANTO) -->
+  <div id="grade-action-modal" class="modal-wrap">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="ghs-card-head">
+        <div>
+          <div id="grade-action-title" class="ghs-card-title">Ação da OP</div>
+          <div id="grade-action-sub" class="ghs-card-sub"></div>
+        </div>
+        <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeGradeActionModal()">Fechar</button>
+      </div>
+      <form onsubmit="submitGradeActionPlaceholder(event)" class="form-pad">
+        <div id="grade-action-body"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <button type="button" class="btn-ghs" onclick="closeGradeActionModal()">Cancelar</button>
+          <button type="submit" class="btn-ghs btn-ghs-primary">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast-container" class="toast-box"></div>
 
-  <script src="cockpit/core.js?v=20261222_23"></script>
-  <script src="cockpit/inicio.js?v=20261222_23"></script>
-  <script src="cockpit/mrp_sala.js?v=20261222_23"></script>
-  <script src="cockpit/mrp_grade.js?v=20261222_23"></script>
+  <script src="cockpit/core.js?v=20261223_5"></script>
+  <script src="cockpit/inicio.js?v=20261223_5"></script>
+  <script src="cockpit/mrp_sala.js?v=20261223_5"></script>
+  <script src="cockpit/mrp_grade.js?v=20261223_4"></script>
   <script src="cockpit/mrp_gantt.js?v=20261222_23"></script>
   <script src="cockpit/mrp_calendario.js?v=20261222_23"></script>
   <script src="cockpit/log_fiscal.js?v=20261222_23"></script>

@@ -147,21 +147,19 @@ function renderOpAdminForm(op, ctx) {
       ${op.status === 'Prevista' ? '<div class="notice-warn">OP <strong>Prevista</strong>: ao definir <strong>Reator</strong> e <strong>Data Programada</strong>, a programação é gravada na OP.</div>' : ''}
       <div class="form-grid-2">
         <div class="f-group">
-          <label>Reator</label>
-          <select name="reator" class="f-sel">
-            <option value="">-- Não definido --</option>
-            ${REACTORS.map(r => `<option value="${r.id}" ${op.reator === r.id ? 'selected' : ''}>${r.id} (Buf ${r.buffer})</option>`).join('')}
-          </select>
+          <label>Reator (Informativo)</label>
+          <input type="text" readonly value="${op.reator ? op.reator + (op.armazem ? ' (Buf ' + op.armazem + ')' : '') : 'Não definido'}" class="f-inp" style="background:#f8fafc; color:#475569;">
         </div>
         <div class="f-group">
-          <label>Data Programada</label>
-          <input type="date" name="dataProgramada" value="${op.dataProgramada || ''}" class="f-inp">
+          <label>Data Programada (Informativo)</label>
+          <input type="text" readonly value="${formatDateBR(op.dataProgramada)}" class="f-inp" style="background:#f8fafc; color:#475569;">
         </div>
         <div class="f-group">
           <label>Turno</label>
           <select name="turno" class="f-sel">
             <option value="1º Turno" ${op.turno === '1º Turno' ? 'selected' : ''}>1º Turno</option>
             <option value="2º Turno" ${op.turno === '2º Turno' ? 'selected' : ''}>2º Turno</option>
+            <option value="3º Turno" ${op.turno === '3º Turno' ? 'selected' : ''}>3º Turno</option>
           </select>
         </div>
         <div class="f-group">
@@ -171,9 +169,10 @@ function renderOpAdminForm(op, ctx) {
           </select>
         </div>
         <div class="f-group">
-          <label>Status</label>
-          <select name="status" class="f-sel">
-            ${STATUS_LIST.map(s => `<option value="${s}" ${op.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          <label>Status (Prevista / Firme)</label>
+          <select name="tipoOp" class="f-sel">
+            <option value="P" ${op.tipoOp === 'P' ? 'selected' : ''}>Prevista</option>
+            <option value="F" ${op.tipoOp !== 'P' ? 'selected' : ''}>Firme</option>
           </select>
         </div>
         <div class="f-group">
@@ -205,12 +204,11 @@ async function handleSaveOp(e, id, ctx) {
   const op = state.ops.find(o => o.id === id);
   if (!op) return;
   const fd = new FormData(e.target);
-  const r = fd.get('reator') || null;
-  const d = fd.get('dataProgramada') || '';
-  let st = fd.get('status');
-  if (op.status === 'Prevista' && st === 'Prevista' && r && d && op.tipoOp === 'F') st = 'Programada';
-  op.reator = r; op.dataProgramada = d; op.turno = fd.get('turno');
-  op.prioridade = fd.get('prioridade'); op.status = st;
+  const tp = fd.get('tipoOp') || op.tipoOp || 'P';
+  op.turno = fd.get('turno');
+  op.prioridade = fd.get('prioridade');
+  op.tipoOp = tp;
+  op.status = tp === 'P' ? 'Prevista' : 'Firme';
   op.operador = fd.get('operador'); op.observacoes = fd.get('observacoes');
   if (ctx === 'drawer') closeDrawer();
   await syncOpProtheus(op);

@@ -8,7 +8,6 @@ function renderCockpitERP() {
     { k: 'Programada', l: 'Programadas', v: cnt('Programada'), c: 'c-blue' },
     { k: 'Em Produção', l: 'Em Produção', v: cnt('Em Produção'), c: 'c-indigo' },
     { k: 'Em CQ', l: 'Em CQ', v: cnt('Em CQ'), c: 'c-violet' },
-    { k: 'Pausada / Limpeza', l: 'Pausadas / Limpeza', v: cnt('Pausada / Limpeza'), c: 'c-amber' },
     { k: 'Concluída', l: 'Concluídas', v: cnt('Concluída'), c: 'c-green' }
   ];
   const q = state.cockpitSearch.trim().toLowerCase();
@@ -18,7 +17,7 @@ function renderCockpitERP() {
   );
 
   return `
-    <div class="kpi-grid-7">
+    <div class="kpi-grid-6">
       ${cards.map(c => `
         <button class="kpi-btn ${state.cockpitStatusFilter === c.k ? 'active' : ''}" onclick="setCockpitStatusFilter('${c.k}')">
           <span class="kpi-lbl">${c.l}</span>
@@ -30,70 +29,40 @@ function renderCockpitERP() {
     <div class="ghs-card">
       <div class="ghs-card-head">
         <input type="text" class="f-inp" style="max-width:340px;" value="${state.cockpitSearch}" oninput="setCockpitSearch(this.value)" placeholder="Buscar por OP, produto, lote ou reator...">
-        <span class="ghs-card-sub">Exibindo ${list.length} de ${state.ops.length} OPs • Edição inline ativa</span>
+        <span class="ghs-card-sub">Exibindo ${list.length} de ${state.ops.length} OPs</span>
       </div>
       <div class="tbl-wrap">
         <table class="ghs-table">
           <thead>
             <tr>
-              <th></th><th>OP / Lote</th><th>Produto</th><th class="num">Volume</th>
-              <th>Vencimento</th><th>Reator</th><th>Data Prog.</th><th>Prioridade</th><th>Status</th>
+              <th>OP / Lote</th><th>Produto</th><th class="num">Volume</th>
+              <th>Vencimento</th><th>Reator</th><th>Data Prog.</th><th>Prioridade</th><th>Status</th><th>Ações</th>
             </tr>
           </thead>
           <tbody>
-            ${list.map(op => {
-              const exp = !!state.expandedOpIds[op.id];
-              return `
+            ${list.map(op => `
                 <tr>
-                  <td><button class="btn-ghs btn-ghs-sm" onclick="toggleExpandOp('${op.id}')">${exp ? '▾' : '▸'}</button></td>
                   <td><div class="op-code">${op.id}</div><div class="ghs-card-sub">${op.lote}</div></td>
                   <td><strong>${op.produto}</strong></td>
                   <td class="num">${formatNumber(op.volume)} kg/L</td>
                   <td>${getDueBadge(op.vencimento)}</td>
+                  <td><strong>${op.reator || '—'}</strong></td>
+                  <td>${formatDateBR(op.dataProgramada)}</td>
+                  <td><span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span></td>
+                  <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
                   <td>
-                    <select class="f-sel" style="padding:4px 8px; font-size:0.78rem;" onchange="inlineUpdateOp('${op.id}','reator',this.value)">
-                      <option value="">--</option>
-                      ${REACTORS.map(r => `<option value="${r.id}" ${op.reator === r.id ? 'selected' : ''}>${r.id}</option>`).join('')}
-                    </select>
-                  </td>
-                  <td><input type="date" class="f-inp" style="padding:4px 8px; font-size:0.78rem;" value="${op.dataProgramada || ''}" onchange="inlineUpdateOp('${op.id}','dataProgramada',this.value)"></td>
-                  <td>
-                    <select class="f-sel" style="padding:4px 8px; font-size:0.78rem;" onchange="inlineUpdateOp('${op.id}','prioridade',this.value)">
-                      ${PRIORITY_LIST.map(p => `<option value="${p}" ${op.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}
-                    </select>
-                  </td>
-                  <td>
-                    <select class="f-sel" style="padding:4px 8px; font-size:0.78rem;" onchange="inlineUpdateOp('${op.id}','status',this.value)">
-                      ${STATUS_LIST.map(s => `<option value="${s}" ${op.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                    </select>
+                    ${op.status === 'Prevista' ? `
+                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn-ghs btn-ghs-sm" onclick="openGradeActionModal('data','${op.id}')">Alterar Data Prevista</button>
+                        <button type="button" class="btn-ghs btn-ghs-sm" onclick="openGradeActionModal('prioridade','${op.id}')">Alterar Prioridade</button>
+                        <button type="button" class="btn-ghs btn-ghs-sm" onclick="openGradeActionModal('status','${op.id}')">Alterar Status</button>
+                      </div>
+                    ` : op.status === 'Programada' ? `
+                      <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="openGradeActionModal('cancelar','${op.id}')">Cancelar</button>
+                    ` : '<span class="ghs-card-sub">—</span>'}
                   </td>
                 </tr>
-                ${exp ? `
-                  <tr style="background:#f8fafc;">
-                    <td colspan="9" style="padding:14px 20px;">
-                      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
-                        <div class="ghs-card" style="padding:10px 12px;">
-                          <div class="sec-label">Execução &amp; Limpeza</div>
-                          <div style="font-size:0.78rem; margin-top:6px;">Operador: <strong>${op.operador}</strong> | ${op.turno}</div>
-                          <div style="font-size:0.78rem;">Duração: <strong>${op.duracaoH}h</strong> | Limpeza: <strong>${op.cipH}h</strong></div>
-                          <div style="font-size:0.74rem; color:#64748b; margin-top:4px;">${op.observacoes || ''}</div>
-                        </div>
-                        <div class="ghs-card" style="padding:10px 12px;">
-                          <div class="sec-label">Matérias-Primas</div>
-                          ${op.materiasPrimas.map(m => `<div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-top:4px;"><span>${m.nome} (${m.qtd})</span><span class="pill ${m.ok ? 'st-conc' : 'st-cip'}">${m.ok ? 'OK' : 'Pendente'}</span></div>`).join('')}
-                        </div>
-                        <div class="ghs-card" style="padding:10px 12px;">
-                          <div class="sec-label">Etapas</div>
-                          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-                            ${op.etapas.map(et => `<div style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.72rem;"><strong>${et.nome}</strong><div>${et.status}</div></div>`).join('')}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                ` : ''}
-              `;
-            }).join('')}
+              `).join('')}
           </tbody>
         </table>
       </div>
@@ -104,13 +73,64 @@ function renderCockpitERP() {
 function setCockpitStatusFilter(s) { state.cockpitStatusFilter = s; renderAll(); }
 function setCockpitSearch(v) { state.cockpitSearch = v; renderAll(); }
 function toggleExpandOp(id) { state.expandedOpIds[id] = !state.expandedOpIds[id]; renderAll(); }
-async function inlineUpdateOp(id, f, v) {
-  const op = state.ops.find(o => o.id === id);
+function openGradeActionModal(tipo, opId) {
+  const op = state.ops.find(o => o.id === opId);
   if (!op) return;
-  op[f] = f === 'reator' ? (v || null) : v;
-  if (op.status === 'Prevista' && op.reator && op.dataProgramada && op.tipoOp === 'F') op.status = 'Programada';
-  await syncOpProtheus(op);
-  showToast(`${op.id} atualizada.`);
-  renderAll();
+  const titleEl = document.getElementById('grade-action-title');
+  const subEl = document.getElementById('grade-action-sub');
+  const bodyEl = document.getElementById('grade-action-body');
+  if (!titleEl || !subEl || !bodyEl) return;
+
+  subEl.textContent = `${op.id} • ${op.produto}`;
+  if (tipo === 'data') {
+    titleEl.textContent = 'Alterar Data Prevista';
+    bodyEl.innerHTML = `
+      <div class="f-group">
+        <label>Data Prevista Atual</label>
+        <input type="text" readonly class="f-inp" value="${formatDateBR(op.dataProgramada)}" style="background:#f8fafc;">
+      </div>
+      <div class="f-group" style="margin-top:8px;">
+        <label>Nova Data Prevista</label>
+        <input type="date" name="novaData" class="f-inp" value="${op.dataProgramada || ''}">
+      </div>
+    `;
+  } else if (tipo === 'prioridade') {
+    titleEl.textContent = 'Alterar Prioridade';
+    bodyEl.innerHTML = `
+      <div class="f-group">
+        <label>Nova Prioridade</label>
+        <select name="novaPrioridade" class="f-sel">
+          ${PRIORITY_LIST.map(p => `<option value="${p}" ${op.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  } else if (tipo === 'cancelar') {
+    titleEl.textContent = 'Cancelar OP Programada';
+    bodyEl.innerHTML = `
+      <div class="notice-warn" style="margin-bottom:0;">
+        Confirma o cancelamento / retorno para <strong>Prevista</strong> da OP <strong>${op.id}</strong>?
+      </div>
+    `;
+  } else {
+    titleEl.textContent = 'Alterar Status';
+    bodyEl.innerHTML = `
+      <div class="f-group">
+        <label>Novo Status</label>
+        <select name="novoStatus" class="f-sel">
+          <option value="P" ${op.tipoOp === 'P' ? 'selected' : ''}>Prevista</option>
+          <option value="F" ${op.tipoOp !== 'P' ? 'selected' : ''}>Firme</option>
+        </select>
+      </div>
+    `;
+  }
+  document.getElementById('grade-action-modal').classList.add('open');
+}
+function closeGradeActionModal() {
+  document.getElementById('grade-action-modal').classList.remove('open');
+}
+function submitGradeActionPlaceholder(e) {
+  e.preventDefault();
+  closeGradeActionModal();
+  showToast('Popup validado (sem ação configurada ainda).');
 }
 

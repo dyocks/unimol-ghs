@@ -9,7 +9,7 @@ const REST_ENVS = {
 
 let REACTORS = [];
 let OPERATORS = [];
-const STATUS_LIST = ['Prevista', 'Programada', 'Em Produção', 'Em CQ', 'Pausada / Limpeza', 'Concluída'];
+const STATUS_LIST = ['Prevista', 'Programada', 'Em Produção', 'Em CQ', 'Concluída'];
 const PRIORITY_LIST = ['Alta', 'Média', 'Normal'];
 
 const KARDEX_DB = {};
@@ -54,11 +54,11 @@ function statusClass(s) {
   return {
     'Prevista': 'st-naoprog', 'Programada': 'st-prog',
     'Em Produção': 'st-prod', 'Em CQ': 'st-cq',
-    'Pausada / Limpeza': 'st-cip', 'Concluída': 'st-conc'
+    'Concluída': 'st-conc'
   }[s] || 'st-prog';
 }
 function ganttBarClass(s) {
-  return { 'Em Produção': 'bg-prod', 'Programada': 'bg-prog', 'Em CQ': 'bg-cq', 'Pausada / Limpeza': 'bg-cip', 'Concluída': 'bg-conc' }[s] || 'bg-prog';
+  return { 'Em Produção': 'bg-prod', 'Programada': 'bg-prog', 'Em CQ': 'bg-cq', 'Concluída': 'bg-conc' }[s] || 'bg-prog';
 }
 function prioClass(p) {
   return p === 'Alta' ? 'pr-alta' : p === 'Média' ? 'pr-media' : 'pr-normal';
@@ -346,7 +346,9 @@ async function syncOpProtheus(op) {
     dataProgramada: op.dataProgramada || '',
     prioridade: op.prioridade || 'Normal',
     observacoes: op.observacoes || '',
-    operador: op.operador || ''
+    operador: op.operador || '',
+    tipoOp: op.tipoOp || (op.status === 'Prevista' ? 'P' : 'F'),
+    turno: op.turno || '1º Turno'
   };
   if (twebReady && typeof twebchannel !== 'undefined') {
     twebchannel.jsToAdvpl('PROGRAMAR_OP', JSON.stringify(payload));
