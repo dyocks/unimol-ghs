@@ -1,6 +1,6 @@
 // Núcleo do Cockpit: estado, formatadores, sidebar PO-UI, TWebChannel e REST
 
-const TODAY = '2026-12-22';
+const TODAY = new Date().toISOString().slice(0, 10);
 
 const REST_ENVS = {
   homol: { label: 'Homologação (:10307)', base: 'https://unimolbrasil207533.protheus.cloudtotvs.com.br:10307/rest' },
@@ -20,6 +20,7 @@ const state = {
   salaReactorFilter: 'ALL',
   selectedOpId: '',
   cockpitStatusFilter: 'ALL',
+  cockpitDueFilter: 'ALL',
   cockpitSearch: '',
   expandedOpIds: {},
   ganttScale: 'semana',
