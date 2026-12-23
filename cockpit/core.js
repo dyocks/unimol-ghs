@@ -41,6 +41,9 @@ const state = {
   kardexExpandedLotes: {},
   kardexShowResumo: true,
   drawerOpId: null,
+  fiscalLoaded: false,
+  fiscalLoading: false,
+  opersLoaded: false,
   fiscalItems: [],
   ops: []
 };
@@ -110,7 +113,13 @@ function renderTabs() {
   }
 }
 
-function switchTab(id) { state.activeTab = id; renderAll(); }
+function switchTab(id) {
+  state.activeTab = id;
+  renderAll();
+  if (id === 'fiscal' && !state.fiscalLoaded && !state.fiscalLoading) {
+    loadFiscalProtheus();
+  }
+}
 function setActiveTab(id) { switchTab(id); }
 
 
@@ -312,6 +321,55 @@ function applyPainelData(data) {
   updateAuthUI();
   renderAll();
 }
+async function loadFiscalProtheus() {
+  state.fiscalLoading = true;
+  if (state.activeTab === 'fiscal') renderAll();
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('LOAD_FISCAL', '{}');
+    return;
+  }
+  const auth = getAuthHeaderReat();
+  if (!auth) { state.fiscalLoading = false; return; }
+  try {
+    const resp = await fetch(`${getApiBaseReat()}/fiscal`, { headers: { 'Authorization': auth, 'Accept': 'application/json' } });
+    applyFiscalData(await resp.json());
+  } catch (err) {
+    state.fiscalLoading = false;
+    if (state.activeTab === 'fiscal') renderAll();
+    showToast(`Erro ao carregar Cobertura Fiscal: ${err.message}`);
+  }
+}
+function applyFiscalData(data) {
+  state.fiscalLoading = false;
+  state.fiscalLoaded = true;
+  if (data && data.status === 'OK' && Array.isArray(data.fiscalItems)) {
+    state.fiscalItems = data.fiscalItems;
+  }
+  renderAll();
+}
+async function loadOpersProtheus() {
+  if (state.opersLoaded) return;
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('LOAD_OPERS', '{}');
+    return;
+  }
+  const auth = getAuthHeaderReat();
+  if (!auth) return;
+  try {
+    const resp = await fetch(`${getApiBaseReat()}/operadores`, { headers: { 'Authorization': auth, 'Accept': 'application/json' } });
+    applyOpersData(await resp.json());
+  } catch (e) {}
+}
+function applyOpersData(data) {
+  state.opersLoaded = true;
+  if (data && data.status === 'OK' && Array.isArray(data.operadores)) {
+    OPERATORS = data.operadores;
+    if (document.getElementById('op-protheus-modal')?.classList.contains('open')) {
+      const opId = document.getElementById('op-protheus-modal').dataset.opId;
+      if (opId) openProtheusOpForm(opId);
+    }
+  }
+}
 async function loadPainelProtheus() {
   if (twebReady && typeof twebchannel !== 'undefined') {
     setConnBadge('CONECTANDO PRODUÇÃO...', null);
@@ -402,6 +460,10 @@ window.addEventListener('DOMContentLoaded', () => {
           renderListaSB1(res.produtos || []);
         } else if (codeType === 'KARDEX_DATA') {
           applyKardexData(JSON.parse(content));
+        } else if (codeType === 'FISCAL_DATA') {
+          applyFiscalData(JSON.parse(content));
+        } else if (codeType === 'OPERS_DATA') {
+          applyOpersData(JSON.parse(content));
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {

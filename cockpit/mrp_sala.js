@@ -1,59 +1,206 @@
 // MRP Planejamento: Sala de Controle
 
-function renderSalaDeControle() {
-  let list = [...state.ops];
-  if (state.salaReactorFilter !== 'ALL') list = list.filter(o => o.reator === state.salaReactorFilter);
-  list.sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-  const sel = state.ops.find(o => o.id === state.selectedOpId) || list[0] || state.ops[0];
-  if (sel) state.selectedOpId = sel.id;
+function classifyReactorType(r) {
+  const txt = `${r.id || ''} ${r.type || ''}`.toUpperCase();
+  if (txt.includes('HOMOGENEIZADOR')) return 'Homogeneizadores';
+  if (txt.includes('TANQUE')) return 'Tanques';
+  if (txt.includes('ENVASADORA')) return 'Envasadoras';
+  if (txt.includes('ROLO') || txt.includes('ESCAMADOR')) return 'Rolo Escamador';
+  if (txt.includes('REATOR')) return 'Reatores';
+  return 'Outros Equipamentos';
+}
 
-  return `
-    <section>
-      <div class="sec-head">
-        <span class="sec-label">Ocupação dos Reatores (${REACTORS.length} • Buffer SZ3)</span>
-        <button class="btn-ghs btn-ghs-sm ${state.salaReactorFilter === 'ALL' ? 'btn-ghs-primary' : ''}" onclick="setSalaReactorFilter('ALL')">Todos os Reatores</button>
-      </div>
-      <div class="reat-grid-3">
-        ${REACTORS.map(r => {
-          const m = getReactorMetrics(r.id);
-          const opsReat = state.ops.filter(o => o.reator === r.id && o.status !== 'Concluída');
-          const topOp = opsReat.find(o => o.status === 'Em Produção' || o.status === 'Em CQ') || opsReat[0] || null;
-          const isCip = (topOp && (topOp.status === 'Pausada / Limpeza' || topOp.status === 'Pausada / CIP')) || String(r.status || '').toUpperCase().includes('LIMPEZA') || String(r.status || '').toUpperCase().includes('CIP');
-          const isLivre = opsReat.length === 0;
-          const stLabel = isCip ? 'Limpeza' : isLivre ? 'Livre' : 'Operando';
-          const stClass = isCip ? 'st-cip' : isLivre ? 'pr-normal' : 'st-conc';
-          const tankColor = isCip ? '#f97316' : isLivre ? '#cbd5e1' : m.occ >= 95 ? '#ef4444' : m.occ >= 80 ? '#f59e0b' : '#10b981';
-          const pctColor = isCip ? '#ea580c' : isLivre ? '#64748b' : m.occ >= 95 ? '#dc2626' : m.occ >= 80 ? '#d97706' : '#059669';
-          const pctFill = isLivre ? 8 : Math.max(20, m.occ);
-          return `
-            <button type="button" class="reat-card ${state.salaReactorFilter === r.id ? 'active' : ''}" onclick="setSalaReactorFilter('${state.salaReactorFilter === r.id ? 'ALL' : r.id}')">
-              <div class="reat-card-top">
-                <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
-                  <div class="reat-tank" style="border-color:${isLivre ? '#cbd5e1' : tankColor};" title="Ocupação: ${m.occ}%">
-                    <div class="reat-tank-fill" style="height:${pctFill}%; background:${tankColor};"></div>
+function getReactorProdMetrics(reactorId) {
+  const ops = state.ops.filter(o => o.reator === reactorId && (o.status === 'Em Produção' || o.status === 'Em CQ'));
+  const hrs = ops.reduce((a, o) => a + Number(o.duracaoH || 0) + Number(o.cipH || 0), 0);
+  return { ops, count: ops.length, occ: Math.min(100, Math.round((hrs / 16) * 100)) };
+}
+
+function renderSalaDeControle() {
+  const orderGroups = ['Reatores', 'Homogeneizadores', 'Tanques', 'Envasadoras', 'Rolo Escamador', 'Outros Equipamentos'];
+  const groups = new Map();
+  REACTORS.forEach(r => {
+    const g = classifyReactorType(r);
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(r);
+  });
+
+  const sortedGroupNames = Array.from(groups.keys()).sort((a, b) => orderGroups.indexOf(a) - orderGroups.indexOf(b));
+
+  return sortedGroupNames.map(gName => {
+    const reatoresGrupo = groups.get(gName) || [];
+    return `
+      <section>
+        <div class="sec-head">
+          <span class="sec-label">${gName} (${reatoresGrupo.length}) • Somente Em Produção / Em CQ</span>
+        </div>
+        <div class="reat-grid-3">
+          ${reatoresGrupo.map(r => {
+            const m = getReactorProdMetrics(r.id);
+            const opsReat = m.ops;
+            const topOp = opsReat.find(o => o.status === 'Em Produção') || opsReat[0] || null;
+            const isLivre = opsReat.length === 0;
+            const isCQ = !isLivre && opsReat.every(o => o.status === 'Em CQ');
+            const stLabel = isLivre ? 'Livre' : isCQ ? 'Em CQ' : 'Operando';
+            const stClass = isLivre ? 'pr-normal' : isCQ ? 'st-cq' : 'st-conc';
+            const tankColor = isLivre ? '#cbd5e1' : isCQ ? '#7c3aed' : m.occ >= 95 ? '#ef4444' : m.occ >= 80 ? '#f59e0b' : '#10b981';
+            const pctColor = isLivre ? '#64748b' : isCQ ? '#6d28d9' : m.occ >= 95 ? '#dc2626' : m.occ >= 80 ? '#d97706' : '#059669';
+            const pctFill = isLivre ? 8 : Math.max(20, m.occ);
+            return `
+              <button type="button" class="reat-card" onclick="openReactorOpsModal('${r.id}')">
+                <div class="reat-card-top">
+                  <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                    <div class="reat-tank" style="border-color:${isLivre ? '#cbd5e1' : tankColor};" title="Ocupação: ${m.occ}%">
+                      <div class="reat-tank-fill" style="height:${pctFill}%; background:${tankColor};"></div>
+                    </div>
+                    <div style="min-width:0; flex:1;">
+                      <div class="reat-name" title="${r.id} — ${r.type}">${r.id}${r.type && r.type !== r.id ? ' • ' + r.type : ''}</div>
+                      <div class="kpi-sub">${formatNumber(r.capacity)} kg • Buf ${r.buffer || '--'}</div>
+                      <div style="margin-top:5px;"><span class="pill ${stClass}">${stLabel}</span></div>
+                    </div>
                   </div>
-                  <div style="min-width:0; flex:1;">
-                    <div class="reat-name" title="${r.id} — ${r.type}">${r.id}${r.type && r.type !== r.id ? ' • ' + r.type : ''}</div>
-                    <div class="kpi-sub">${formatNumber(r.capacity)} kg • Buf ${r.buffer || '--'}</div>
-                    <div style="margin-top:5px;"><span class="pill ${stClass}">${stLabel}</span></div>
+                  <div style="text-align:right; flex-shrink:0;">
+                    <div style="font-size:0.98rem; font-weight:800; color:${pctColor};">${m.occ}%</div>
+                    <div class="kpi-sub">${m.count} OP(s)</div>
                   </div>
                 </div>
-                <div style="text-align:right; flex-shrink:0;">
-                  <div style="font-size:0.98rem; font-weight:800; color:${pctColor};">${m.occ}%</div>
-                  <div class="kpi-sub">${m.count} OP(s)</div>
+                <div class="reat-card-foot">
+                  ${topOp
+                    ? `<strong style="color:#0f172a;">${topOp.id}</strong> • ${topOp.produto}`
+                    : `<span style="color:#94a3b8;">Sem OP em produção/CQ</span>`}
                 </div>
-              </div>
-              <div class="reat-card-foot">
-                ${topOp
-                  ? `<strong style="color:#0f172a;">${topOp.id}</strong> • ${topOp.produto}`
-                  : `<span style="color:#94a3b8;">Sem OP programada</span>`}
-              </div>
-            </button>
-          `;
-        }).join('')}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `;
+  }).join('');
+}
+
+function openReactorOpsModal(reactorId) {
+  const r = REACTORS.find(x => x.id === reactorId);
+  const m = getReactorProdMetrics(reactorId);
+  document.getElementById('reactor-ops-title').textContent = `${reactorId}${r && r.type && r.type !== reactorId ? ' • ' + r.type : ''} (${m.count} OPs)`;
+  document.getElementById('reactor-ops-sub').textContent = `Buffer: ${r ? r.buffer || '--' : '--'} • Ocupação: ${m.occ}% • Duplo clique na linha para editar a OP`;
+  const body = document.getElementById('reactor-ops-body');
+  if (m.ops.length === 0) {
+    body.innerHTML = '<div style="padding:36px; text-align:center; color:#64748b;">Nenhuma OP em Produção ou em CQ neste equipamento.</div>';
+  } else {
+    body.innerHTML = `
+      <table class="ghs-table">
+        <thead>
+          <tr>
+            <th>OP</th><th>Produto</th><th>Lote</th><th class="num">Volume</th>
+            <th>Entrega</th><th>Previsão Ini</th><th>Turno</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${m.ops.map(op => `
+            <tr ondblclick="openProtheusOpForm('${op.id}')" style="cursor:pointer;" title="Duplo clique para editar a OP">
+              <td><strong class="op-code">${op.id}</strong></td>
+              <td><strong>${op.produto}</strong></td>
+              <td>${op.lote}</td>
+              <td class="num">${formatNumber(op.volume)} kg/L</td>
+              <td>${getDueBadge(op.vencimento)}</td>
+              <td>${formatDateBR(op.dataProgramada)}</td>
+              <td>${op.turno || '1º Turno'}</td>
+              <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  document.getElementById('reactor-ops-modal').classList.add('open');
+}
+
+function closeReactorOpsModal() {
+  document.getElementById('reactor-ops-modal').classList.remove('open');
+}
+
+function openProtheusOpForm(opId) {
+  const op = state.ops.find(o => o.id === opId);
+  if (!op) return;
+  loadOpersProtheus();
+  const modal = document.getElementById('op-protheus-modal');
+  modal.dataset.opId = opId;
+  document.getElementById('op-prot-sub').textContent = `${op.id} • ${op.produto}`;
+  const numOp = op.id.slice(0, 6);
+  const itemOp = op.id.slice(6, 8) || '01';
+  const seqOp = op.id.slice(8, 11) || '001';
+  document.getElementById('op-prot-form').innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
+      <div class="f-group"><label>Número da OP</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${numOp}"></div>
+      <div class="f-group"><label>Item</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${itemOp}"></div>
+      <div class="f-group"><label>Sequência</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${seqOp}"></div>
+      <div class="f-group"><label>Armazém (Buffer)</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.armazem || ''}"></div>
+      <div class="f-group" style="grid-column:span 2;"><label>Produto</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.produtoCod || ''} — ${op.produto}"></div>
+      <div class="f-group"><label>Quantidade</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${formatNumber(op.volume)}"></div>
+      <div class="f-group"><label>Lote UNIMOL</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.lote || ''}"></div>
+      <div class="f-group"><label>Previsão Início</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${formatDateBR(op.dataProgramada)}"></div>
+      <div class="f-group"><label>Entrega</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${formatDateBR(op.vencimento)}"></div>
+      <div class="f-group"><label>Reator</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.reator || ''}"></div>
+      <div class="f-group"><label>Status</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.status}"></div>
+      <div class="f-group">
+        <label>Prioridade</label>
+        <select name="prioridade" class="f-sel">
+          ${PRIORITY_LIST.map(p => `<option value="${p}" ${op.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}
+        </select>
       </div>
-    </section>
+      <div class="f-group">
+        <label>Turno</label>
+        <select name="turno" class="f-sel">
+          <option value="1º Turno" ${op.turno === '1º Turno' ? 'selected' : ''}>1º Turno</option>
+          <option value="2º Turno" ${op.turno === '2º Turno' ? 'selected' : ''}>2º Turno</option>
+          <option value="3º Turno" ${op.turno === '3º Turno' ? 'selected' : ''}>3º Turno</option>
+        </select>
+      </div>
+      <div class="f-group" style="grid-column:span 2;">
+        <label>Operador</label>
+        <select name="operador" class="f-sel">
+          <option value="">-- Não definido --</option>
+          ${OPERATORS.map(o => {
+            const oid = typeof o === 'object' ? o.id : o;
+            const oname = typeof o === 'object' ? o.nome : o;
+            return `<option value="${oid}" ${op.operador === oid ? 'selected' : ''}>${oname} (${oid})</option>`;
+          }).join('')}
+        </select>
+      </div>
+      <div class="f-group" style="grid-column:span 4;">
+        <label>Observação</label>
+        <textarea name="observacoes" rows="2" class="f-txt">${op.observacoes || ''}</textarea>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+      <button type="button" class="btn-ghs" onclick="closeProtheusOpForm()">Cancelar</button>
+      <button type="submit" class="btn-ghs btn-ghs-primary">Salvar na OP</button>
+    </div>
   `;
+  modal.classList.add('open');
+}
+
+function closeProtheusOpForm() {
+  document.getElementById('op-protheus-modal').classList.remove('open');
+}
+
+async function handleSaveProtheusOp(e) {
+  e.preventDefault();
+  const modal = document.getElementById('op-protheus-modal');
+  const op = state.ops.find(o => o.id === modal.dataset.opId);
+  if (!op) return;
+  const fd = new FormData(e.target);
+  op.prioridade = fd.get('prioridade');
+  op.turno = fd.get('turno');
+  op.operador = fd.get('operador');
+  op.observacoes = fd.get('observacoes');
+  await syncOpProtheus(op);
+  closeProtheusOpForm();
+  showToast(`${op.id} atualizada no Protheus.`);
+  if (op.reator && document.getElementById('reactor-ops-modal').classList.contains('open')) {
+    openReactorOpsModal(op.reator);
+  }
+  renderAll();
 }
 
 function renderOpAdminForm(op, ctx) {

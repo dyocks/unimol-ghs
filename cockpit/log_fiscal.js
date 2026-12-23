@@ -11,6 +11,10 @@ function renderCoberturaFiscal() {
     (!q || i.produto.toLowerCase().includes(q) || i.codigo.toLowerCase().includes(q) || i.lote.toLowerCase().includes(q) || i.nf.toLowerCase().includes(q))
   );
 
+  if (state.fiscalLoading) {
+    return `<section class="ghs-card" style="padding:36px; text-align:center; color:#0072B2;">Consultando divergências SB2 × SD4/SC0 no Protheus...</section>`;
+  }
+
   return `
     <div class="kpi-grid-4">
       <button class="kpi-btn ${state.fiscalStatusFilter === 'ALL' ? 'active' : ''}" onclick="setFiscalStatusFilter('ALL')"><span class="kpi-lbl">Total Monitorado</span><span class="kpi-val">${state.fiscalItems.length}</span></button>
@@ -21,7 +25,7 @@ function renderCoberturaFiscal() {
 
     <div class="ghs-card">
       <div class="ghs-card-head">
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           <input type="text" class="f-inp" style="width:280px;" value="${state.fiscalSearch}" oninput="setFiscalSearch(this.value)" placeholder="Buscar produto, lote, NF ou OP...">
           <select class="f-sel" style="width:160px;" onchange="setFiscalArmazemFilter(this.value)">
             <option value="ALL">Armazém: Todos</option>
@@ -29,6 +33,7 @@ function renderCoberturaFiscal() {
             <option value="03" ${state.fiscalArmazemFilter === '03' ? 'selected' : ''}>Armazém 03</option>
             <option value="04" ${state.fiscalArmazemFilter === '04' ? 'selected' : ''}>Armazém 04</option>
           </select>
+          <button type="button" class="btn-ghs btn-ghs-sm" onclick="loadFiscalProtheus()">Atualizar Divergências</button>
         </div>
         <span class="ghs-card-sub">Exibindo ${list.length} registros ERP × WMS</span>
       </div>
