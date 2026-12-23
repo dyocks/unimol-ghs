@@ -11,9 +11,36 @@ function classifyReactorType(r) {
 }
 
 function getReactorProdMetrics(reactorId) {
+  const r = REACTORS.find(x => x.id === reactorId);
+  const cap = r ? Number(r.capacity || 0) : 0;
   const ops = state.ops.filter(o => o.reator === reactorId && (o.status === 'Em Produção' || o.status === 'Em CQ'));
-  const hrs = ops.reduce((a, o) => a + Number(o.duracaoH || 0) + Number(o.cipH || 0), 0);
-  return { ops, count: ops.length, occ: Math.min(100, Math.round((hrs / 16) * 100)) };
+  const fila = state.ops.filter(o => o.reator === reactorId && (o.status === 'Prevista' || o.status === 'Programada'));
+  let volOp = 0;
+  let volExcedenteBatelada = 0;
+  let bateladasExtra = 0;
+  ops.forEach(o => {
+    const saldo = Math.max(0, Number(o.volume || 0) - Number(o.produzido || 0)) || Number(o.volume || 0);
+    if (cap > 0 && saldo > cap) {
+      volOp += cap;
+      const exc = saldo - cap;
+      volExcedenteBatelada += exc;
+      bateladasExtra += Math.ceil(exc / cap);
+    } else {
+      volOp += saldo;
+    }
+  });
+  const volFila = fila.reduce((a, o) => a + Number(o.volume || 0), 0) + volExcedenteBatelada;
+  const occ = cap > 0 ? Math.min(100, Math.round((volOp / cap) * 100)) : 0;
+  return {
+    cap,
+    ops,
+    count: ops.length,
+    volOp,
+    fila,
+    filaCount: fila.length + (bateladasExtra > 0 ? bateladasExtra : 0),
+    volFila,
+    occ
+  };
 }
 
 function renderSalaDeControle() {
@@ -67,10 +94,9 @@ function renderSalaDeControle() {
                     <div class="kpi-sub">${m.count} OP(s)</div>
                   </div>
                 </div>
-                <div class="reat-card-foot">
-                  ${topOp
-                    ? `<strong style="color:#0f172a;">${topOp.id}</strong> • ${topOp.produto}`
-                    : `<span style="color:#94a3b8;">Sem OP em produção/CQ</span>`}
+                <div class="reat-card-foot" style="white-space:normal; line-height:1.45;">
+                  <div><strong>Operando:</strong> ${m.count} OP(s) - ${formatDec(m.volOp)} KG</div>
+                  <div style="color:#64748b;"><strong>Em Fila:</strong> ${m.filaCount} OP(s) - ${formatDec(m.volFila)} KG</div>
                 </div>
               </button>
             `;
@@ -111,7 +137,12 @@ function openReactorOpsModal(reactorId) {
       const filhas = arr.filter(o => o.id !== pai.id);
       const hasFilhas = filhas.length > 0;
       const exp = !!_reactorExpandedParents[numOp];
-      const renderRow = (op, isFilha) => `
+      const renderRow = (op, isFilha) => {
+        const saldo = Math.max(0, Number(op.volume || 0) - Number(op.produzido || 0)) || Number(op.volume || 0);
+        const batInfo = (m.cap > 0 && saldo > m.cap)
+          ? `<div class="ghs-card-sub">Batelada: ${formatNumber(m.cap)} kg (${Math.ceil(saldo / m.cap)} bat.)</div>`
+          : '';
+        return `
         <tr ondblclick="openProtheusOpForm('${op.id}')" style="cursor:pointer; ${isFilha ? 'background:#f8fafc;' : ''}" title="Duplo clique para editar a OP">
           <td style="width:42px; text-align:center;">
             ${!isFilha && hasFilhas
@@ -124,7 +155,7 @@ function openReactorOpsModal(reactorId) {
           </td>
           <td><strong>${op.produto}</strong></td>
           <td>${op.lote}</td>
-          <td class="num">${formatNumber(op.volume)} kg/L</td>
+          <td class="num">${formatNumber(op.volume)} kg/L${batInfo}</td>
           <td>${getDueBadge(op.vencimento)}</td>
           <td>${formatDateBR(op.dataProgramada)}</td>
           <td>${op.operadorNome || (op.operador && op.operador !== 'Não definido' ? op.operador : '—')}</td>
@@ -132,6 +163,7 @@ function openReactorOpsModal(reactorId) {
           <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
         </tr>
       `;
+      };
       return renderRow(pai, false) + (exp ? filhas.map(f => renderRow(f, true)).join('') : '');
     }).join('');
 

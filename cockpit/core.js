@@ -91,9 +91,14 @@ function getUnscheduledStats() {
 
 function getReactorMetrics(reactorId) {
   const r = REACTORS.find(x => x.id === reactorId);
-  const act = state.ops.filter(o => o.reator === reactorId && o.status !== 'Concluída');
-  const hrs = act.reduce((a, o) => a + Number(o.duracaoH || 0) + Number(o.cipH || 0), 0);
-  return { count: act.length, occ: Math.min(100, Math.round((hrs / 16) * 100)), capacity: r ? r.capacity : 0, buffer: r ? r.buffer : '', status: r ? r.status : 'Disponível' };
+  const cap = r ? Number(r.capacity || 0) : 0;
+  const act = state.ops.filter(o => o.reator === reactorId && (o.status === 'Em Produção' || o.status === 'Em CQ'));
+  const vol = act.reduce((a, o) => {
+    const saldo = Math.max(0, Number(o.volume || 0) - Number(o.produzido || 0)) || Number(o.volume || 0);
+    return a + (cap > 0 && saldo > cap ? cap : saldo);
+  }, 0);
+  const occ = cap > 0 ? Math.min(100, Math.round((vol / cap) * 100)) : 0;
+  return { count: act.length, occ, capacity: cap, buffer: r ? r.buffer : '', status: r ? r.status : 'Disponível' };
 }
 
 function showToast(msg) {
