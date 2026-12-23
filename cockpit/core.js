@@ -278,7 +278,7 @@ function applyPainelData(data) {
     REACTORS = data.reatores.map(r => ({
       id: r.id,
       buffer: r.buffer || '',
-      capacity: Number(r.capacity || 3000),
+      capacity: Number(r.capacity || 0),
       type: r.descri || r.id,
       status: 'Ativo'
     }));

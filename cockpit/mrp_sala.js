@@ -58,7 +58,7 @@ function renderSalaDeControle() {
                     </div>
                     <div style="min-width:0; flex:1;">
                       <div class="reat-name" title="${r.id} — ${r.type}">${r.id}${r.type && r.type !== r.id ? ' • ' + r.type : ''}</div>
-                      <div class="kpi-sub">${formatNumber(r.capacity)} kg • Buf ${r.buffer || '--'}</div>
+                      <div class="kpi-sub" style="white-space:normal; overflow:visible;">${r.capacity > 0 ? formatNumber(r.capacity) + ' kg • ' : ''}Buffer: ${r.buffer || '--'}</div>
                       <div style="margin-top:5px;"><span class="pill ${stClass}">${stLabel}</span></div>
                     </div>
                   </div>
