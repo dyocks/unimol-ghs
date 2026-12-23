@@ -158,6 +158,32 @@ function closeReactorOpsModal() {
   document.getElementById('reactor-ops-modal').classList.remove('open');
 }
 
+function addBusinessDaysIso(isoDate, dias) {
+  if (!isoDate) return '';
+  const d = new Date(isoDate + 'T12:00:00');
+  let rem = Math.max(0, Number(dias || 0));
+  if (rem === 0) {
+    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+  while (rem > 0) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) rem--;
+  }
+  return d.toISOString().slice(0, 10);
+}
+
+function recalcLeadtimeEntrega(dtIni, ltDias) {
+  const entEl = document.querySelector('#op-prot-form input[name="vencimento"]');
+  if (entEl && dtIni) entEl.value = addBusinessDaysIso(dtIni, ltDias);
+}
+
+function onProtheusReatorChange(reatorId) {
+  const bufEl = document.getElementById('op-prot-buf');
+  const r = REACTORS.find(x => x.id === reatorId);
+  if (bufEl && r) bufEl.value = r.buffer || '';
+}
+
 function openProtheusOpForm(opId) {
   const op = state.ops.find(o => o.id === opId);
   if (!op) return;
@@ -168,18 +194,33 @@ function openProtheusOpForm(opId) {
   const numOp = op.id.slice(0, 6);
   const itemOp = op.id.slice(6, 8) || '01';
   const seqOp = op.id.slice(8, 11) || '001';
+  const ltDias = Number(op.leadtimeDias || 0);
+  const canSwapReactor = !op.checklistFeito;
   document.getElementById('op-prot-form').innerHTML = `
     <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
       <div class="f-group"><label>Número da OP</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${numOp}"></div>
       <div class="f-group"><label>Item</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${itemOp}"></div>
       <div class="f-group"><label>Sequência</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${seqOp}"></div>
-      <div class="f-group"><label>Armazém (Buffer)</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.armazem || ''}"></div>
+      <div class="f-group"><label>Armazém (Buffer)</label><input type="text" id="op-prot-buf" readonly class="f-inp" style="background:#f8fafc;" value="${op.armazem || ''}"></div>
       <div class="f-group" style="grid-column:span 2;"><label>Produto</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.produtoCod || ''} — ${op.produto}"></div>
       <div class="f-group"><label>Quantidade</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${formatNumber(op.volume)}"></div>
       <div class="f-group"><label>Lote UNIMOL</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.lote || ''}"></div>
-      <div class="f-group"><label>Previsão Início</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${formatDateBR(op.dataProgramada)}"></div>
-      <div class="f-group"><label>Entrega</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${formatDateBR(op.vencimento)}"></div>
-      <div class="f-group"><label>Reator</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.reator || ''}"></div>
+      <div class="f-group">
+        <label>Previsão Início</label>
+        <input type="date" name="dataProgramada" class="f-inp" value="${op.dataProgramada || ''}" onchange="recalcLeadtimeEntrega(this.value, ${ltDias})">
+      </div>
+      <div class="f-group">
+        <label>Entrega (LeadTime: ${ltDias}d úteis)</label>
+        <input type="date" name="vencimento" class="f-inp" value="${op.vencimento || ''}">
+      </div>
+      <div class="f-group">
+        <label>Reator ${canSwapReactor ? '' : '(Checklist OK)'}</label>
+        ${canSwapReactor ? `
+          <select name="reator" class="f-sel" onchange="onProtheusReatorChange(this.value)">
+            ${REACTORS.map(r => `<option value="${r.id}" ${op.reator === r.id ? 'selected' : ''}>${r.id} • ${r.type} (Buf ${r.buffer || '--'})</option>`).join('')}
+          </select>
+        ` : `<input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.reator || ''}">`}
+      </div>
       <div class="f-group"><label>Status</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.status}"></div>
       <div class="f-group">
         <label>Prioridade</label>
@@ -196,7 +237,7 @@ function openProtheusOpForm(opId) {
         </select>
       </div>
       <div class="f-group" style="grid-column:span 2;">
-        <label>Operador</label>
+        <label>Operador (GHS)</label>
         <select name="operador" class="f-sel">
           <option value="">-- Não definido --</option>
           ${OPERATORS.map(o => {
@@ -229,6 +270,16 @@ async function handleSaveProtheusOp(e) {
   const op = state.ops.find(o => o.id === modal.dataset.opId);
   if (!op) return;
   const fd = new FormData(e.target);
+  const dtIni = fd.get('dataProgramada');
+  const dtEnt = fd.get('vencimento');
+  const reat = fd.get('reator');
+  if (dtIni !== null) op.dataProgramada = dtIni;
+  if (dtEnt !== null) op.vencimento = dtEnt;
+  if (reat) {
+    op.reator = reat;
+    const rObj = REACTORS.find(x => x.id === reat);
+    if (rObj && rObj.buffer) op.armazem = rObj.buffer;
+  }
   op.prioridade = fd.get('prioridade');
   op.turno = fd.get('turno');
   op.operador = fd.get('operador');
