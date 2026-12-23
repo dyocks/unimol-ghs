@@ -4,7 +4,7 @@ function renderCockpitERP() {
   const cnt = (s) => state.ops.filter(o => o.status === s).length;
   const cards = [
     { k: 'ALL', l: 'Total OPs', v: state.ops.length, c: '' },
-    { k: 'Não Programada', l: 'Não Programadas', v: cnt('Não Programada'), c: 'c-red' },
+    { k: 'Prevista', l: 'Previstas', v: cnt('Prevista'), c: 'c-red' },
     { k: 'Programada', l: 'Programadas', v: cnt('Programada'), c: 'c-blue' },
     { k: 'Em Produção', l: 'Em Produção', v: cnt('Em Produção'), c: 'c-indigo' },
     { k: 'Em CQ', l: 'Em CQ', v: cnt('Em CQ'), c: 'c-violet' },
@@ -108,7 +108,7 @@ async function inlineUpdateOp(id, f, v) {
   const op = state.ops.find(o => o.id === id);
   if (!op) return;
   op[f] = f === 'reator' ? (v || null) : v;
-  if (op.status === 'Não Programada' && op.reator && op.dataProgramada) op.status = 'Programada';
+  if (op.status === 'Prevista' && op.reator && op.dataProgramada && op.tipoOp === 'F') op.status = 'Programada';
   await syncOpProtheus(op);
   showToast(`${op.id} atualizada.`);
   renderAll();

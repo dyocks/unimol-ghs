@@ -5,7 +5,7 @@ function renderSalaDeControle() {
   let list = [...state.ops];
   if (state.salaDueFilter !== 'all') {
     list = list.filter(op => {
-      if (op.status !== 'Não Programada') return false;
+      if (op.status !== 'Prevista') return false;
       const d = diffDays(op.vencimento, TODAY);
       if (state.salaDueFilter === 'unscheduled') return true;
       if (state.salaDueFilter === 'overdue_today') return d <= 0;
@@ -21,7 +21,7 @@ function renderSalaDeControle() {
   if (sel) state.selectedOpId = sel.id;
 
   const kpis = [
-    { k: 'unscheduled', l: 'Total Não Programadas', v: st.total, s: 'Aguardando reator', c: 'c-blue', act: 'active' },
+    { k: 'unscheduled', l: 'Total Previstas', v: st.total, s: 'Aguardando firmação / reator', c: 'c-blue', act: 'active' },
     { k: 'overdue_today', l: 'Vencidas / Hoje', v: st.overdueToday, s: 'Ação imediata', c: 'c-red', act: 'active-danger' },
     { k: '3days', l: 'Vence em até 3 dias', v: st.upTo3, s: 'Prioridade alta', c: 'c-amber', act: 'active-warn' },
     { k: 'week', l: 'Vence na Semana', v: st.week, s: 'Próximos 7 dias', c: 'c-blue', act: 'active' },
@@ -31,7 +31,7 @@ function renderSalaDeControle() {
   return `
     <section>
       <div class="sec-head">
-        <span class="sec-label">OPs Não Programadas — Medidor de Vencimento ${state.salaDueFilter !== 'all' ? `<a href="#" onclick="setSalaDueFilter('all');return false;" style="color:#0072B2;">(Limpar)</a>` : ''}</span>
+        <span class="sec-label">OPs Previstas — Medidor de Vencimento ${state.salaDueFilter !== 'all' ? `<a href="#" onclick="setSalaDueFilter('all');return false;" style="color:#0072B2;">(Limpar)</a>` : ''}</span>
         <span class="sec-hint">Clique em um indicador para filtrar</span>
       </div>
       <div class="kpi-grid-5">
@@ -144,7 +144,7 @@ function renderOpAdminForm(op, ctx) {
       </div>
     </div>
     <form onsubmit="handleSaveOp(event, '${op.id}', '${ctx}')" class="form-pad">
-      ${op.status === 'Não Programada' ? '<div class="notice-warn">Ao definir <strong>Reator</strong> e <strong>Data Programada</strong> e salvar, a OP muda para <strong>Programada</strong>.</div>' : ''}
+      ${op.status === 'Prevista' ? '<div class="notice-warn">OP <strong>Prevista</strong>: ao definir <strong>Reator</strong> e <strong>Data Programada</strong>, a programação é gravada na OP.</div>' : ''}
       <div class="form-grid-2">
         <div class="f-group">
           <label>Reator</label>
@@ -203,7 +203,7 @@ async function handleSaveOp(e, id, ctx) {
   const r = fd.get('reator') || null;
   const d = fd.get('dataProgramada') || '';
   let st = fd.get('status');
-  if (op.status === 'Não Programada' && st === 'Não Programada' && r && d) st = 'Programada';
+  if (op.status === 'Prevista' && st === 'Prevista' && r && d && op.tipoOp === 'F') st = 'Programada';
   op.reator = r; op.dataProgramada = d; op.turno = fd.get('turno');
   op.prioridade = fd.get('prioridade'); op.status = st;
   op.operador = fd.get('operador'); op.observacoes = fd.get('observacoes');

@@ -1,7 +1,7 @@
 // MRP Planejamento: Calendário + Carteira
 
 function renderCalendarioCarteira() {
-  const unsched = state.ops.filter(o => o.status === 'Não Programada').sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+  const unsched = state.ops.filter(o => o.status === 'Prevista').sort((a, b) => a.vencimento.localeCompare(b.vencimento));
   const sched = state.ops.filter(o => o.dataProgramada && (state.calReactorFilter === 'ALL' || o.reator === state.calReactorFilter));
   const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
 

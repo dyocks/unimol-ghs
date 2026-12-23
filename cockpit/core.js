@@ -17,7 +17,7 @@ let REACTORS = [
 ];
 
 const OPERATORS = ['Carlos Silva', 'Fernanda Costa', 'Marcos Oliveira', 'Rafael Mendes', 'Juliana Rocha', 'André Santos'];
-const STATUS_LIST = ['Não Programada', 'Programada', 'Em Produção', 'Em CQ', 'Pausada / Limpeza', 'Concluída'];
+const STATUS_LIST = ['Prevista', 'Programada', 'Em Produção', 'Em CQ', 'Pausada / Limpeza', 'Concluída'];
 const PRIORITY_LIST = ['Alta', 'Média', 'Normal'];
 
 const KARDEX_DB = {
@@ -122,7 +122,7 @@ function diffDays(a, b) { return Math.round((new Date(a + 'T00:00:00') - new Dat
 
 function statusClass(s) {
   return {
-    'Não Programada': 'st-naoprog', 'Programada': 'st-prog',
+    'Prevista': 'st-naoprog', 'Programada': 'st-prog',
     'Em Produção': 'st-prod', 'Em CQ': 'st-cq',
     'Pausada / Limpeza': 'st-cip', 'Concluída': 'st-conc'
   }[s] || 'st-prog';
@@ -142,7 +142,7 @@ function getDueBadge(v) {
 }
 
 function getUnscheduledStats() {
-  const u = state.ops.filter(o => o.status === 'Não Programada');
+  const u = state.ops.filter(o => o.status === 'Prevista');
   let overdueToday = 0, upTo3 = 0, week = 0, month = 0;
   u.forEach(op => {
     const d = diffDays(op.vencimento, TODAY);
@@ -207,7 +207,7 @@ function handleCreateOp(e) {
     id: `OP-${2601 + state.ops.length}`, produto: fd.get('produto'), lote: fd.get('lote'),
     volume: Number(fd.get('volume')), reator: r, dataProgramada: d, vencimento: fd.get('vencimento'),
     turno: fd.get('turno'), duracaoH: 5, cipH: 1, prioridade: fd.get('prioridade'),
-    status: r && d ? 'Programada' : 'Não Programada', operador: fd.get('operador'),
+    status: r && d ? 'Programada' : 'Prevista', operador: fd.get('operador'),
     observacoes: fd.get('observacoes') || '', materiasPrimas: [{ nome: 'Matéria-Prima Base', qtd: '60%', ok: true }],
     etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }]
   };
@@ -316,10 +316,10 @@ function updateAuthUI() {
   document.getElementById('avatarTop').textContent = user.substring(0, 2).toUpperCase();
 }
 function normalizeProtheusStatus(s) {
-  if (s === 'Nao Programada') return 'Não Programada';
+  if (s === 'Nao Programada' || s === 'Prevista') return 'Prevista';
   if (s === 'Em Producao') return 'Em Produção';
   if (s === 'Concluida') return 'Concluída';
-  return s || 'Não Programada';
+  return s || 'Prevista';
 }
 function normalizeProtheusPrio(p) {
   if (p === 'Media') return 'Média';
