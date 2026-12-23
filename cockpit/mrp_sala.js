@@ -29,11 +29,14 @@ function renderSalaDeControle() {
 
   return sortedGroupNames.map(gName => {
     const reatoresGrupo = groups.get(gName) || [];
+    const isCollapsed = !!(state.salaCollapsedGroups && state.salaCollapsedGroups[gName]);
     return `
       <section>
-        <div class="sec-head">
-          <span class="sec-label">${gName} (${reatoresGrupo.length}) • Somente Em Produção / Em CQ</span>
+        <div class="sec-head" style="cursor:pointer;" onclick="toggleSalaGroup('${gName}')">
+          <span class="sec-label">${gName} (${reatoresGrupo.length})</span>
+          <button type="button" class="btn-ghs btn-ghs-sm" style="width:30px; padding:0; justify-content:center; font-weight:800;" title="${isCollapsed ? 'Expandir' : 'Recolher'}">${isCollapsed ? '+' : '−'}</button>
         </div>
+        ${isCollapsed ? '' : `
         <div class="reat-grid-3">
           ${reatoresGrupo.map(r => {
             const m = getReactorProdMetrics(r.id);
@@ -73,9 +76,16 @@ function renderSalaDeControle() {
             `;
           }).join('')}
         </div>
+        `}
       </section>
     `;
   }).join('');
+}
+
+function toggleSalaGroup(gName) {
+  if (!state.salaCollapsedGroups) state.salaCollapsedGroups = {};
+  state.salaCollapsedGroups[gName] = !state.salaCollapsedGroups[gName];
+  renderAll();
 }
 
 function openReactorOpsModal(reactorId) {
