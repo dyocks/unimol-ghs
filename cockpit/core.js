@@ -310,6 +310,7 @@ function applyPainelData(data) {
       prioridade: normalizeProtheusPrio(o.prioridade),
       status: normalizeProtheusStatus(o.status),
       operador: o.operador || 'Não definido',
+      operadorNome: o.operadorNome || '',
       observacoes: o.observacoes || '',
       qtdReservas: Number(o.qtdReservas || 0),
       qtdEmpenhos: Number(o.qtdEmpenhos || 0),
