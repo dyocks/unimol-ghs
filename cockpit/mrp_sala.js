@@ -179,7 +179,12 @@ function renderOpAdminForm(op, ctx) {
         <div class="f-group">
           <label>Operador</label>
           <select name="operador" class="f-sel">
-            ${OPERATORS.map(o => `<option value="${o}" ${op.operador === o ? 'selected' : ''}>${o}</option>`).join('')}
+            <option value="">-- Não definido --</option>
+            ${OPERATORS.map(o => {
+              const oid = typeof o === 'object' ? o.id : o;
+              const oname = typeof o === 'object' ? o.nome : o;
+              return `<option value="${oid}" ${op.operador === oid ? 'selected' : ''}>${oname} (${oid})</option>`;
+            }).join('')}
           </select>
         </div>
       </div>

@@ -7,69 +7,18 @@ const REST_ENVS = {
   prod:  { label: 'Produção (:10257)',    base: 'https://unimolbrasil207532.protheus.cloudtotvs.com.br:10257/rest' }
 };
 
-let REACTORS = [
-  { id: 'R-01', buffer: '81', capacity: 5000, type: 'Inox 316L • Resinas', status: 'Em Operação' },
-  { id: 'R-02', buffer: '82', capacity: 5000, type: 'Inox 316L • Emulsões', status: 'Em CQ' },
-  { id: 'R-03', buffer: '83', capacity: 3000, type: 'Aço Carbono • Solventes', status: 'Programado' },
-  { id: 'R-04', buffer: '84', capacity: 3000, type: 'Inox 316L • Polímeros', status: 'Em Limpeza' },
-  { id: 'R-05', buffer: '85', capacity: 2000, type: 'Vitrificado • Tensoativos', status: 'Disponível' },
-  { id: 'R-06', buffer: '86', capacity: 1500, type: 'Alta Viscosidade • Aditivos', status: 'Programado' }
-];
-
-const OPERATORS = ['Carlos Silva', 'Fernanda Costa', 'Marcos Oliveira', 'Rafael Mendes', 'Juliana Rocha', 'André Santos'];
+let REACTORS = [];
+let OPERATORS = [];
 const STATUS_LIST = ['Prevista', 'Programada', 'Em Produção', 'Em CQ', 'Pausada / Limpeza', 'Concluída'];
 const PRIORITY_LIST = ['Alta', 'Média', 'Normal'];
 
-const KARDEX_DB = {
-  '117.20.000000.33.0.0003': {
-    codigo: '117.20.000000.33.0.0003',
-    descricao: 'ÁLCOOL ETÍLICO 96% (OCQ)',
-    um: 'KG', tipo: 'MP', grupo: '33',
-    saldosIniciais: { '03': 0, '25073602': 350.00, 'OUTRAS': 0 },
-    movimentos: [
-      { armazem: '98', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: '000000256', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 5000.00, saida: 0, empenho: 0, reserva: 0 },
-      { armazem: '98', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: 'SK00NK', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 5000.00, empenho: 0, reserva: 0 },
-      { armazem: '02', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: 'SK00NK', origem: 'MI (DE0)', tipo: 'ENTRADA', entrada: 5000.00, saida: 0, empenho: 0, reserva: 0 },
-      { armazem: '02', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: '000002361', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 1321.87, empenho: 0, reserva: 0 },
-      { armazem: '81', lote: '03', data: '2026-12-21', validade: '2027-12-21', op: '', documento: '000002361', origem: 'MI (DE0)', tipo: 'ENTRADA', entrada: 1321.87, saida: 0, empenho: 0, reserva: 0 },
-      { armazem: '02', lote: '03', data: '2026-12-22', validade: '2027-12-21', op: '00039201002', documento: '00039201002', origem: 'RESERVA SC0', tipo: 'RESERVA', entrada: 0, saida: 0, empenho: 0, reserva: 146.874 },
-      { armazem: '03', lote: '25073602', data: '2026-12-10', validade: '2027-01-21', op: '', documento: '000000198', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 1200.00, saida: 0, empenho: 0, reserva: 0 },
-      { armazem: '03', lote: '25073602', data: '2026-12-15', validade: '2027-01-21', op: 'OP-2605', documento: 'MI004821', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 300.00, empenho: 0, reserva: 0 },
-      { armazem: '03', lote: '25073602', data: '2026-12-19', validade: '2027-01-21', op: 'OP-2610', documento: 'OP-2610', origem: 'EMPENHO SD4', tipo: 'EMPENHO', entrada: 0, saida: 0, empenho: 400.00, reserva: 0 },
-      { armazem: '02', lote: '', data: '2026-12-18', validade: '', op: '', documento: 'AJ000142', origem: 'MI (DE0)', tipo: 'ENTRADA', entrada: 120.00, saida: 0, empenho: 0, reserva: 0 }
-    ]
-  },
-  'MP-00142': {
-    codigo: 'MP-00142',
-    descricao: 'ÁCIDO SULFÔNICO 96%',
-    um: 'KG', tipo: 'MP', grupo: '33',
-    saldosIniciais: { 'LT-AS96-881': 2500.00, 'OUTRAS': 0 },
-    movimentos: [
-      { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-18', validade: '2027-09-30', op: '', documento: '048921', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 11100.00, saida: 0, empenho: 0, reserva: 0 },
-      { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-21', validade: '2027-09-30', op: 'OP-2605', documento: 'MI005102', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 1100.00, empenho: 0, reserva: 0 },
-      { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-22', validade: '2027-09-30', op: 'OP-2608', documento: 'OP-2608', origem: 'EMPENHO SD4', tipo: 'EMPENHO', entrada: 0, saida: 0, empenho: 1800.00, reserva: 0 },
-      { armazem: '01', lote: 'LT-AS96-881', data: '2026-12-22', validade: '2027-09-30', op: 'OP-2609', documento: '000391044', origem: 'RESERVA SC0', tipo: 'RESERVA', entrada: 0, saida: 0, empenho: 0, reserva: 600.00 }
-    ]
-  },
-  'MP-00219': {
-    codigo: 'MP-00219',
-    descricao: 'ÁLCOOL LAURÍLICO ETOXILADO',
-    um: 'KG', tipo: 'MP', grupo: '33',
-    saldosIniciais: { 'LT-ALE-402': 800.00, 'OUTRAS': 0 },
-    movimentos: [
-      { armazem: '03', lote: 'LT-ALE-402', data: '2026-12-20', validade: '2027-08-20', op: '', documento: '049104', origem: 'NF ENTRADA', tipo: 'ENTRADA', entrada: 4800.00, saida: 0, empenho: 0, reserva: 0 },
-      { armazem: '03', lote: 'LT-ALE-402', data: '2026-12-21', validade: '2027-08-20', op: 'OP-2601', documento: 'MI005188', origem: 'MI (RE0)', tipo: 'SAIDA', entrada: 0, saida: 1400.00, empenho: 0, reserva: 0 },
-      { armazem: '03', lote: 'LT-ALE-402', data: '2026-12-22', validade: '2027-08-20', op: 'OP-2601', documento: 'OP-2601', origem: 'EMPENHO SD4', tipo: 'EMPENHO', entrada: 0, saida: 0, empenho: 3100.00, reserva: 0 },
-      { armazem: '04', lote: 'LT-ALE-402', data: '2026-12-22', validade: '2027-08-20', op: 'OP-2602', documento: '000390010', origem: 'RESERVA SC0', tipo: 'RESERVA', entrada: 0, saida: 0, empenho: 0, reserva: 1850.00 }
-    ]
-  }
-};
+const KARDEX_DB = {};
 
 const state = {
   activeTab: 'inicio',
   salaDueFilter: 'all',
   salaReactorFilter: 'ALL',
-  selectedOpId: 'OP-2601',
+  selectedOpId: '',
   cockpitStatusFilter: 'ALL',
   cockpitSearch: '',
   expandedOpIds: {},
@@ -91,27 +40,8 @@ const state = {
   kardexExpandedLotes: {},
   kardexShowResumo: true,
   drawerOpId: null,
-  fiscalItems: [
-    { id: 'FIS-01', codigo: 'MP-00142', produto: 'Ácido Sulfônico 96%', lote: 'LT-AS96-881', armErp: '01', armWms: '01', saldoErp: 12500, saldoWms: 12500, nf: 'NF 048.921', dataNf: '2026-12-18', cfop: '1101', tes: '001', opVinculada: 'OP-2605', status: 'OK', diagnostico: 'Saldo físico no WMS 100% espelhado com o saldo fiscal no Protheus (SB2/SB8). NF escriturada e liberada.' },
-    { id: 'FIS-02', codigo: 'MP-00219', produto: 'Álcool Laurílico Etoxilado', lote: 'LT-ALE-402', armErp: '03', armWms: '04', saldoErp: 4800, saldoWms: 4800, nf: 'NF 049.104', dataNf: '2026-12-20', cfop: '5905', tes: '504', opVinculada: 'OP-2601', status: 'BLOQUEADO', diagnostico: 'Divergência de armazém: lote no Armazém 03 (ERP) e no Armazém 04 (WMS). Regularizar via MATA261.' },
-    { id: 'FIS-03', codigo: 'MP-00088', produto: 'Soda Cáustica Líquida 50%', lote: 'LT-SC50-910', armErp: '03', armWms: '03', saldoErp: 8200, saldoWms: 8200, nf: 'NF 049.012', dataNf: '2026-12-19', cfop: '1101', tes: '001', opVinculada: 'OP-2609', status: 'OK', diagnostico: 'Cobertura fiscal integral validada no Armazém 03.' },
-    { id: 'FIS-04', codigo: 'MP-00305', produto: 'Lauril Éter Sulfato 27%', lote: 'LT-LES27-115', armErp: '04', armWms: '04', saldoErp: 6000, saldoWms: 4200, nf: 'NF 049.230', dataNf: '2026-12-21', cfop: '1906', tes: '112', opVinculada: 'OP-2604', status: 'ATENCAO', diagnostico: '1.800 kg em trânsito aguardando confirmação no WMS SaaS.' },
-    { id: 'FIS-05', codigo: 'MP-00411', produto: 'Glicerina Bidestilada', lote: 'LT-GLI-339', armErp: '01', armWms: '01', saldoErp: 0, saldoWms: 3150, nf: 'Sem NF', dataNf: '', cfop: '—', tes: 'Pendente', opVinculada: 'OP-2607', status: 'BLOQUEADO', diagnostico: 'Saldo no WMS sem NF escriturada no ERP.' }
-  ],
-  ops: [
-    { id: 'OP-2601', produto: 'Resina Alquídica Média 65%', lote: 'LT-2612-01', volume: 4500, reator: 'R-01', dataProgramada: '2026-12-22', vencimento: '2026-12-23', turno: '1º Turno', duracaoH: 6, cipH: 1.5, prioridade: 'Alta', status: 'Em Produção', operador: 'Carlos Silva', observacoes: 'Controle rigoroso de acidez a cada 90 min.', materiasPrimas: [{ nome: 'Anidrido Ftálico', qtd: '1.200 kg', ok: true }, { nome: 'Óleo de Soja', qtd: '2.100 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Em Andamento' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2602', produto: 'Emulsão Acrílica Estirenada', lote: 'LT-2612-02', volume: 4600, reator: 'R-02', dataProgramada: '2026-12-22', vencimento: '2026-12-22', turno: '1º Turno', duracaoH: 5, cipH: 1, prioridade: 'Alta', status: 'Em CQ', operador: 'Fernanda Costa', observacoes: 'Aguardando viscosidade Brookfield.', materiasPrimas: [{ nome: 'Acrilato Butila', qtd: '2.000 kg', ok: true }, { nome: 'Estireno', qtd: '1.500 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Concluída' }, { nome: 'Ajuste CQ', status: 'Em Andamento' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2603', produto: 'Solvente Desengraxante Industrial', lote: 'LT-2612-03', volume: 2800, reator: 'R-03', dataProgramada: '2026-12-22', vencimento: '2026-12-24', turno: '2º Turno', duracaoH: 4, cipH: 1, prioridade: 'Média', status: 'Programada', operador: 'Marcos Oliveira', observacoes: 'Verificar aterramento.', materiasPrimas: [{ nome: 'Aguarrás', qtd: '1.600 L', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2604', produto: 'Polímero Aniônico Dispersante', lote: 'LT-2612-04', volume: 2700, reator: 'R-04', dataProgramada: '2026-12-22', vencimento: '2026-12-25', turno: '1º Turno', duracaoH: 7, cipH: 2, prioridade: 'Alta', status: 'Pausada / Limpeza', operador: 'Rafael Mendes', observacoes: 'Limpeza alcalina em andamento.', materiasPrimas: [{ nome: 'Lauril Éter Sulfato 27%', qtd: '900 kg', ok: false }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2605', produto: 'Tensoativo Base Sulfonado', lote: 'LT-2612-05', volume: 1900, reator: 'R-05', dataProgramada: '2026-12-21', vencimento: '2026-12-22', turno: '1º Turno', duracaoH: 5, cipH: 1.5, prioridade: 'Média', status: 'Concluída', operador: 'Juliana Rocha', observacoes: 'Liberado em IBCs.', materiasPrimas: [{ nome: 'Ácido Sulfônico 96%', qtd: '1.100 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Concluída' }, { nome: 'Reação', status: 'Concluída' }, { nome: 'Ajuste CQ', status: 'Concluída' }, { nome: 'Envase', status: 'Concluída' }] },
-    { id: 'OP-2606', produto: 'Aditivo Antiespumante Siliconado', lote: 'LT-2612-06', volume: 1400, reator: null, dataProgramada: '', vencimento: '2026-12-21', turno: '1º Turno', duracaoH: 4, cipH: 1, prioridade: 'Alta', status: 'Não Programada', operador: 'Carlos Silva', observacoes: 'Pedido em atraso.', materiasPrimas: [{ nome: 'Fluido Silicone', qtd: '800 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2607', produto: 'Resina Epóxi Modificada', lote: 'LT-2612-07', volume: 1350, reator: null, dataProgramada: '', vencimento: '2026-12-22', turno: '2º Turno', duracaoH: 6, cipH: 2, prioridade: 'Alta', status: 'Não Programada', operador: 'André Santos', observacoes: 'Preferência R-06.', materiasPrimas: [{ nome: 'Glicerina Bidestilada', qtd: '400 kg', ok: false }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2608', produto: 'Emulsão Vinílica PVA Adesivo', lote: 'LT-2612-08', volume: 4200, reator: null, dataProgramada: '', vencimento: '2026-12-24', turno: '1º Turno', duracaoH: 5, cipH: 1, prioridade: 'Alta', status: 'Não Programada', operador: 'Fernanda Costa', observacoes: 'Programar após R-02.', materiasPrimas: [{ nome: 'Acetato de Vinila', qtd: '2.400 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2609', produto: 'Dispersante Poliacrílico 40%', lote: 'LT-2612-09', volume: 2800, reator: null, dataProgramada: '', vencimento: '2026-12-25', turno: '2º Turno', duracaoH: 5, cipH: 1, prioridade: 'Média', status: 'Não Programada', operador: 'Marcos Oliveira', observacoes: 'Neutralização com Soda 50%.', materiasPrimas: [{ nome: 'Soda Cáustica 50%', qtd: '800 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2610', produto: 'Solvente Aromático Blend 150', lote: 'LT-2612-10', volume: 2900, reator: null, dataProgramada: '', vencimento: '2026-12-27', turno: '1º Turno', duracaoH: 4, cipH: 1, prioridade: 'Média', status: 'Não Programada', operador: 'Rafael Mendes', observacoes: 'Controle ponto de fulgor.', materiasPrimas: [{ nome: 'Nafta Aromática', qtd: '1.900 L', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2611', produto: 'Resina Poliéster Insaturada', lote: 'LT-2612-11', volume: 4400, reator: null, dataProgramada: '', vencimento: '2026-12-30', turno: '1º Turno', duracaoH: 8, cipH: 2, prioridade: 'Normal', status: 'Não Programada', operador: 'André Santos', observacoes: 'Reposição de estoque.', materiasPrimas: [{ nome: 'Propilenoglicol USP', qtd: '1.600 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] },
-    { id: 'OP-2612', produto: 'Aditivo Nivelante Acrílico', lote: 'LT-2612-12', volume: 4000, reator: 'R-01', dataProgramada: '2026-12-23', vencimento: '2026-12-26', turno: '1º Turno', duracaoH: 5, cipH: 1, prioridade: 'Média', status: 'Programada', operador: 'Carlos Silva', observacoes: 'Filtração bag 25u.', materiasPrimas: [{ nome: 'Copolímero Acrílico', qtd: '2.400 kg', ok: true }], etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }] }
-  ]
+  fiscalItems: [],
+  ops: []
 };
 
 function formatNumber(n) { return Number(n || 0).toLocaleString('pt-BR'); }
@@ -342,6 +272,12 @@ function applyPainelData(data) {
       status: 'Ativo'
     }));
   }
+  if (Array.isArray(data.operadores)) {
+    OPERATORS = data.operadores;
+  }
+  if (Array.isArray(data.fiscalItems)) {
+    state.fiscalItems = data.fiscalItems;
+  }
   if (Array.isArray(data.ops)) {
     state.ops = data.ops.map(o => ({
       id: o.id,
@@ -409,7 +345,8 @@ async function syncOpProtheus(op) {
     reator: op.reator || '',
     dataProgramada: op.dataProgramada || '',
     prioridade: op.prioridade || 'Normal',
-    observacoes: op.observacoes || ''
+    observacoes: op.observacoes || '',
+    operador: op.operador || ''
   };
   if (twebReady && typeof twebchannel !== 'undefined') {
     twebchannel.jsToAdvpl('PROGRAMAR_OP', JSON.stringify(payload));
