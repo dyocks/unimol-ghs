@@ -82,19 +82,31 @@ function isOpEmpenhoParcial(op) {
   const est = Number(op.qtdEstrutura || 0);
   return est > 0 && emp < est;
 }
+function isOpReservaParcial(op) {
+  if (!op) return false;
+  const res = Number(op.qtdReservas || 0);
+  if (res <= 0) return false;
+  if (op.reservaParcial) return true;
+  const est = Number(op.qtdEstrutura || 0);
+  const emp = Number(op.qtdEmpenhos || 0);
+  return est > 0 && (res + emp) < est;
+}
 function getOpReservaBadge(op) {
   if (!op) return '';
   const emp = Number(op.qtdEmpenhos || 0);
   const res = Number(op.qtdReservas || 0);
   const est = Number(op.qtdEstrutura || 0);
   const parcial = isOpEmpenhoParcial(op);
+  const resParcial = isOpReservaParcial(op);
   const empBadge = emp > 0
     ? (parcial
         ? `<span class="pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a;" title="${emp} de ${est || '?'} componente(s) empenhado(s)">Empenhado Parcialmente (${emp}${est > 0 ? '/' + est : ''})</span>`
         : `<span class="pill st-conc" title="100% empenhado (${emp} item(ns) SD4)">Empenhada (${emp})</span>`)
     : '';
   const resBadge = res > 0
-    ? `<span class="pill st-prog" title="${res} reserva(s) SC0">Reservada (${res})</span>`
+    ? (resParcial
+        ? `<span class="pill" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;" title="${res} reserva(s) SC0 — faltam itens/saldos">Reservado Parcialmente (${res}${est > 0 ? '/' + est : ''})</span>`
+        : `<span class="pill st-prog" title="100% reservado (${res} reserva(s) SC0)">Reservada (${res})</span>`)
     : '';
   if (empBadge || resBadge) {
     return [empBadge, resBadge].filter(Boolean).join(' ');
@@ -395,6 +407,7 @@ function applyPainelData(data) {
       qtdEmpenhos: Number(o.qtdEmpenhos || 0),
       qtdEstrutura: Number(o.qtdEstrutura || 0),
       empenhoParcial: !!o.empenhoParcial,
+      reservaParcial: !!o.reservaParcial,
       ultAlteracaoUsr: cleanOperatorName(o.ultAlteracaoUsr || ''),
       ultAlteracaoData: o.ultAlteracaoData || '',
       dataEncerramento: o.dataEncerramento || '',

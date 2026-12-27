@@ -33,7 +33,8 @@ function sortCockpitList(arr) {
     if (col === 'reservaEmp') {
       const rank = (o) => {
         if (Number(o.qtdEmpenhos || 0) > 0) return isOpEmpenhoParcial(o) ? 2 : 1;
-        return Number(o.qtdReservas || 0) > 0 ? 3 : 4;
+        if (Number(o.qtdReservas || 0) > 0) return isOpReservaParcial(o) ? 4 : 3;
+        return 5;
       };
       return (rank(a) - rank(b)) * dir;
     }

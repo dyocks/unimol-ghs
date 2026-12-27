@@ -4,7 +4,7 @@ function getResStatusKey(op) {
   const emp = Number(op.qtdEmpenhos || 0);
   const res = Number(op.qtdReservas || 0);
   if (emp > 0) return isOpEmpenhoParcial(op) ? 'PARCIAL' : 'EMPENHADA';
-  if (res > 0) return 'RESERVADA';
+  if (res > 0) return isOpReservaParcial(op) ? 'RES_PARCIAL' : 'RESERVADA';
   return 'PENDENTE';
 }
 
@@ -15,7 +15,9 @@ function getResFilteredOps() {
     const emp = Number(o.qtdEmpenhos || 0);
     const res = Number(o.qtdReservas || 0);
     const parcial = isOpEmpenhoParcial(o);
-    if (state.resStatusFilter === 'RESERVADA' && res === 0) return false;
+    const resParcial = isOpReservaParcial(o);
+    if (state.resStatusFilter === 'RESERVADA' && (res === 0 || resParcial)) return false;
+    if (state.resStatusFilter === 'RES_PARCIAL' && (res === 0 || !resParcial)) return false;
     if (state.resStatusFilter === 'EMPENHADA' && (emp === 0 || parcial)) return false;
     if (state.resStatusFilter === 'PARCIAL' && (emp === 0 || !parcial)) return false;
     if (state.resStatusFilter === 'PENDENTE' && (emp > 0 || res > 0)) return false;
@@ -98,7 +100,7 @@ function renderResDetailPanel() {
             const maxDisp = defaultArm === '01' ? s01 : sBuf;
             const sugQtd = faltante > 0 ? Math.min(faltante, maxDisp > 0 ? maxDisp : faltante) : 0;
             const reservas = Array.isArray(it.reservas) ? it.reservas : [];
-            const jaReservado = reservas.length > 0 || faltante <= 0.000001;
+            const jaReservado = faltante <= 0.000001;
             const canRes = (s01 > 0 || sBuf > 0) && faltante > 0.000001;
             return `
               <tr>
@@ -145,7 +147,8 @@ function renderResDetailPanel() {
 
 function renderReservasEmpenhos() {
   const openOps = state.ops.filter(o => o.status !== 'Concluída');
-  const cntRes = openOps.filter(o => Number(o.qtdReservas || 0) > 0).length;
+  const cntRes = openOps.filter(o => Number(o.qtdReservas || 0) > 0 && !isOpReservaParcial(o)).length;
+  const cntResParc = openOps.filter(o => Number(o.qtdReservas || 0) > 0 && isOpReservaParcial(o)).length;
   const cntEmp = openOps.filter(o => Number(o.qtdEmpenhos || 0) > 0 && !isOpEmpenhoParcial(o)).length;
   const cntParc = openOps.filter(o => Number(o.qtdEmpenhos || 0) > 0 && isOpEmpenhoParcial(o)).length;
   const cntPend = openOps.filter(o => Number(o.qtdReservas || 0) === 0 && Number(o.qtdEmpenhos || 0) === 0).length;
@@ -155,12 +158,13 @@ function renderReservasEmpenhos() {
     { k: 'ALL', l: 'OPs em Aberto', v: openOps.length, c: '' },
     { k: 'EMPENHADA', l: 'Empenhadas (100%)', v: cntEmp, c: 'c-green' },
     { k: 'PARCIAL', l: 'Empenhado Parcialmente', v: cntParc, c: 'c-amber' },
-    { k: 'RESERVADA', l: 'Reservadas (SC0)', v: cntRes, c: 'c-blue' },
+    { k: 'RESERVADA', l: 'Reservadas (100%)', v: cntRes, c: 'c-blue' },
+    { k: 'RES_PARCIAL', l: 'Reservado Parcialmente', v: cntResParc, c: 'c-amber' },
     { k: 'PENDENTE', l: 'Precisa Empenho / Res.', v: cntPend, c: 'c-red' }
   ];
 
   return `
-    <div class="kpi-grid-5">
+    <div class="kpi-grid-6">
       ${kpis.map(k => `
         <div class="kpi-btn ${state.resStatusFilter === k.k ? 'active' : ''}" onclick="setResStatusFilter('${k.k}')">
           <span class="kpi-lbl">${k.l}</span>
@@ -250,6 +254,7 @@ function applyOpResData(data, showMsg) {
     op.qtdEmpenhos = Number(data.qtdEmpenhos || 0);
     if (data.qtdEstrutura !== undefined) op.qtdEstrutura = Number(data.qtdEstrutura || 0);
     if (data.empenhoParcial !== undefined) op.empenhoParcial = !!data.empenhoParcial;
+    if (data.reservaParcial !== undefined) op.reservaParcial = !!data.reservaParcial;
   }
   if (showMsg && data.msg) showToast(data.msg);
   renderAll();
