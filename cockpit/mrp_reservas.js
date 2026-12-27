@@ -116,7 +116,9 @@ function renderResDetailPanel() {
                   `).join('')}
                 </td>
                 <td>
-                  ${canRes ? `
+                  ${Number(it.qtdEmp || 0) > 0
+                    ? `<span class="pill st-conc" title="Item já empenhado na SD4">✓ OK</span>`
+                    : canRes ? `
                     <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
                       <select id="res-arm-${idx}" class="f-sel" style="width:74px; padding:4px 6px; font-size:0.74rem;">
                         <option value="01" ${defaultArm === '01' ? 'selected' : ''}>01</option>
