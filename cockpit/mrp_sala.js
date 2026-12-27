@@ -281,7 +281,7 @@ function openProtheusOpForm(opId) {
         </select>
       </div>
       <div class="f-group" style="grid-column:span 2;">
-        <label>Operador (PCP / Admin / Produção)</label>
+        <label>Operador (PCP / Qualidade / Admin / Produção)</label>
         <select name="operador" class="f-sel">
           <option value="">-- Não definido --</option>
           ${OPERATORS.map(o => {
