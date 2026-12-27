@@ -23,6 +23,8 @@ const state = {
   cockpitStatusFilter: 'ALL',
   cockpitDueFilter: 'ALL',
   cockpitSearch: '',
+  cockpitSortCol: '',
+  cockpitSortDir: 'asc',
   expandedOpIds: {},
   ganttScale: 'semana',
   calView: 'semana',

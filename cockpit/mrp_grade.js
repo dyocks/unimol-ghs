@@ -10,8 +10,80 @@ function matchDueKey(op, dueKey) {
   return true;
 }
 
+function getCockpitFilteredList() {
+  const q = state.cockpitSearch.trim().toLowerCase();
+  const dueFilter = state.cockpitDueFilter || 'ALL';
+  const filtered = state.ops.filter(o =>
+    (state.cockpitStatusFilter === 'ALL' ? o.status !== 'Concluída' : o.status === state.cockpitStatusFilter) &&
+    (dueFilter === 'ALL' || (o.status !== 'Concluída' && matchDueKey(o, dueFilter))) &&
+    (!q || o.id.toLowerCase().includes(q) || o.produto.toLowerCase().includes(q) || o.lote.toLowerCase().includes(q) || (o.reator || '').toLowerCase().includes(q))
+  );
+  return sortCockpitList(filtered);
+}
+
+function sortCockpitList(arr) {
+  const col = state.cockpitSortCol;
+  if (!col) return arr;
+  const dir = state.cockpitSortDir === 'desc' ? -1 : 1;
+  const prioRank = { 'Alta': 1, 'Média': 2, 'Normal': 3 };
+  return [...arr].sort((a, b) => {
+    if (col === 'volume') {
+      return (Number(a.volume || 0) - Number(b.volume || 0)) * dir;
+    }
+    if (col === 'prioridade') {
+      return ((prioRank[a.prioridade] || 9) - (prioRank[b.prioridade] || 9)) * dir;
+    }
+    const va = String(a[col] || '');
+    const vb = String(b[col] || '');
+    if (col === 'vencimento' || col === 'dataProgramada') {
+      if (!va && !vb) return 0;
+      if (!va) return 1;
+      if (!vb) return -1;
+      return va.localeCompare(vb) * dir;
+    }
+    return va.localeCompare(vb, 'pt-BR', { numeric: true, sensitivity: 'base' }) * dir;
+  });
+}
+
+function renderCockpitRowsHtml(list) {
+  if (list.length === 0) {
+    return '<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">Nenhuma OP encontrada para o filtro selecionado.</td></tr>';
+  }
+  return list.map(op => `
+    <tr onclick="openProtheusOpForm('${op.id}')" style="cursor:pointer;" title="Clique para editar a OP">
+      <td><div class="op-code">${op.id}</div><div class="ghs-card-sub">${op.lote}</div></td>
+      <td><strong>${op.produto}</strong></td>
+      <td class="num">${formatNumber(op.volume)} kg/L</td>
+      <td>${getDueBadge(op.vencimento)}</td>
+      <td><strong>${op.reator || '—'}</strong></td>
+      <td>${formatDateBR(op.dataProgramada)}</td>
+      <td><span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span></td>
+      <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
+      <td>
+        ${op.status === 'Prevista' ? `
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-ghs btn-ghs-sm" onclick="event.stopPropagation();openGradeActionModal('data','${op.id}')">Alterar Data Prevista</button>
+            <button type="button" class="btn-ghs btn-ghs-sm" onclick="event.stopPropagation();openGradeActionModal('prioridade','${op.id}')">Alterar Prioridade</button>
+            <button type="button" class="btn-ghs btn-ghs-sm" onclick="event.stopPropagation();openGradeActionModal('status','${op.id}')">Alterar Status</button>
+          </div>
+        ` : op.status === 'Programada' ? `
+          <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="event.stopPropagation();openGradeActionModal('cancelar','${op.id}')">Cancelar</button>
+        ` : '<span class="ghs-card-sub">—</span>'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderCockpitCountHtml(list) {
+  const openCount = state.ops.filter(o => o.status !== 'Concluída').length;
+  const totalBase = state.cockpitStatusFilter === 'ALL' ? openCount : state.ops.length;
+  const dueFilter = state.cockpitDueFilter || 'ALL';
+  return `Exibindo ${list.length} de ${totalBase} OPs${dueFilter !== 'ALL' ? ` • Vencimento: <strong>${dueFilter.toUpperCase()}</strong> <a href="#" onclick="setCockpitCardDue('${state.cockpitStatusFilter}','ALL');return false;" style="color:#0072B2;">(Limpar)</a>` : ''}`;
+}
+
 function renderCockpitERP() {
-  const byStatus = (k) => k === 'ALL' ? state.ops.filter(o => o.status !== 'Concluída') : state.ops.filter(o => o.status === k);
+  const openOps = state.ops.filter(o => o.status !== 'Concluída');
+  const byStatus = (k) => k === 'ALL' ? openOps : state.ops.filter(o => o.status === k);
   const dueStats = (k) => {
     const arr = byStatus(k);
     return {
@@ -22,20 +94,21 @@ function renderCockpitERP() {
   };
   const cnt = (s) => state.ops.filter(o => o.status === s).length;
   const cards = [
-    { k: 'ALL', l: 'Total OPs', v: state.ops.length, c: '', showDue: true, showMes: false },
+    { k: 'ALL', l: 'Total OPs', v: openOps.length, c: '', showDue: true, showMes: false },
     { k: 'Prevista', l: 'Previstas', v: cnt('Prevista'), c: 'c-red', showDue: true, showMes: true },
     { k: 'Programada', l: 'Programadas', v: cnt('Programada'), c: 'c-blue', showDue: true, showMes: false },
     { k: 'Em Produção', l: 'Em Produção', v: cnt('Em Produção'), c: 'c-indigo', showDue: true, showMes: false },
     { k: 'Em CQ', l: 'Em CQ', v: cnt('Em CQ'), c: 'c-violet', showDue: true, showMes: false },
     { k: 'Concluída', l: 'Concluídas', v: cnt('Concluída'), c: 'c-green', showDue: false, showMes: false }
   ];
-  const q = state.cockpitSearch.trim().toLowerCase();
   const dueFilter = state.cockpitDueFilter || 'ALL';
-  const list = state.ops.filter(o =>
-    (state.cockpitStatusFilter === 'ALL' || o.status === state.cockpitStatusFilter) &&
-    (dueFilter === 'ALL' || (o.status !== 'Concluída' && matchDueKey(o, dueFilter))) &&
-    (!q || o.id.toLowerCase().includes(q) || o.produto.toLowerCase().includes(q) || o.lote.toLowerCase().includes(q) || (o.reator || '').toLowerCase().includes(q))
-  );
+  const list = getCockpitFilteredList();
+
+  const sortTh = (col, label, extraCls = '') => {
+    const isAct = state.cockpitSortCol === col;
+    const icon = isAct ? (state.cockpitSortDir === 'desc' ? '▼' : '▲') : '⇅';
+    return `<th class="${extraCls}" onclick="toggleCockpitSort('${col}')" style="cursor:pointer; user-select:none; white-space:nowrap;" title="Ordenar por ${label}">${label} <span style="font-size:0.65rem; opacity:${isAct ? '1' : '0.45'}; color:${isAct ? '#0072B2' : 'inherit'};">${icon}</span></th>`;
+  };
 
   return `
     <div class="kpi-grid-6">
@@ -62,44 +135,26 @@ function renderCockpitERP() {
 
     <div class="ghs-card">
       <div class="ghs-card-head">
-        <input type="text" class="f-inp" style="max-width:340px;" value="${state.cockpitSearch}" oninput="setCockpitSearch(this.value)" placeholder="Buscar por OP, produto, lote ou reator...">
-        <span class="ghs-card-sub">
-          Exibindo ${list.length} de ${state.ops.length} OPs
-          ${dueFilter !== 'ALL' ? ` • Vencimento: <strong>${dueFilter.toUpperCase()}</strong> <a href="#" onclick="setCockpitCardDue('${state.cockpitStatusFilter}','ALL');return false;" style="color:#0072B2;">(Limpar)</a>` : ''}
-        </span>
+        <input type="text" id="cockpit-search-inp" class="f-inp" style="max-width:340px;" value="${state.cockpitSearch.replace(/"/g, '&quot;')}" oninput="setCockpitSearch(this.value)" placeholder="Buscar por OP, produto, lote ou reator...">
+        <span id="cockpit-count-info" class="ghs-card-sub">${renderCockpitCountHtml(list)}</span>
       </div>
       <div class="tbl-wrap">
         <table class="ghs-table">
           <thead>
             <tr>
-              <th>OP / Lote</th><th>Produto</th><th class="num">Volume</th>
-              <th>Vencimento</th><th>Reator</th><th>Data Prog.</th><th>Prioridade</th><th>Status</th><th>Ações</th>
+              ${sortTh('id', 'OP / Lote')}
+              ${sortTh('produto', 'Produto')}
+              ${sortTh('volume', 'Volume', 'num')}
+              ${sortTh('vencimento', 'Vencimento')}
+              ${sortTh('reator', 'Reator')}
+              ${sortTh('dataProgramada', 'Data Prog.')}
+              ${sortTh('prioridade', 'Prioridade')}
+              ${sortTh('status', 'Status')}
+              <th>Ações</th>
             </tr>
           </thead>
-          <tbody>
-            ${list.map(op => `
-                <tr>
-                  <td><div class="op-code">${op.id}</div><div class="ghs-card-sub">${op.lote}</div></td>
-                  <td><strong>${op.produto}</strong></td>
-                  <td class="num">${formatNumber(op.volume)} kg/L</td>
-                  <td>${getDueBadge(op.vencimento)}</td>
-                  <td><strong>${op.reator || '—'}</strong></td>
-                  <td>${formatDateBR(op.dataProgramada)}</td>
-                  <td><span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span></td>
-                  <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
-                  <td>
-                    ${op.status === 'Prevista' ? `
-                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button type="button" class="btn-ghs btn-ghs-sm" onclick="openGradeActionModal('data','${op.id}')">Alterar Data Prevista</button>
-                        <button type="button" class="btn-ghs btn-ghs-sm" onclick="openGradeActionModal('prioridade','${op.id}')">Alterar Prioridade</button>
-                        <button type="button" class="btn-ghs btn-ghs-sm" onclick="openGradeActionModal('status','${op.id}')">Alterar Status</button>
-                      </div>
-                    ` : op.status === 'Programada' ? `
-                      <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="openGradeActionModal('cancelar','${op.id}')">Cancelar</button>
-                    ` : '<span class="ghs-card-sub">—</span>'}
-                  </td>
-                </tr>
-              `).join('')}
+          <tbody id="cockpit-tbody">
+            ${renderCockpitRowsHtml(list)}
           </tbody>
         </table>
       </div>
@@ -107,6 +162,15 @@ function renderCockpitERP() {
   `;
 }
 
+function toggleCockpitSort(col) {
+  if (state.cockpitSortCol === col) {
+    state.cockpitSortDir = state.cockpitSortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.cockpitSortCol = col;
+    state.cockpitSortDir = 'asc';
+  }
+  renderAll();
+}
 function setCockpitStatusFilter(s) { state.cockpitStatusFilter = s; state.cockpitDueFilter = 'ALL'; renderAll(); }
 function setCockpitCardDue(s, d) {
   const same = (state.cockpitStatusFilter === s && state.cockpitDueFilter === d);
@@ -114,11 +178,26 @@ function setCockpitCardDue(s, d) {
   state.cockpitDueFilter = same ? 'ALL' : d;
   renderAll();
 }
-function setCockpitSearch(v) { state.cockpitSearch = v; renderAll(); }
+function setCockpitSearch(v) {
+  state.cockpitSearch = v;
+  const tbody = document.getElementById('cockpit-tbody');
+  const countEl = document.getElementById('cockpit-count-info');
+  if (tbody && countEl) {
+    const list = getCockpitFilteredList();
+    tbody.innerHTML = renderCockpitRowsHtml(list);
+    countEl.innerHTML = renderCockpitCountHtml(list);
+  } else {
+    renderAll();
+  }
+}
 function toggleExpandOp(id) { state.expandedOpIds[id] = !state.expandedOpIds[id]; renderAll(); }
+
+let _gradeActionCtx = null;
+
 function openGradeActionModal(tipo, opId) {
   const op = state.ops.find(o => o.id === opId);
   if (!op) return;
+  _gradeActionCtx = { tipo, opId };
   const titleEl = document.getElementById('grade-action-title');
   const subEl = document.getElementById('grade-action-sub');
   const bodyEl = document.getElementById('grade-action-body');
@@ -134,7 +213,7 @@ function openGradeActionModal(tipo, opId) {
       </div>
       <div class="f-group" style="margin-top:8px;">
         <label>Nova Data Prevista</label>
-        <input type="date" name="novaData" class="f-inp" value="${op.dataProgramada || ''}">
+        <input type="date" name="novaData" required class="f-inp" value="${op.dataProgramada || ''}">
       </div>
     `;
   } else if (tipo === 'prioridade') {
@@ -169,11 +248,46 @@ function openGradeActionModal(tipo, opId) {
   document.getElementById('grade-action-modal').classList.add('open');
 }
 function closeGradeActionModal() {
+  _gradeActionCtx = null;
   document.getElementById('grade-action-modal').classList.remove('open');
 }
-function submitGradeActionPlaceholder(e) {
+async function submitGradeAction(e) {
   e.preventDefault();
+  if (!_gradeActionCtx) { closeGradeActionModal(); return; }
+  const { tipo, opId } = _gradeActionCtx;
+  const op = state.ops.find(o => o.id === opId);
+  if (!op) { closeGradeActionModal(); return; }
+  const fd = new FormData(e.target);
+
+  if (tipo === 'data') {
+    const novaData = String(fd.get('novaData') || '').trim();
+    if (!novaData) { showToast('Informe a nova data prevista.'); return; }
+    op.dataProgramada = novaData;
+    showToast(`${op.id}: data prevista atualizada para ${formatDateBR(novaData)}.`);
+  } else if (tipo === 'prioridade') {
+    const novaPrio = String(fd.get('novaPrioridade') || 'Normal');
+    op.prioridade = novaPrio;
+    showToast(`${op.id}: prioridade alterada para ${novaPrio}.`);
+  } else if (tipo === 'cancelar') {
+    op.tipoOp = 'P';
+    op.status = 'Prevista';
+    showToast(`${op.id}: retornada para Prevista.`);
+  } else if (tipo === 'status') {
+    const novoTipo = String(fd.get('novoStatus') || 'P');
+    op.tipoOp = novoTipo;
+    if (novoTipo === 'P') {
+      op.status = 'Prevista';
+    } else if (op.status === 'Prevista') {
+      op.status = 'Programada';
+    }
+    showToast(`${op.id}: status alterado para ${op.status}.`);
+  }
+
   closeGradeActionModal();
-  showToast('Popup validado (sem ação configurada ainda).');
+  renderAll();
+  await syncOpProtheus(op);
+}
+function submitGradeActionPlaceholder(e) {
+  return submitGradeAction(e);
 }
 
