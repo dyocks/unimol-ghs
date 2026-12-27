@@ -1,15 +1,5 @@
 // MRP Planejamento: Sala de Controle
 
-function classifyReactorType(r) {
-  const txt = `${r.id || ''} ${r.type || ''}`.toUpperCase();
-  if (txt.includes('HOMOGENEIZADOR')) return 'Homogeneizadores';
-  if (txt.includes('TANQUE')) return 'Tanques';
-  if (txt.includes('ENVASADORA')) return 'Envasadoras';
-  if (txt.includes('ROLO') || txt.includes('ESCAMADOR')) return 'Rolo Escamador';
-  if (txt.includes('REATOR')) return 'Reatores';
-  return 'Outros Equipamentos';
-}
-
 function getReactorProdMetrics(reactorId) {
   const r = REACTORS.find(x => x.id === reactorId);
   const cap = r ? Number(r.capacity || 0) : 0;
@@ -26,10 +16,11 @@ function getReactorProdMetrics(reactorId) {
 }
 
 function renderSalaDeControle() {
-  const orderGroups = ['Reatores', 'Homogeneizadores', 'Tanques', 'Envasadoras', 'Rolo Escamador', 'Outros Equipamentos'];
+  const orderGroups = ['Reatores', 'Tanques'];
   const groups = new Map();
   REACTORS.forEach(r => {
     const g = classifyReactorType(r);
+    if (!orderGroups.includes(g)) return;
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(r);
   });
@@ -232,6 +223,7 @@ function openProtheusOpForm(opId) {
         <label>Reator ${canSwapReactor ? '' : '(Checklist OK)'}</label>
         ${canSwapReactor ? `
           <select name="reator" class="f-sel" onchange="onProtheusReatorChange(this.value)">
+            ${op.reator && !REACTORS.some(r => r.id === op.reator) ? `<option value="${op.reator}" selected>${op.reator} (Atual)</option>` : ''}
             ${REACTORS.map(r => `<option value="${r.id}" ${op.reator === r.id ? 'selected' : ''}>${r.id} • ${r.type} (Buf ${r.buffer || '--'})</option>`).join('')}
           </select>
         ` : `<input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.reator || ''}">`}

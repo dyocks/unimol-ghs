@@ -271,6 +271,19 @@ function normalizeProtheusPrio(p) {
   if (p === 'Media') return 'Média';
   return p || 'Normal';
 }
+function classifyReactorType(r) {
+  const txt = `${r.id || ''} ${r.type || ''}`.toUpperCase();
+  if (txt.includes('HOMOGENEIZADOR')) return 'Homogeneizadores';
+  if (txt.includes('TANQUE')) return 'Tanques';
+  if (txt.includes('ENVASADORA')) return 'Envasadoras';
+  if (txt.includes('ROLO') || txt.includes('ESCAMADOR')) return 'Rolo Escamador';
+  if (txt.includes('REATOR')) return 'Reatores';
+  return 'Outros Equipamentos';
+}
+function isAllowedReactor(r) {
+  const grp = classifyReactorType(r);
+  return grp === 'Reatores' || grp === 'Tanques';
+}
 let twebReady = false;
 function applyPainelData(data) {
   if (!data || data.status !== 'OK') {
@@ -286,7 +299,7 @@ function applyPainelData(data) {
       capacity: Number(r.capacity || 0),
       type: r.descri || r.id,
       status: 'Ativo'
-    }));
+    })).filter(isAllowedReactor);
   }
   if (Array.isArray(data.operadores)) {
     OPERATORS = data.operadores;
