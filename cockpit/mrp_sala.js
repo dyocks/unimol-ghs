@@ -4,15 +4,22 @@ function getReactorProdMetrics(reactorId) {
   const r = REACTORS.find(x => x.id === reactorId);
   const cap = r ? Number(r.capacity || 0) : 0;
   const ops = state.ops.filter(o => o.reator === reactorId && (o.status === 'Em Produção' || o.status === 'Em CQ'));
-  const fila = state.ops.filter(o => o.reator === reactorId && (o.status === 'Prevista' || o.status === 'Programada'));
+  const fila = state.ops.filter(o => o.reator === reactorId && o.status === 'Programada');
+  const previstas = state.ops.filter(o => o.reator === reactorId && o.status === 'Prevista');
   const volOp = ops.reduce((a, o) => {
     const saldo = Math.max(0, Number(o.volume || 0) - Number(o.produzido || 0)) || Number(o.volume || 0);
     return a + saldo;
   }, 0);
   const volFila = fila.reduce((a, o) => a + Number(o.volume || 0), 0);
+  const volPrev = previstas.reduce((a, o) => a + Number(o.volume || 0), 0);
   const batOp = (cap > 0 && volOp > 0) ? Math.ceil(volOp / cap) : 0;
   const occ = cap > 0 ? Math.min(100, Math.round((volOp / cap) * 100)) : 0;
-  return { cap, ops, count: ops.length, volOp, batOp, fila, filaCount: fila.length, volFila, occ };
+  return {
+    cap, ops, count: ops.length, volOp, batOp,
+    fila, filaCount: fila.length, volFila,
+    previstas, prevCount: previstas.length, volPrev,
+    occ
+  };
 }
 
 function renderSalaDeControle() {
@@ -67,9 +74,19 @@ function renderSalaDeControle() {
                     <div class="kpi-sub">${m.count} OP(s)</div>
                   </div>
                 </div>
-                <div class="reat-card-foot" style="white-space:normal; line-height:1.45;">
-                  <div><strong>Operando:</strong> ${m.count} OP(s) - ${formatDec(m.volOp)} KG${m.batOp > 1 ? ` • <strong style="color:#dc2626;">${m.batOp} bateladas</strong>` : m.batOp === 1 ? ' • 1 batelada' : ''}</div>
-                  <div style="color:#64748b;"><strong>Em Fila:</strong> ${m.filaCount} OP(s) - ${formatDec(m.volFila)} KG</div>
+                <div class="reat-card-foot">
+                  <div class="reat-stat-row ${m.count > 0 ? 'reat-stat-op' : 'reat-stat-empty'}">
+                    <span class="reat-stat-lbl"><span class="reat-stat-dot"></span>Operando</span>
+                    <span class="reat-stat-val">${m.count} OP(s) • ${formatDec(m.volOp)} KG${m.batOp > 1 ? `<span class="reat-bat-badge">${m.batOp} bat.</span>` : m.batOp === 1 ? '<span class="reat-bat-badge ok">1 bat.</span>' : ''}</span>
+                  </div>
+                  <div class="reat-stat-row ${m.filaCount > 0 ? 'reat-stat-fila' : 'reat-stat-empty'}">
+                    <span class="reat-stat-lbl"><span class="reat-stat-dot"></span>Em Fila (Firmes)</span>
+                    <span class="reat-stat-val">${m.filaCount} OP(s) • ${formatDec(m.volFila)} KG</span>
+                  </div>
+                  <div class="reat-stat-row ${m.prevCount > 0 ? 'reat-stat-prev' : 'reat-stat-empty'}">
+                    <span class="reat-stat-lbl"><span class="reat-stat-dot"></span>Previstas</span>
+                    <span class="reat-stat-val">${m.prevCount} OP(s) • ${formatDec(m.volPrev)} KG</span>
+                  </div>
                 </div>
               </button>
             `;
