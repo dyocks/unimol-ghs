@@ -416,6 +416,7 @@ function applyOpersData(data) {
   }
 }
 async function loadPainelProtheus() {
+  state.opersLoaded = false;
   if (twebReady && typeof twebchannel !== 'undefined') {
     setConnBadge('CONECTANDO PRODUÇÃO...', null);
     twebchannel.jsToAdvpl('LOAD_PAINEL', '{}');
