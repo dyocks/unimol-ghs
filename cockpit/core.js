@@ -49,6 +49,10 @@ const state = {
   romaneioExpanded: {},
   romaneioWmsLotes: {},
   romaneioSelLote: {},
+  docaItens: [],
+  docaSols: [],
+  docaLoading: false,
+  docaLoaded: false,
   kardexProduto: '',
   kardexProdutoDesc: '',
   kardexProdData: null,
@@ -99,6 +103,12 @@ function isOpReservaParcial(op) {
   const est = Number(op.qtdEstrutura || 0);
   const emp = Number(op.qtdEmpenhos || 0);
   return est > 0 && (res + emp) < est;
+}
+function canFirmarOp(op) {
+  if (!op) return false;
+  const emp100 = Number(op.qtdEmpenhos || 0) > 0 && !isOpEmpenhoParcial(op);
+  const res100 = Number(op.qtdReservas || 0) > 0 && !isOpReservaParcial(op);
+  return emp100 || res100;
 }
 function getOpReservaBadge(op) {
   if (!op) return '';
@@ -187,6 +197,9 @@ function switchTab(id) {
   }
   if (id === 'romaneio' && !state.romaneioLoaded && !state.romaneioLoading) {
     loadRomaneioProtheus();
+  }
+  if (id === 'doca' && !state.docaLoaded && !state.docaLoading) {
+    loadDoca44Protheus();
   }
 }
 function setActiveTab(id) { switchTab(id); }
@@ -284,6 +297,7 @@ function renderAll() {
   else if (state.activeTab === 'calendario') c.innerHTML = renderCalendarioCarteira();
   else if (state.activeTab === 'reservas') c.innerHTML = renderReservasEmpenhos();
   else if (state.activeTab === 'romaneio') c.innerHTML = renderRomaneio();
+  else if (state.activeTab === 'doca') c.innerHTML = renderDoca44();
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
 }
@@ -599,6 +613,12 @@ window.addEventListener('DOMContentLoaded', () => {
           applyWmsFefoData(JSON.parse(content));
         } else if (codeType === 'ROM_TRANSF_RES') {
           applyRomaneioData(JSON.parse(content), true);
+        } else if (codeType === 'SOL_TRANSF_RES') {
+          applyOpResData(JSON.parse(content), true);
+        } else if (codeType === 'DOCA44_DATA') {
+          applyDoca44Data(JSON.parse(content), false);
+        } else if (codeType === 'VAL_DOCA44_RES') {
+          applyDoca44Data(JSON.parse(content), true);
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {

@@ -100,9 +100,17 @@ function renderResDetailPanel() {
             const maxDisp = defaultArm === '01' ? s01 : sBuf;
             const sugQtd = faltante > 0 ? Math.min(faltante, maxDisp > 0 ? maxDisp : faltante) : 0;
             const reservas = Array.isArray(it.reservas) ? it.reservas : [];
+            const sols = Array.isArray(it.solicitacoes) ? it.solicitacoes : [];
             const isPI = String(it.tipo || '').toUpperCase() === 'PI';
             const jaReservado = faltante <= 0.000001;
             const canRes = !isPI && (s01 > 0 || sBuf > 0) && faltante > 0.000001;
+            const logArms = [
+              { cod: '02', lbl: '02 (Inflam.)', sld: Number(it.saldoLog02 || 0) },
+              { cod: '04', lbl: '04 (MP)', sld: Number(it.saldoLog04 || 0) },
+              { cod: '10', lbl: '10 (Embal.)', sld: Number(it.saldoLog10 || 0) }
+            ].filter(a => a.sld > 0);
+            const sDoca44 = Number(it.saldoDoca44 || 0);
+            const sugSol = logArms.length > 0 ? Math.min(faltante, logArms[0].sld) : 0;
             return `
               <tr>
                 <td>
@@ -138,7 +146,21 @@ function renderResDetailPanel() {
                       <input type="number" step="0.000001" min="0.000001" id="res-qtd-${idx}" class="f-inp" style="width:92px; padding:4px 6px; font-size:0.74rem;" value="${sugQtd > 0 ? Number(sugQtd.toFixed(6)) : ''}" placeholder="Qtd">
                       <button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="criarReservaItem('${det.op}', '${it.produto}', ${idx})">Reservar</button>
                     </div>
-                  ` : `<span class="ghs-card-sub" style="color:#dc2626;">Sem saldo</span>`}
+                  ` : `
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                      ${sDoca44 > 0 ? `<a href="#" onclick="setActiveTab('doca');return false;" class="pill st-prog" style="text-decoration:none;">Na Doca 44: ${formatDec(sDoca44)} (Validar)</a>` : ''}
+                      ${sols.map(sl => `<span class="pill pr-media" title="Solicitação MATA311 em aberto">Sol. #${sl.cod} (${sl.armOrig}→44): ${formatDec(sl.qtd)}</span>`).join('')}
+                      ${logArms.length > 0 ? `
+                        <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
+                          <select id="sol-arm-${idx}" class="f-sel" style="width:104px; padding:4px 6px; font-size:0.72rem;">
+                            ${logArms.map(a => `<option value="${a.cod}">${a.lbl}: ${formatDec(a.sld)}</option>`).join('')}
+                          </select>
+                          <input type="number" step="0.000001" min="0.000001" id="sol-qtd-${idx}" class="f-inp" style="width:80px; padding:4px 6px; font-size:0.72rem;" value="${sugSol > 0 ? Number(sugSol.toFixed(6)) : ''}" placeholder="Qtd">
+                          <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#f59e0b; color:#b45309; background:#fffbeb;" onclick="solicitarTransfLogistica('${det.op}', '${it.produto}', ${idx})">Solicitar p/ 44</button>
+                        </div>
+                      ` : (sDoca44 === 0 && sols.length === 0 ? `<span class="ghs-card-sub" style="color:#dc2626;">Sem saldo (01/Logística)</span>` : '')}
+                    </div>
+                  `}
                 </td>
               </tr>
             `;
@@ -317,5 +339,37 @@ async function estornarReservaItem(opId, recno) {
     state.resLoading = false;
     renderAll();
     showToast(`Erro ao derrubar reserva: ${err.message}`);
+  }
+}
+
+async function solicitarTransfLogistica(opId, produto, idx) {
+  const armEl = document.getElementById(`sol-arm-${idx}`);
+  const qtdEl = document.getElementById(`sol-qtd-${idx}`);
+  const armOrig = armEl ? armEl.value : '04';
+  const qtd = qtdEl ? Number(qtdEl.value) : 0;
+  if (!qtd || qtd <= 0) {
+    showToast('Informe uma quantidade válida para solicitar à Logística.');
+    return;
+  }
+  const payload = { op: opId, produto, armOrig, qtd };
+  state.resLoading = true;
+  renderAll();
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('SOL_TRANSF', JSON.stringify(payload));
+    return;
+  }
+  const auth = getAuthHeaderReat();
+  if (!auth) { state.resLoading = false; renderAll(); return; }
+  try {
+    const resp = await fetch(`${getApiBaseReat()}/soltransf`, {
+      method: 'POST',
+      headers: { 'Authorization': auth, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    applyOpResData(await resp.json(), true);
+  } catch (err) {
+    state.resLoading = false;
+    renderAll();
+    showToast(`Erro ao gerar solicitação MATA311: ${err.message}`);
   }
 }

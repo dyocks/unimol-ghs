@@ -431,10 +431,14 @@ async function handleSaveOp(e, id, ctx) {
   if (!op) return;
   const fd = new FormData(e.target);
   const tp = fd.get('tipoOp') || op.tipoOp || 'P';
+  if (op.status === 'Prevista' && tp === 'F' && !canFirmarOp(op)) {
+    showToast('Bloqueado: só é possível firmar OP Prevista 100% reservada ou 100% empenhada.');
+    return;
+  }
   op.turno = fd.get('turno');
   op.prioridade = fd.get('prioridade');
   op.tipoOp = tp;
-  op.status = tp === 'P' ? 'Prevista' : 'Firme';
+  op.status = tp === 'P' ? 'Prevista' : 'Em Produção';
   op.operador = fd.get('operador'); op.observacoes = fd.get('observacoes');
   if (ctx === 'drawer') closeDrawer();
   await syncOpProtheus(op);

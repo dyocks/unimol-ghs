@@ -304,6 +304,10 @@ async function submitGradeAction(e) {
     return;
   } else if (tipo === 'status') {
     const novoTipo = String(fd.get('novoStatus') || 'P');
+    if (op.status === 'Prevista' && novoTipo === 'F' && !canFirmarOp(op)) {
+      showToast('Bloqueado: só é possível firmar OP Prevista 100% reservada ou 100% empenhada.');
+      return;
+    }
     op.tipoOp = novoTipo;
     if (novoTipo === 'P') {
       op.status = 'Prevista';
