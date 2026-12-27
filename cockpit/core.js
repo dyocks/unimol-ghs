@@ -198,7 +198,7 @@ function switchTab(id) {
   if (id === 'romaneio' && !state.romaneioLoaded && !state.romaneioLoading) {
     loadRomaneioProtheus();
   }
-  if (id === 'doca' && !state.docaLoaded && !state.docaLoading) {
+  if (id === 'doca' && !state.docaLoading) {
     loadDoca44Protheus();
   }
 }
