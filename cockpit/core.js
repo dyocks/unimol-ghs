@@ -422,7 +422,7 @@ async function loadPainelProtheus() {
     showToast(`Erro ao consultar WSPCPREAT: ${err.message}`);
   }
 }
-async function syncOpProtheus(op) {
+async function syncOpProtheus(op, extra = {}) {
   const payload = {
     op: op.id,
     reator: op.reator || '',
@@ -434,6 +434,9 @@ async function syncOpProtheus(op) {
     tipoOp: op.tipoOp || (op.status === 'Prevista' ? 'P' : 'F'),
     turno: op.turno || '1º Turno'
   };
+  if (extra && extra.encerrar) {
+    payload.encerrar = true;
+  }
   if (twebReady && typeof twebchannel !== 'undefined') {
     twebchannel.jsToAdvpl('PROGRAMAR_OP', JSON.stringify(payload));
     return;

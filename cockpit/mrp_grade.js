@@ -65,6 +65,7 @@ function renderCockpitRowsHtml(list) {
             <button type="button" class="btn-ghs btn-ghs-sm" onclick="event.stopPropagation();openGradeActionModal('data','${op.id}')">Alterar Data Prevista</button>
             <button type="button" class="btn-ghs btn-ghs-sm" onclick="event.stopPropagation();openGradeActionModal('prioridade','${op.id}')">Alterar Prioridade</button>
             <button type="button" class="btn-ghs btn-ghs-sm" onclick="event.stopPropagation();openGradeActionModal('status','${op.id}')">Alterar Status</button>
+            <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="event.stopPropagation();openGradeActionModal('encerrar','${op.id}')">Encerrar</button>
           </div>
         ` : op.status === 'Programada' ? `
           <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="event.stopPropagation();openGradeActionModal('cancelar','${op.id}')">Cancelar</button>
@@ -233,6 +234,13 @@ function openGradeActionModal(tipo, opId) {
         Confirma o cancelamento / retorno para <strong>Prevista</strong> da OP <strong>${op.id}</strong>?
       </div>
     `;
+  } else if (tipo === 'encerrar') {
+    titleEl.textContent = 'Encerrar OP Prevista';
+    bodyEl.innerHTML = `
+      <div class="notice-warn" style="margin-bottom:0; border-color:#fecaca; background:#fef2f2; color:#991b1b;">
+        Confirma o encerramento da OP Prevista <strong>${op.id}</strong> (${op.produto})?
+      </div>
+    `;
   } else {
     titleEl.textContent = 'Alterar Status';
     bodyEl.innerHTML = `
@@ -272,6 +280,18 @@ async function submitGradeAction(e) {
     op.tipoOp = 'P';
     op.status = 'Prevista';
     showToast(`${op.id}: retornada para Prevista.`);
+  } else if (tipo === 'encerrar') {
+    if (op.status !== 'Prevista') {
+      showToast('Somente OPs Previstas podem ser encerradas.');
+      closeGradeActionModal();
+      return;
+    }
+    op.status = 'Concluída';
+    closeGradeActionModal();
+    renderAll();
+    showToast(`${op.id}: OP Prevista encerrada.`);
+    await syncOpProtheus(op, { encerrar: true });
+    return;
   } else if (tipo === 'status') {
     const novoTipo = String(fd.get('novoStatus') || 'P');
     op.tipoOp = novoTipo;
