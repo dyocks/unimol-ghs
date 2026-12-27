@@ -298,7 +298,7 @@ function cleanOperatorName(str) {
   } catch (e) {
     s = s.replace(/Â(?=\s|\u00A0|$)/g, '');
   }
-  s = s.replace(/Ã(?=[AEIOUaeiou])/g, 'Ç');
+  s = s.replace(/GONÃALVES/gi, 'GONÇALVES');
   return s.replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function normalizeOperatorsList(list) {
