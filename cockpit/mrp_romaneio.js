@@ -197,11 +197,26 @@ function renderRomaneio() {
       </div>
     </div>
 
+    <div class="print-only" style="margin-top:16px; border:1.5px solid #0f172a; border-radius:4px; display:grid; grid-template-columns:1fr 1fr 1fr; page-break-inside: avoid; break-inside: avoid; font-size:0.78rem;">
+      <div style="padding:10px 12px; border-right:1px solid #cbd5e1;">
+        <div><strong>Data / Hora Entrega:</strong></div>
+        <div style="margin-top:20px;">____/____/______ &nbsp;&nbsp; ____:____</div>
+      </div>
+      <div style="padding:10px 12px; border-right:1px solid #cbd5e1;">
+        <div><strong>Ass. Separador:</strong></div>
+        <div style="margin-top:20px;">_______________________________</div>
+      </div>
+      <div style="padding:10px 12px;">
+        <div><strong>Ass. Produção (Recebimento):</strong></div>
+        <div style="margin-top:20px;">_______________________________</div>
+      </div>
+    </div>
+
     <div class="print-only" style="page-break-before: always; break-before: page; page-break-inside: avoid; break-inside: avoid; font-size:0.78rem;">
       <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border:1.5px solid #0f172a; border-bottom:none; background:#f8fafc; border-radius:4px 4px 0 0;">
         <div>
           <div style="font-size:1rem; font-weight:800; color:#0f172a;">UNIMOL • Sistema Integrado de Gestão</div>
-          <div style="font-size:0.7rem; color:#475569;">FO-IT13-03 — Retorno de Matéria-Prima, Observações e Recebimento</div>
+          <div style="font-size:0.7rem; color:#475569;">FO-IT13-03 — Retorno de Matéria-Prima e Observações</div>
         </div>
         <div style="text-align:right; font-size:0.72rem;">
           <div><strong>Emissão:</strong> ${new Date().toLocaleString('pt-BR')}</div>
@@ -235,25 +250,10 @@ function renderRomaneio() {
         </tbody>
       </table>
 
-      <div style="border:1.5px solid #0f172a; border-radius:4px; margin-bottom:14px;">
+      <div style="border:1.5px solid #0f172a; border-radius:4px;">
         <div style="padding:6px 10px; border-bottom:1px solid #cbd5e1; font-weight:800; background:#f8fafc;">OBSERVAÇÕES GERAIS</div>
         <div style="padding:10px;">
           ${Array.from({ length: 6 }).map(() => `<div style="border-bottom:1px solid #cbd5e1; height:24px;"></div>`).join('')}
-        </div>
-      </div>
-
-      <div style="border:1.5px solid #0f172a; border-radius:4px; display:grid; grid-template-columns:1fr 1fr 1fr;">
-        <div style="padding:10px 12px; border-right:1px solid #cbd5e1;">
-          <div><strong>Data / Hora Entrega:</strong></div>
-          <div style="margin-top:20px;">____/____/______ &nbsp;&nbsp; ____:____</div>
-        </div>
-        <div style="padding:10px 12px; border-right:1px solid #cbd5e1;">
-          <div><strong>Ass. Logística (Separação):</strong></div>
-          <div style="margin-top:20px;">_______________________________</div>
-        </div>
-        <div style="padding:10px 12px;">
-          <div><strong>Ass. Produção (Recebimento):</strong></div>
-          <div style="margin-top:20px;">_______________________________</div>
         </div>
       </div>
     </div>
