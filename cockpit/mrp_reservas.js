@@ -100,12 +100,14 @@ function renderResDetailPanel() {
             const maxDisp = defaultArm === '01' ? s01 : sBuf;
             const sugQtd = faltante > 0 ? Math.min(faltante, maxDisp > 0 ? maxDisp : faltante) : 0;
             const reservas = Array.isArray(it.reservas) ? it.reservas : [];
+            const isPI = String(it.tipo || '').toUpperCase() === 'PI';
             const jaReservado = faltante <= 0.000001;
-            const canRes = (s01 > 0 || sBuf > 0) && faltante > 0.000001;
+            const canRes = !isPI && (s01 > 0 || sBuf > 0) && faltante > 0.000001;
             return `
               <tr>
                 <td>
                   <strong class="op-code">${it.produto}</strong>
+                  ${isPI ? '<span class="pill st-prog" style="margin-left:6px; font-size:0.66rem;">PI</span>' : ''}
                   <div class="ghs-card-sub" style="max-width:210px; white-space:normal;">${it.descricao || ''}</div>
                 </td>
                 <td class="num"><strong>${formatDec(it.qtdNec)}</strong> ${it.um || ''}</td>
@@ -113,7 +115,7 @@ function renderResDetailPanel() {
                 <td class="num" style="color:${sBuf > 0 ? '#0284c7' : '#94a3b8'}; font-weight:700;">${armBuf && armBuf !== '01' ? formatDec(sBuf) : '—'}</td>
                 <td class="num">${Number(it.qtdEmp || 0) > 0 ? `<span class="pill st-conc">${formatDec(it.qtdEmp)}</span>` : '<span class="ghs-card-sub">0,00</span>'}</td>
                 <td>
-                  ${reservas.length === 0 ? '<span class="ghs-card-sub">Sem reserva</span>' : reservas.map(r => `
+                  ${reservas.length === 0 ? `<span class="ghs-card-sub">${isPI ? 'Produto Intermediário' : 'Sem reserva'}</span>` : reservas.map(r => `
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:3px 6px; margin-bottom:4px; border-radius:6px; background:#eff6ff; border:1px solid #bfdbfe; font-size:0.72rem;">
                       <span><strong>#${r.num}</strong> • Arm ${r.armazem}${r.lote ? ` • Lt ${r.lote}` : ''} • <strong>${formatDec(r.qtd)}</strong></span>
                       <button type="button" class="btn-ghs btn-ghs-sm" style="padding:1px 6px; font-size:0.68rem; border-color:#fca5a5; color:#dc2626;" onclick="estornarReservaItem('${det.op}', ${r.recno})" title="Derrubar esta reserva">Derrubar</button>
@@ -121,11 +123,13 @@ function renderResDetailPanel() {
                   `).join('')}
                 </td>
                 <td>
-                  ${Number(it.qtdEmp || 0) > 0
-                    ? `<span class="pill st-conc" title="Item já empenhado na SD4">✓ OK</span>`
-                    : jaReservado
-                      ? `<span class="pill st-prog" title="Item já reservado na SC0">✓ Reservado</span>`
-                      : canRes ? `
+                  ${isPI
+                    ? `<span class="pill st-conc" title="Produto Intermediário (PI) não necessita reserva/empenho">✓ OK • Produto Intermediário</span>`
+                    : Number(it.qtdEmp || 0) > 0
+                      ? `<span class="pill st-conc" title="Item já empenhado na SD4">✓ OK</span>`
+                      : jaReservado
+                        ? `<span class="pill st-prog" title="Item já reservado na SC0">✓ Reservado</span>`
+                        : canRes ? `
                     <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
                       <select id="res-arm-${idx}" class="f-sel" style="width:74px; padding:4px 6px; font-size:0.74rem;">
                         <option value="01" ${defaultArm === '01' ? 'selected' : ''}>01</option>
