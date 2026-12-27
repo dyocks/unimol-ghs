@@ -58,24 +58,35 @@ function renderRomaneioRowsHtml(groups) {
     const wmsInfo = state.romaneioWmsLotes[g.produto] || null;
     const lotes = (wmsInfo && Array.isArray(wmsInfo.lotes)) ? wmsInfo.lotes : [];
     const selVal = state.romaneioSelLote[g.key] || (lotes.length > 0 ? `${lotes[0].lote}|${lotes[0].validade || ''}` : '');
+    const [selLote, selValDt] = selVal ? selVal.split('|') : ['', ''];
+    const selValFmt = selValDt ? formatDateBR(selValDt.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')) : '';
     const needLote = g.rastro === 'L';
+    const opsResumo = g.detalhes.map(d => `${d.op} (#${d.num})`).join(', ');
 
     const mainRow = `
       <tr>
-        <td style="width:36px; text-align:center;">
+        <td class="no-print" style="width:36px; text-align:center;">
           <button type="button" class="btn-ghs btn-ghs-sm" style="width:24px; height:24px; padding:0; justify-content:center; font-weight:800;" onclick="toggleRomaneioExpand('${g.key}')" title="Ver OPs/Reservas">${exp ? '−' : '+'}</button>
         </td>
+        <td class="print-only" style="width:28px; text-align:center; font-size:0.95rem;">☐</td>
         <td>
           <strong>${g.reator || '—'}</strong>
           <div class="ghs-card-sub">01 → <strong>Buf ${g.buffer}</strong></div>
         </td>
         <td>
           <strong class="op-code">${g.produto}</strong>
-          ${needLote ? '<span class="pill pr-media" style="margin-left:6px;">Lote</span>' : ''}
+          ${needLote ? '<span class="pill pr-media no-print" style="margin-left:6px;">Lote</span>' : ''}
           <div class="ghs-card-sub" style="max-width:260px; white-space:normal;">${g.descricao || ''}</div>
         </td>
         <td class="num"><strong>${formatDec(g.qtdTotal)}</strong> ${g.um || ''}</td>
-        <td>${g.detalhes.length} reserva(s)</td>
+        <td>
+          <span class="no-print">${g.detalhes.length} reserva(s)</span>
+          <span class="print-only" style="font-size:0.7rem;">${opsResumo}</span>
+        </td>
+        <td class="print-only" style="min-width:110px;">
+          ${selLote ? `<strong>${selLote}</strong>${selValFmt ? `<div style="font-size:0.68rem;">Val: ${selValFmt}</div>` : ''}` : '________________'}
+        </td>
+        <td class="print-only" style="min-width:90px;">____________</td>
         <td class="no-print">
           ${wmsInfo && wmsInfo.loading
             ? '<span class="ghs-card-sub">Consultando WMS...</span>'
@@ -116,11 +127,27 @@ function renderRomaneio() {
   const reatBufOpts = Array.from(new Set(allItems.map(i => `${i.reator}|${i.buffer}`))).sort();
   const groups = getRomaneioConsolidated();
   const totalQtd = groups.reduce((s, g) => s + g.qtdTotal, 0);
+  const solicitante = sessionStorage.getItem('pcp_reat_user') || 'PCP';
+  const filtroDestino = state.romaneioReatorFilter === 'ALL'
+    ? 'Todos Reatores / Buffers'
+    : state.romaneioReatorFilter.replace('|', ' → Buf ');
 
   return `
-    <div class="print-only">
-      <div style="font-size:1.1rem; font-weight:800;">ROMANEIO DE SEPARAÇÃO — ARMAZÉM 01 PARA REATORES</div>
-      <div style="font-size:0.8rem; color:#475569;">Emitido em ${new Date().toLocaleString('pt-BR')} • ${groups.length} item(ns) consolidado(s)</div>
+    <div class="print-only" style="margin-bottom:12px; border:1.5px solid #0f172a; border-radius:4px; overflow:hidden;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-bottom:1.5px solid #0f172a; background:#f8fafc;">
+        <div>
+          <div style="font-size:1.05rem; font-weight:800; color:#0f172a;">UNIMOL • Sistema Integrado de Gestão</div>
+          <div style="font-size:0.72rem; color:#475569;">ISO 9001 | ISO 14001 | ISO 45001</div>
+        </div>
+        <div style="text-align:right; font-size:0.75rem;">
+          <div><strong>Documento:</strong> FO-IT13-03</div>
+          <div><strong>Emissão:</strong> ${new Date().toLocaleString('pt-BR')}</div>
+        </div>
+      </div>
+      <div style="padding:6px 12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.78rem; background:#ffffff;">
+        <span><strong>Separação de Matéria-Prima para Produção (Romaneio 01 → Reatores)</strong></span>
+        <span><strong>Solicitante:</strong> ${solicitante} • <strong>Destino:</strong> ${filtroDestino}${state.romaneioDateFilter ? ` • <strong>Prog.:</strong> ${formatDateBR(state.romaneioDateFilter)}` : ''}</span>
+      </div>
     </div>
 
     <div class="kpi-grid-5 no-print" style="grid-template-columns:repeat(3, 1fr);">
@@ -151,11 +178,14 @@ function renderRomaneio() {
         <table class="ghs-table">
           <thead>
             <tr>
-              <th></th>
+              <th class="no-print"></th>
+              <th class="print-only">OK</th>
               <th>Reator / Destino</th>
               <th>Produto</th>
               <th class="num">Qtd Total</th>
-              <th>Reservas</th>
+              <th>OPs / Reservas</th>
+              <th class="print-only">Lote / Validade</th>
+              <th class="print-only">Endereço WMS</th>
               <th class="no-print">Lote FEFO (API WMS)</th>
               <th class="no-print">Ações</th>
             </tr>
@@ -164,6 +194,27 @@ function renderRomaneio() {
             ${renderRomaneioRowsHtml(groups)}
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <div class="print-only" style="margin-top:14px; border:1.5px solid #0f172a; border-radius:4px; font-size:0.76rem;">
+      <div style="padding:6px 10px; border-bottom:1px solid #cbd5e1; font-weight:800; background:#f8fafc;">RETORNO / OBSERVAÇÕES</div>
+      <div style="padding:10px 10px 26px 10px; border-bottom:1.5px solid #0f172a; color:#64748b;">
+        ____________________________________________________________________________________________________
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr;">
+        <div style="padding:8px 10px; border-right:1px solid #cbd5e1;">
+          <div><strong>Data / Hora Entrega:</strong></div>
+          <div style="margin-top:14px;">____/____/______ &nbsp;&nbsp; ____:____</div>
+        </div>
+        <div style="padding:8px 10px; border-right:1px solid #cbd5e1;">
+          <div><strong>Ass. Logística (Separação):</strong></div>
+          <div style="margin-top:14px;">_______________________________</div>
+        </div>
+        <div style="padding:8px 10px;">
+          <div><strong>Ass. Produção (Recebimento):</strong></div>
+          <div style="margin-top:14px;">_______________________________</div>
+        </div>
       </div>
     </div>
   `;
