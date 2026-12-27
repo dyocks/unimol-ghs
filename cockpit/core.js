@@ -40,6 +40,15 @@ const state = {
   resSelectedOpId: '',
   resOpDetail: null,
   resLoading: false,
+  romaneioItems: [],
+  romaneioLoading: false,
+  romaneioLoaded: false,
+  romaneioReatorFilter: 'ALL',
+  romaneioDateFilter: '',
+  romaneioSearch: '',
+  romaneioExpanded: {},
+  romaneioWmsLotes: {},
+  romaneioSelLote: {},
   kardexProduto: '',
   kardexProdutoDesc: '',
   kardexProdData: null,
@@ -176,6 +185,9 @@ function switchTab(id) {
   if (id === 'fiscal' && !state.fiscalLoaded && !state.fiscalLoading) {
     loadFiscalProtheus();
   }
+  if (id === 'romaneio' && !state.romaneioLoaded && !state.romaneioLoading) {
+    loadRomaneioProtheus();
+  }
 }
 function setActiveTab(id) { switchTab(id); }
 
@@ -271,6 +283,7 @@ function renderAll() {
   else if (state.activeTab === 'gantt') c.innerHTML = renderGantt();
   else if (state.activeTab === 'calendario') c.innerHTML = renderCalendarioCarteira();
   else if (state.activeTab === 'reservas') c.innerHTML = renderReservasEmpenhos();
+  else if (state.activeTab === 'romaneio') c.innerHTML = renderRomaneio();
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
 }
@@ -580,6 +593,12 @@ window.addEventListener('DOMContentLoaded', () => {
           applyOpResData(JSON.parse(content), false);
         } else if (codeType === 'RES_ACTION_RES') {
           applyOpResData(JSON.parse(content), true);
+        } else if (codeType === 'ROMANEIO_DATA') {
+          applyRomaneioData(JSON.parse(content), false);
+        } else if (codeType === 'WMS_FEFO_DATA') {
+          applyWmsFefoData(JSON.parse(content));
+        } else if (codeType === 'ROM_TRANSF_RES') {
+          applyRomaneioData(JSON.parse(content), true);
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {
