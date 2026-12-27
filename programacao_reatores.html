@@ -742,7 +742,7 @@
         <span class="po-item-lbl-col">Início</span>
         <span class="po-item-lbl-exp">Início</span>
       </div>
-      <div id="menu-grp-mrp" class="po-item active" data-label="mrp planejamento sala controle grade ops op's erp gantt reator calendario carteira" onclick="togglePoGroup('grp-mrp', 'sala')" title="MRP Planejamento">
+      <div id="menu-grp-mrp" class="po-item active" data-label="mrp planejamento sala controle grade ops op's erp gantt reator calendario carteira reservas empenhos" onclick="togglePoGroup('grp-mrp', 'sala')" title="MRP Planejamento">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span class="po-item-lbl-col">MRP</span>
         <span class="po-item-lbl-exp">MRP Planejamento</span>
@@ -753,6 +753,7 @@
         <div class="po-subitem" data-tab="cockpit" onclick="setActiveTab('cockpit')">Grade Op's</div>
         <div class="po-subitem" data-tab="gantt" onclick="setActiveTab('gantt')">Gantt por Reator</div>
         <div class="po-subitem" data-tab="calendario" onclick="setActiveTab('calendario')">Calendário + Carteira</div>
+        <div class="po-subitem" data-tab="reservas" onclick="setActiveTab('reservas')">Reservas & Empenhos</div>
       </div>
       <div id="menu-grp-log" class="po-item" data-label="logistica cobertura fiscal kardex lote" onclick="togglePoGroup('grp-log', 'fiscal')" title="Logística">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -975,12 +976,13 @@
 
   <div id="toast-container" class="toast-box"></div>
 
-  <script src="cockpit/core.js?v=20261227_10"></script>
+  <script src="cockpit/core.js?v=20261227_11"></script>
   <script src="cockpit/inicio.js?v=20261223_18"></script>
-  <script src="cockpit/mrp_sala.js?v=20261227_7"></script>
-  <script src="cockpit/mrp_grade.js?v=20261227_4"></script>
+  <script src="cockpit/mrp_sala.js?v=20261227_8"></script>
+  <script src="cockpit/mrp_grade.js?v=20261227_5"></script>
   <script src="cockpit/mrp_gantt.js?v=20261227_3"></script>
   <script src="cockpit/mrp_calendario.js?v=20261223_9"></script>
+  <script src="cockpit/mrp_reservas.js?v=20261227_1"></script>
   <script src="cockpit/log_fiscal.js?v=20261223_9"></script>
   <script src="cockpit/log_kardex.js?v=20261223_9"></script>
 </body>

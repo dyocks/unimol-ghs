@@ -35,6 +35,11 @@ const state = {
   fiscalSearch: '',
   fiscalArmazemFilter: 'ALL',
   expandedFiscalIds: {},
+  resStatusFilter: 'ALL',
+  resSearch: '',
+  resSelectedOpId: '',
+  resOpDetail: null,
+  resLoading: false,
   kardexProduto: '',
   kardexProdutoDesc: '',
   kardexProdData: null,
@@ -68,6 +73,24 @@ function statusClass(s) {
 }
 function ganttBarClass(s) {
   return { 'Em Produção': 'bg-prod', 'Programada': 'bg-prog', 'Em CQ': 'bg-cq', 'Concluída': 'bg-conc' }[s] || 'bg-prog';
+}
+function getOpReservaBadge(op) {
+  if (!op) return '';
+  const emp = Number(op.qtdEmpenhos || 0);
+  const res = Number(op.qtdReservas || 0);
+  if (emp > 0 && res > 0) {
+    return `<span class="pill st-conc" title="${emp} empenho(s) SD4">Empenhada (${emp})</span> <span class="pill st-prog" title="${res} reserva(s) SC0">Reservada (${res})</span>`;
+  }
+  if (emp > 0) {
+    return `<span class="pill st-conc" title="${emp} empenho(s) SD4">Empenhada (${emp})</span>`;
+  }
+  if (res > 0) {
+    return `<span class="pill st-prog" title="${res} reserva(s) SC0">Reservada (${res})</span>`;
+  }
+  if (op.status === 'Concluída') {
+    return `<span class="ghs-card-sub">—</span>`;
+  }
+  return `<span class="pill st-naoprog" title="Sem reserva SC0 nem empenho SD4">Precisa Empenho</span>`;
 }
 function prioClass(p) {
   return p === 'Alta' ? 'pr-alta' : p === 'Média' ? 'pr-media' : 'pr-normal';
@@ -223,6 +246,7 @@ function renderAll() {
   else if (state.activeTab === 'cockpit') c.innerHTML = renderCockpitERP();
   else if (state.activeTab === 'gantt') c.innerHTML = renderGantt();
   else if (state.activeTab === 'calendario') c.innerHTML = renderCalendarioCarteira();
+  else if (state.activeTab === 'reservas') c.innerHTML = renderReservasEmpenhos();
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
 }
@@ -525,6 +549,10 @@ window.addEventListener('DOMContentLoaded', () => {
           applyFiscalData(JSON.parse(content));
         } else if (codeType === 'OPERS_DATA') {
           applyOpersData(JSON.parse(content));
+        } else if (codeType === 'OP_RES_DATA') {
+          applyOpResData(JSON.parse(content), false);
+        } else if (codeType === 'RES_ACTION_RES') {
+          applyOpResData(JSON.parse(content), true);
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {

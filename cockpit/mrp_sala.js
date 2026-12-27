@@ -144,6 +144,7 @@ function buildReactorOpsTable(opsList, reactorId, cap, secKey) {
         <td>${op.operadorNome || (op.operador && op.operador !== 'Não definido' ? op.operador : '—')}</td>
         <td>${op.turno || '1º Turno'}</td>
         <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
+        <td>${getOpReservaBadge(op)}</td>
       </tr>
     `;
     };
@@ -155,7 +156,7 @@ function buildReactorOpsTable(opsList, reactorId, cap, secKey) {
       <thead>
         <tr>
           <th></th><th>OP</th><th>Produto</th><th>Lote</th><th class="num">Volume</th>
-          <th>Entrega</th><th>Previsão Ini</th><th>Operador</th><th>Turno</th><th>Status</th>
+          <th>Entrega</th><th>Previsão Ini</th><th>Operador</th><th>Turno</th><th>Status</th><th>Reserva / Emp.</th>
         </tr>
       </thead>
       <tbody>${rowsHtml}</tbody>

@@ -1,0 +1,301 @@
+// MRP Planejamento: Reservas & Empenhos (SC0 / SD4)
+
+function getResStatusKey(op) {
+  const emp = Number(op.qtdEmpenhos || 0);
+  const res = Number(op.qtdReservas || 0);
+  if (emp > 0) return 'EMPENHADA';
+  if (res > 0) return 'RESERVADA';
+  return 'PENDENTE';
+}
+
+function getResFilteredOps() {
+  const q = (state.resSearch || '').trim().toLowerCase();
+  return state.ops.filter(o => {
+    if (o.status === 'Concluída') return false;
+    const emp = Number(o.qtdEmpenhos || 0);
+    const res = Number(o.qtdReservas || 0);
+    if (state.resStatusFilter === 'RESERVADA' && res === 0) return false;
+    if (state.resStatusFilter === 'EMPENHADA' && emp === 0) return false;
+    if (state.resStatusFilter === 'PENDENTE' && (emp > 0 || res > 0)) return false;
+    if (q && !o.id.toLowerCase().includes(q) && !o.produto.toLowerCase().includes(q) && !(o.reator || '').toLowerCase().includes(q) && !o.lote.toLowerCase().includes(q)) {
+      return false;
+    }
+    return true;
+  });
+}
+
+function renderResOpsRows(list) {
+  if (list.length === 0) {
+    return '<tr><td colspan="4" style="text-align:center; padding:24px; color:#64748b;">Nenhuma OP encontrada.</td></tr>';
+  }
+  return list.map(op => {
+    const isSel = state.resSelectedOpId === op.id;
+    return `
+      <tr onclick="selectResOp('${op.id}')" style="cursor:pointer; ${isSel ? 'background:#eff6ff;' : ''}">
+        <td>
+          <div class="op-code">${op.id}</div>
+          <div class="ghs-card-sub">${op.lote}</div>
+        </td>
+        <td>
+          <strong style="font-size:0.78rem;">${op.produto}</strong>
+          <div class="ghs-card-sub">Reator: ${op.reator || '—'} • Buf: ${op.armazem || '—'}</div>
+        </td>
+        <td>${getOpReservaBadge(op)}</td>
+        <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderResDetailPanel() {
+  if (!state.resSelectedOpId) {
+    return `<div style="padding:48px 20px; text-align:center; color:#64748b;">Selecione uma OP na lista ao lado para gerenciar as reservas no Armazém <strong>01</strong> e no <strong>Buffer do Reator</strong>.</div>`;
+  }
+  const op = state.ops.find(o => o.id === state.resSelectedOpId);
+  if (state.resLoading) {
+    return `<div style="padding:48px 20px; text-align:center; color:#64748b;">Carregando componentes, saldos e reservas da OP ${state.resSelectedOpId}...</div>`;
+  }
+  const det = state.resOpDetail;
+  if (!det || det.op !== state.resSelectedOpId) {
+    return `<div style="padding:36px 20px; text-align:center; color:#64748b;">Não foi possível carregar os detalhes da OP ${state.resSelectedOpId}. <button type="button" class="btn-ghs btn-ghs-sm" onclick="selectResOp('${state.resSelectedOpId}')">Tentar novamente</button></div>`;
+  }
+  const armBuf = det.armazemBuf || (op ? op.armazem : '') || '';
+  const itens = Array.isArray(det.itens) ? det.itens : [];
+  const totalRes = itens.reduce((s, i) => s + (Array.isArray(i.reservas) ? i.reservas.length : 0), 0);
+
+  return `
+    <div style="padding:12px 16px; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <div style="font-size:0.88rem; font-weight:800; color:#0f172a;">${det.op} ${op ? `• ${op.produto}` : ''}</div>
+        <div class="ghs-card-sub">Reator: <strong>${det.reator || '—'}</strong> • Armazém Buffer: <strong>${armBuf || '—'}</strong> • Armazém Padrão: <strong>01</strong></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        ${op ? getOpReservaBadge(op) : ''}
+        ${totalRes > 0 ? `<button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="estornarReservaItem('${det.op}', 0)">Derrubar Todas (${totalRes})</button>` : ''}
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="ghs-table">
+        <thead>
+          <tr>
+            <th>Componente</th>
+            <th class="num">Necessário</th>
+            <th class="num">Disp. Arm. 01</th>
+            <th class="num">Disp. Buf (${armBuf || '--'})</th>
+            <th class="num">Empenhado (SD4)</th>
+            <th>Reservas (SC0)</th>
+            <th>Reservar</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${itens.length === 0 ? `<tr><td colspan="7" style="text-align:center; padding:24px; color:#64748b;">Nenhum componente na estrutura (SG1), SD4 ou SC0 para esta OP.</td></tr>` : itens.map((it, idx) => {
+            const s01 = Number(it.saldo01 || 0);
+            const sBuf = Number(it.saldoBuf || 0);
+            const faltante = Math.max(0, Number(it.qtdNec || 0) - Number(it.qtdEmp || 0) - Number(it.qtdRes || 0));
+            const defaultArm = (s01 > 0 || !armBuf || armBuf === '01') ? '01' : armBuf;
+            const maxDisp = defaultArm === '01' ? s01 : sBuf;
+            const sugQtd = faltante > 0 ? Math.min(faltante, maxDisp > 0 ? maxDisp : faltante) : (maxDisp > 0 ? maxDisp : 0);
+            const reservas = Array.isArray(it.reservas) ? it.reservas : [];
+            const canRes = (s01 > 0 || sBuf > 0);
+            return `
+              <tr>
+                <td>
+                  <strong class="op-code">${it.produto}</strong>
+                  <div class="ghs-card-sub" style="max-width:210px; white-space:normal;">${it.descricao || ''}</div>
+                </td>
+                <td class="num"><strong>${formatDec(it.qtdNec)}</strong> ${it.um || ''}</td>
+                <td class="num" style="color:${s01 > 0 ? '#059669' : '#94a3b8'}; font-weight:700;">${formatDec(s01)}</td>
+                <td class="num" style="color:${sBuf > 0 ? '#0284c7' : '#94a3b8'}; font-weight:700;">${armBuf && armBuf !== '01' ? formatDec(sBuf) : '—'}</td>
+                <td class="num">${Number(it.qtdEmp || 0) > 0 ? `<span class="pill st-conc">${formatDec(it.qtdEmp)}</span>` : '<span class="ghs-card-sub">0,00</span>'}</td>
+                <td>
+                  ${reservas.length === 0 ? '<span class="ghs-card-sub">Sem reserva</span>' : reservas.map(r => `
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding:3px 6px; margin-bottom:4px; border-radius:6px; background:#eff6ff; border:1px solid #bfdbfe; font-size:0.72rem;">
+                      <span><strong>#${r.num}</strong> • Arm ${r.armazem}${r.lote ? ` • Lt ${r.lote}` : ''} • <strong>${formatDec(r.qtd)}</strong></span>
+                      <button type="button" class="btn-ghs btn-ghs-sm" style="padding:1px 6px; font-size:0.68rem; border-color:#fca5a5; color:#dc2626;" onclick="estornarReservaItem('${det.op}', ${r.recno})" title="Derrubar esta reserva">Derrubar</button>
+                    </div>
+                  `).join('')}
+                </td>
+                <td>
+                  ${canRes ? `
+                    <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
+                      <select id="res-arm-${idx}" class="f-sel" style="width:74px; padding:4px 6px; font-size:0.74rem;">
+                        <option value="01" ${defaultArm === '01' ? 'selected' : ''}>01</option>
+                        ${armBuf && armBuf !== '01' ? `<option value="${armBuf}" ${defaultArm === armBuf ? 'selected' : ''}>${armBuf}</option>` : ''}
+                      </select>
+                      <input type="number" step="0.000001" min="0.000001" id="res-qtd-${idx}" class="f-inp" style="width:92px; padding:4px 6px; font-size:0.74rem;" value="${sugQtd > 0 ? Number(sugQtd.toFixed(6)) : ''}" placeholder="Qtd">
+                      <button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="criarReservaItem('${det.op}', '${it.produto}', ${idx})">Reservar</button>
+                    </div>
+                  ` : `<span class="ghs-card-sub" style="color:#dc2626;">Sem saldo</span>`}
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderReservasEmpenhos() {
+  const openOps = state.ops.filter(o => o.status !== 'Concluída');
+  const cntRes = openOps.filter(o => Number(o.qtdReservas || 0) > 0).length;
+  const cntEmp = openOps.filter(o => Number(o.qtdEmpenhos || 0) > 0).length;
+  const cntPend = openOps.filter(o => Number(o.qtdReservas || 0) === 0 && Number(o.qtdEmpenhos || 0) === 0).length;
+  const list = getResFilteredOps();
+
+  const kpis = [
+    { k: 'ALL', l: 'OPs em Aberto', v: openOps.length, c: '' },
+    { k: 'RESERVADA', l: 'Reservadas (SC0)', v: cntRes, c: 'c-blue' },
+    { k: 'EMPENHADA', l: 'Empenhadas (SD4)', v: cntEmp, c: 'c-green' },
+    { k: 'PENDENTE', l: 'Precisa Empenho / Res.', v: cntPend, c: 'c-red' }
+  ];
+
+  return `
+    <div class="kpi-grid-5" style="grid-template-columns:repeat(4, 1fr);">
+      ${kpis.map(k => `
+        <div class="kpi-btn ${state.resStatusFilter === k.k ? 'active' : ''}" onclick="setResStatusFilter('${k.k}')">
+          <span class="kpi-lbl">${k.l}</span>
+          <span class="kpi-val ${k.c}">${k.v}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="split-4-8">
+      <div class="ghs-card">
+        <div class="ghs-card-head">
+          <input type="text" id="res-search-inp" class="f-inp" value="${(state.resSearch || '').replace(/"/g, '&quot;')}" oninput="setResSearch(this.value)" placeholder="Buscar OP, produto ou reator...">
+        </div>
+        <div class="tbl-wrap" style="max-height:580px; overflow-y:auto;">
+          <table class="ghs-table">
+            <thead>
+              <tr><th>OP / Lote</th><th>Produto / Reator</th><th>Reserva / Emp.</th><th>Status</th></tr>
+            </thead>
+            <tbody id="res-ops-tbody">
+              ${renderResOpsRows(list)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ghs-card">
+        <div class="ghs-card-head">
+          <div>
+            <div class="ghs-card-title">Gerenciamento de Reservas (Armazém 01 e Buffer)</div>
+            <div class="ghs-card-sub">Reserve saldo disponível ou derrube reservas SC0 existentes</div>
+          </div>
+        </div>
+        <div id="res-detail-panel">
+          ${renderResDetailPanel()}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setResStatusFilter(f) { state.resStatusFilter = f; renderAll(); }
+function setResSearch(v) {
+  state.resSearch = v;
+  const tbody = document.getElementById('res-ops-tbody');
+  if (tbody) {
+    tbody.innerHTML = renderResOpsRows(getResFilteredOps());
+  } else {
+    renderAll();
+  }
+}
+
+async function selectResOp(opId) {
+  state.resSelectedOpId = opId;
+  state.resLoading = true;
+  state.resOpDetail = null;
+  renderAll();
+
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('LOAD_OP_RES', JSON.stringify({ op: opId }));
+    return;
+  }
+  const auth = getAuthHeaderReat();
+  if (!auth) { state.resLoading = false; renderAll(); return; }
+  try {
+    const resp = await fetch(`${getApiBaseReat()}/opreservas?op=${encodeURIComponent(opId)}`, {
+      headers: { 'Authorization': auth, 'Accept': 'application/json' }
+    });
+    applyOpResData(await resp.json(), false);
+  } catch (err) {
+    state.resLoading = false;
+    renderAll();
+    showToast(`Erro ao carregar reservas: ${err.message}`);
+  }
+}
+
+function applyOpResData(data, showMsg) {
+  state.resLoading = false;
+  if (!data || data.status !== 'OK') {
+    showToast((data && data.msg) || 'Erro ao processar reservas.');
+    renderAll();
+    return;
+  }
+  state.resOpDetail = data;
+  const op = state.ops.find(o => o.id === data.op);
+  if (op) {
+    op.qtdReservas = Number(data.qtdReservas || 0);
+    op.qtdEmpenhos = Number(data.qtdEmpenhos || 0);
+  }
+  if (showMsg && data.msg) showToast(data.msg);
+  renderAll();
+}
+
+async function criarReservaItem(opId, produto, idx) {
+  const armEl = document.getElementById(`res-arm-${idx}`);
+  const qtdEl = document.getElementById(`res-qtd-${idx}`);
+  const armazem = armEl ? armEl.value : '01';
+  const qtd = qtdEl ? Number(qtdEl.value) : 0;
+  if (!qtd || qtd <= 0) {
+    showToast('Informe uma quantidade válida para reservar.');
+    return;
+  }
+  const payload = { op: opId, produto, armazem, qtd, lote: '' };
+  state.resLoading = true;
+  renderAll();
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('CRIAR_RESERVA', JSON.stringify(payload));
+    return;
+  }
+  const auth = getAuthHeaderReat();
+  if (!auth) { state.resLoading = false; renderAll(); return; }
+  try {
+    const resp = await fetch(`${getApiBaseReat()}/reservar`, {
+      method: 'POST',
+      headers: { 'Authorization': auth, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    applyOpResData(await resp.json(), true);
+  } catch (err) {
+    state.resLoading = false;
+    renderAll();
+    showToast(`Erro ao reservar: ${err.message}`);
+  }
+}
+
+async function estornarReservaItem(opId, recno) {
+  const payload = { op: opId, recno: Number(recno || 0) };
+  state.resLoading = true;
+  renderAll();
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('ESTORNAR_RESERVA', JSON.stringify(payload));
+    return;
+  }
+  const auth = getAuthHeaderReat();
+  if (!auth) { state.resLoading = false; renderAll(); return; }
+  try {
+    const resp = await fetch(`${getApiBaseReat()}/estornar`, {
+      method: 'POST',
+      headers: { 'Authorization': auth, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    applyOpResData(await resp.json(), true);
+  } catch (err) {
+    state.resLoading = false;
+    renderAll();
+    showToast(`Erro ao derrubar reserva: ${err.message}`);
+  }
+}

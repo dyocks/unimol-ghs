@@ -30,6 +30,10 @@ function sortCockpitList(arr) {
     if (col === 'volume') {
       return (Number(a.volume || 0) - Number(b.volume || 0)) * dir;
     }
+    if (col === 'reservaEmp') {
+      const rank = (o) => Number(o.qtdEmpenhos || 0) > 0 ? 1 : Number(o.qtdReservas || 0) > 0 ? 2 : 3;
+      return (rank(a) - rank(b)) * dir;
+    }
     if (col === 'prioridade') {
       return ((prioRank[a.prioridade] || 9) - (prioRank[b.prioridade] || 9)) * dir;
     }
@@ -47,7 +51,7 @@ function sortCockpitList(arr) {
 
 function renderCockpitRowsHtml(list) {
   if (list.length === 0) {
-    return '<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">Nenhuma OP encontrada para o filtro selecionado.</td></tr>';
+    return '<tr><td colspan="10" style="text-align:center; padding:28px; color:#64748b;">Nenhuma OP encontrada para o filtro selecionado.</td></tr>';
   }
   return list.map(op => `
     <tr onclick="openProtheusOpForm('${op.id}')" style="cursor:pointer;" title="Clique para editar a OP">
@@ -59,6 +63,7 @@ function renderCockpitRowsHtml(list) {
       <td>${formatDateBR(op.dataProgramada)}</td>
       <td><span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span></td>
       <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
+      <td>${getOpReservaBadge(op)}</td>
       <td>
         ${op.status === 'Prevista' ? `
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -151,6 +156,7 @@ function renderCockpitERP() {
               ${sortTh('dataProgramada', 'Data Prog.')}
               ${sortTh('prioridade', 'Prioridade')}
               ${sortTh('status', 'Status')}
+              ${sortTh('reservaEmp', 'Reserva / Emp.')}
               <th>Ações</th>
             </tr>
           </thead>
