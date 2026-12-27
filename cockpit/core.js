@@ -355,6 +355,9 @@ function applyPainelData(data) {
       observacoes: o.observacoes || '',
       qtdReservas: Number(o.qtdReservas || 0),
       qtdEmpenhos: Number(o.qtdEmpenhos || 0),
+      ultAlteracaoUsr: cleanOperatorName(o.ultAlteracaoUsr || ''),
+      ultAlteracaoData: o.ultAlteracaoData || '',
+      dataEncerramento: o.dataEncerramento || '',
       materiasPrimas: Array.isArray(o.materiasPrimas) ? o.materiasPrimas : [],
       etapas: Array.isArray(o.etapas) ? o.etapas : []
     }));
@@ -484,6 +487,9 @@ async function syncOpProtheus(op, extra = {}) {
       return;
     }
     if (data.local) op.armazem = data.local;
+    if (data.ultAlteracaoUsr) op.ultAlteracaoUsr = cleanOperatorName(data.ultAlteracaoUsr);
+    if (data.ultAlteracaoData) op.ultAlteracaoData = data.ultAlteracaoData;
+    if (data.dataEncerramento !== undefined) op.dataEncerramento = data.dataEncerramento;
   } catch (err) {
     showToast(`Falha ao gravar no Protheus: ${err.message}`);
   }
@@ -521,9 +527,14 @@ window.addEventListener('DOMContentLoaded', () => {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {
             showToast(`Protheus não gravou: ${res.msg || 'Erro'}`);
-          } else if (res.op && res.local) {
+          } else if (res.op) {
             const target = state.ops.find(o => o.id === res.op);
-            if (target) target.armazem = res.local;
+            if (target) {
+              if (res.local) target.armazem = res.local;
+              if (res.ultAlteracaoUsr) target.ultAlteracaoUsr = cleanOperatorName(res.ultAlteracaoUsr);
+              if (res.ultAlteracaoData) target.ultAlteracaoData = res.ultAlteracaoData;
+              if (res.dataEncerramento !== undefined) target.dataEncerramento = res.dataEncerramento;
+            }
           }
         }
       } catch (e) {

@@ -94,10 +94,10 @@ function renderCockpitERP() {
     };
   };
   const cnt = (s) => state.ops.filter(o => o.status === s).length;
+  if (state.cockpitStatusFilter === 'Programada') state.cockpitStatusFilter = 'ALL';
   const cards = [
     { k: 'ALL', l: 'Total OPs', v: openOps.length, c: '', showDue: true, showMes: false },
     { k: 'Prevista', l: 'Previstas', v: cnt('Prevista'), c: 'c-red', showDue: true, showMes: true },
-    { k: 'Programada', l: 'Programadas', v: cnt('Programada'), c: 'c-blue', showDue: true, showMes: false },
     { k: 'Em Produção', l: 'Em Produção', v: cnt('Em Produção'), c: 'c-indigo', showDue: true, showMes: false },
     { k: 'Em CQ', l: 'Em CQ', v: cnt('Em CQ'), c: 'c-violet', showDue: true, showMes: false },
     { k: 'Concluída', l: 'Concluídas', v: cnt('Concluída'), c: 'c-green', showDue: false, showMes: false }
@@ -112,7 +112,7 @@ function renderCockpitERP() {
   };
 
   return `
-    <div class="kpi-grid-6">
+    <div class="kpi-grid-5">
       ${cards.map(c => {
         const ds = c.showDue ? dueStats(c.k) : null;
         const isSel = state.cockpitStatusFilter === c.k;

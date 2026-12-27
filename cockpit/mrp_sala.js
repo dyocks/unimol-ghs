@@ -238,7 +238,13 @@ function openProtheusOpForm(opId) {
   const itemOp = op.id.slice(6, 8) || '01';
   const seqOp = op.id.slice(8, 11) || '001';
   const ltDias = Number(op.leadtimeDias || 0);
-  const canSwapReactor = !op.checklistFeito;
+  const isConcluida = (op.status === 'Concluída');
+  const canSwapReactor = !isConcluida && !op.checklistFeito;
+  const disAttr = isConcluida ? 'disabled' : '';
+  const roStyle = isConcluida ? 'background:#f8fafc; color:#475569;' : '';
+  document.getElementById('op-prot-title').textContent = isConcluida
+    ? 'Ordens de Produção - VISUALIZAR (ENCERRADA)'
+    : 'Ordens de Produção - ALTERAR';
   document.getElementById('op-prot-form').innerHTML = `
     <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
       <div class="f-group"><label>Número da OP</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${numOp}"></div>
@@ -250,14 +256,14 @@ function openProtheusOpForm(opId) {
       <div class="f-group"><label>Lote UNIMOL</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.lote || ''}"></div>
       <div class="f-group">
         <label>Previsão Início</label>
-        <input type="date" name="dataProgramada" class="f-inp" value="${op.dataProgramada || ''}" onchange="recalcLeadtimeEntrega(this.value, ${ltDias})">
+        <input type="date" name="dataProgramada" class="f-inp" ${disAttr} style="${roStyle}" value="${op.dataProgramada || ''}" onchange="recalcLeadtimeEntrega(this.value, ${ltDias})">
       </div>
       <div class="f-group">
         <label>Entrega (LeadTime: ${ltDias}d úteis)</label>
-        <input type="date" name="vencimento" class="f-inp" value="${op.vencimento || ''}">
+        <input type="date" name="vencimento" class="f-inp" ${disAttr} style="${roStyle}" value="${op.vencimento || ''}">
       </div>
       <div class="f-group">
-        <label>Reator ${canSwapReactor ? '' : '(Checklist OK)'}</label>
+        <label>Reator ${isConcluida ? '(Bloqueado)' : canSwapReactor ? '' : '(Checklist OK)'}</label>
         ${canSwapReactor ? `
           <select name="reator" class="f-sel" onchange="onProtheusReatorChange(this.value)">
             ${op.reator && !REACTORS.some(r => r.id === op.reator) ? `<option value="${op.reator}" selected>${op.reator} (Atual)</option>` : ''}
@@ -268,13 +274,13 @@ function openProtheusOpForm(opId) {
       <div class="f-group"><label>Status</label><input type="text" readonly class="f-inp" style="background:#f8fafc;" value="${op.status}"></div>
       <div class="f-group">
         <label>Prioridade</label>
-        <select name="prioridade" class="f-sel">
+        <select name="prioridade" class="f-sel" ${disAttr} style="${roStyle}">
           ${PRIORITY_LIST.map(p => `<option value="${p}" ${op.prioridade === p ? 'selected' : ''}>${p}</option>`).join('')}
         </select>
       </div>
       <div class="f-group">
         <label>Turno</label>
-        <select name="turno" class="f-sel">
+        <select name="turno" class="f-sel" ${disAttr} style="${roStyle}">
           <option value="1º Turno" ${op.turno === '1º Turno' ? 'selected' : ''}>1º Turno</option>
           <option value="2º Turno" ${op.turno === '2º Turno' ? 'selected' : ''}>2º Turno</option>
           <option value="3º Turno" ${op.turno === '3º Turno' ? 'selected' : ''}>3º Turno</option>
@@ -282,7 +288,7 @@ function openProtheusOpForm(opId) {
       </div>
       <div class="f-group" style="grid-column:span 2;">
         <label>Operador</label>
-        <select name="operador" class="f-sel">
+        <select name="operador" class="f-sel" ${disAttr} style="${roStyle}">
           <option value="">-- Não definido --</option>
           ${OPERATORS.map(o => {
             const oid = typeof o === 'object' ? o.id : o;
@@ -293,12 +299,20 @@ function openProtheusOpForm(opId) {
       </div>
       <div class="f-group" style="grid-column:span 4;">
         <label>Observação</label>
-        <textarea name="observacoes" rows="2" class="f-txt">${op.observacoes || ''}</textarea>
+        <textarea name="observacoes" rows="2" class="f-txt" ${isConcluida ? 'readonly' : ''} style="${roStyle}">${op.observacoes || ''}</textarea>
+      </div>
+      <div class="f-group" style="grid-column:span 4;">
+        <div style="padding:8px 12px; border-radius:8px; border:1px solid ${isConcluida ? '#bbf7d0' : '#e2e8f0'}; background:${isConcluida ? '#f0fdf4' : '#f8fafc'}; font-size:0.78rem; color:${isConcluida ? '#166534' : '#475569'}; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          ${isConcluida
+            ? `<span><strong>Fechada / Encerrada por:</strong> ${op.ultAlteracaoUsr || 'Não registrado'}</span><span><strong>Data do Fechamento:</strong> ${op.dataEncerramento ? formatDateBR(op.dataEncerramento) : (op.ultAlteracaoData || '—')}</span>`
+            : `<span><strong>Última alteração:</strong> ${op.ultAlteracaoUsr || 'Nenhuma alteração registrada'}</span><span><strong>Data:</strong> ${op.ultAlteracaoData || '—'}</span>`
+          }
+        </div>
       </div>
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-      <button type="button" class="btn-ghs" onclick="closeProtheusOpForm()">Cancelar</button>
-      <button type="submit" class="btn-ghs btn-ghs-primary">Salvar na OP</button>
+      <button type="button" class="btn-ghs" onclick="closeProtheusOpForm()">${isConcluida ? 'Fechar' : 'Cancelar'}</button>
+      ${isConcluida ? '' : '<button type="submit" class="btn-ghs btn-ghs-primary">Salvar na OP</button>'}
     </div>
   `;
   modal.classList.add('open');
@@ -313,6 +327,11 @@ async function handleSaveProtheusOp(e) {
   const modal = document.getElementById('op-protheus-modal');
   const op = state.ops.find(o => o.id === modal.dataset.opId);
   if (!op) return;
+  if (op.status === 'Concluída') {
+    showToast('OP encerrada/concluída não pode ser alterada.');
+    closeProtheusOpForm();
+    return;
+  }
   const fd = new FormData(e.target);
   const dtIni = fd.get('dataProgramada');
   const dtEnt = fd.get('vencimento');
