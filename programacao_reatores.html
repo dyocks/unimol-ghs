@@ -716,9 +716,13 @@
       .kpi-grid-5, .kpi-grid-6, .kpi-grid-7 { grid-template-columns: repeat(2, 1fr); }
       .split-8-4, .split-4-8 { grid-template-columns: 1fr; }
     }
+    @page {
+      margin: 0;
+    }
     @media print {
       .po-sidebar, .sidebar, .topbar, .tabs-bar, .no-print, .drawer, .backdrop, .modal-wrap, .toast-box { display: none !important; }
-      body, .main-area, .content-scroll { height: auto !important; overflow: visible !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
+      html, body, .main-area, .content-scroll { height: auto !important; overflow: visible !important; display: block !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      body { padding: 12mm !important; }
       .print-only { display: block !important; }
       td.print-only, th.print-only { display: table-cell !important; }
       .ghs-card { border: none !important; box-shadow: none !important; }
@@ -988,7 +992,7 @@
   <script src="cockpit/mrp_gantt.js?v=20261227_3"></script>
   <script src="cockpit/mrp_calendario.js?v=20261223_9"></script>
   <script src="cockpit/mrp_reservas.js?v=20261227_5"></script>
-  <script src="cockpit/mrp_romaneio.js?v=20261227_3"></script>
+  <script src="cockpit/mrp_romaneio.js?v=20261227_5"></script>
   <script src="cockpit/log_fiscal.js?v=20261223_9"></script>
   <script src="cockpit/log_kardex.js?v=20261223_9"></script>
 </body>

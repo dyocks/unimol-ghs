@@ -185,7 +185,7 @@ function renderRomaneio() {
               <th class="num">Qtd Total</th>
               <th>OPs / Reservas</th>
               <th class="print-only">Lote / Validade</th>
-              <th class="print-only">Endereço WMS</th>
+              <th class="print-only">Qtd Separada</th>
               <th class="no-print">Lote FEFO (API WMS)</th>
               <th class="no-print">Ações</th>
             </tr>
@@ -197,23 +197,63 @@ function renderRomaneio() {
       </div>
     </div>
 
-    <div class="print-only" style="margin-top:14px; border:1.5px solid #0f172a; border-radius:4px; font-size:0.76rem;">
-      <div style="padding:6px 10px; border-bottom:1px solid #cbd5e1; font-weight:800; background:#f8fafc;">RETORNO / OBSERVAÇÕES</div>
-      <div style="padding:10px 10px 26px 10px; border-bottom:1.5px solid #0f172a; color:#64748b;">
-        ____________________________________________________________________________________________________
+    <div class="print-only" style="page-break-before: always; break-before: page; page-break-inside: avoid; break-inside: avoid; font-size:0.78rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border:1.5px solid #0f172a; border-bottom:none; background:#f8fafc; border-radius:4px 4px 0 0;">
+        <div>
+          <div style="font-size:1rem; font-weight:800; color:#0f172a;">UNIMOL • Sistema Integrado de Gestão</div>
+          <div style="font-size:0.7rem; color:#475569;">FO-IT13-03 — Retorno de Matéria-Prima, Observações e Recebimento</div>
+        </div>
+        <div style="text-align:right; font-size:0.72rem;">
+          <div><strong>Emissão:</strong> ${new Date().toLocaleString('pt-BR')}</div>
+          <div><strong>Solicitante:</strong> ${solicitante}</div>
+        </div>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr;">
-        <div style="padding:8px 10px; border-right:1px solid #cbd5e1;">
+
+      <table style="width:100%; border-collapse:collapse; margin-bottom:14px;">
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th colspan="5" style="border:1.5px solid #0f172a; padding:6px 10px; text-align:left; font-size:0.78rem;">RETORNO DE MATERIAL</th>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <th style="border:1px solid #64748b; padding:5px 8px; text-align:left; width:34%;">Matéria-Prima</th>
+            <th style="border:1px solid #64748b; padding:5px 8px; text-align:left; width:14%;">OP</th>
+            <th style="border:1px solid #64748b; padding:5px 8px; text-align:left; width:16%;">Lote</th>
+            <th style="border:1px solid #64748b; padding:5px 8px; text-align:left; width:14%;">Quantidade</th>
+            <th style="border:1px solid #64748b; padding:5px 8px; text-align:left; width:22%;">Endereço / Motivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${Array.from({ length: 8 }).map(() => `
+            <tr>
+              <td style="border:1px solid #94a3b8; height:26px; padding:4px 8px;"></td>
+              <td style="border:1px solid #94a3b8; padding:4px 8px;"></td>
+              <td style="border:1px solid #94a3b8; padding:4px 8px;"></td>
+              <td style="border:1px solid #94a3b8; padding:4px 8px;"></td>
+              <td style="border:1px solid #94a3b8; padding:4px 8px;"></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <div style="border:1.5px solid #0f172a; border-radius:4px; margin-bottom:14px;">
+        <div style="padding:6px 10px; border-bottom:1px solid #cbd5e1; font-weight:800; background:#f8fafc;">OBSERVAÇÕES GERAIS</div>
+        <div style="padding:10px;">
+          ${Array.from({ length: 6 }).map(() => `<div style="border-bottom:1px solid #cbd5e1; height:24px;"></div>`).join('')}
+        </div>
+      </div>
+
+      <div style="border:1.5px solid #0f172a; border-radius:4px; display:grid; grid-template-columns:1fr 1fr 1fr;">
+        <div style="padding:10px 12px; border-right:1px solid #cbd5e1;">
           <div><strong>Data / Hora Entrega:</strong></div>
-          <div style="margin-top:14px;">____/____/______ &nbsp;&nbsp; ____:____</div>
+          <div style="margin-top:20px;">____/____/______ &nbsp;&nbsp; ____:____</div>
         </div>
-        <div style="padding:8px 10px; border-right:1px solid #cbd5e1;">
+        <div style="padding:10px 12px; border-right:1px solid #cbd5e1;">
           <div><strong>Ass. Logística (Separação):</strong></div>
-          <div style="margin-top:14px;">_______________________________</div>
+          <div style="margin-top:20px;">_______________________________</div>
         </div>
-        <div style="padding:8px 10px;">
+        <div style="padding:10px 12px;">
           <div><strong>Ass. Produção (Recebimento):</strong></div>
-          <div style="margin-top:14px;">_______________________________</div>
+          <div style="margin-top:20px;">_______________________________</div>
         </div>
       </div>
     </div>
