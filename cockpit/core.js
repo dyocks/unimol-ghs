@@ -27,6 +27,8 @@ const state = {
   cockpitSortDir: 'asc',
   expandedOpIds: {},
   ganttScale: 'semana',
+  ganttOffset: 0,
+  ganttCollapsedReactors: {},
   calView: 'semana',
   calReactorFilter: 'ALL',
   fiscalStatusFilter: 'ALL',

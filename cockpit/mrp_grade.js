@@ -297,8 +297,8 @@ async function submitGradeAction(e) {
     op.tipoOp = novoTipo;
     if (novoTipo === 'P') {
       op.status = 'Prevista';
-    } else if (op.status === 'Prevista') {
-      op.status = 'Programada';
+    } else if (op.status === 'Prevista' || op.status === 'Programada') {
+      op.status = 'Em Produção';
     }
     showToast(`${op.id}: status alterado para ${op.status}.`);
   }
