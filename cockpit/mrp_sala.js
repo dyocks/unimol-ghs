@@ -106,74 +106,94 @@ function toggleSalaGroup(gName) {
 
 const _reactorExpandedParents = {};
 
+function buildReactorOpsTable(opsList, reactorId, cap, secKey) {
+  const sorted = [...opsList].sort((a, b) => a.id.localeCompare(b.id));
+  const grupos = new Map();
+  sorted.forEach(op => {
+    const numOp = op.id.slice(0, 6);
+    if (!grupos.has(numOp)) grupos.set(numOp, []);
+    grupos.get(numOp).push(op);
+  });
+  const rowsHtml = Array.from(grupos.entries()).map(([numOp, arr]) => {
+    const pai = arr.find(o => o.id.slice(8, 11) === '001') || arr[0];
+    const filhas = arr.filter(o => o.id !== pai.id);
+    const hasFilhas = filhas.length > 0;
+    const expKey = `${secKey}_${numOp}`;
+    const exp = !!_reactorExpandedParents[expKey];
+    const renderRow = (op, isFilha) => {
+      const saldo = Math.max(0, Number(op.volume || 0) - Number(op.produzido || 0)) || Number(op.volume || 0);
+      const batInfo = (cap > 0 && saldo > cap)
+        ? `<div class="ghs-card-sub">Batelada: ${formatNumber(cap)} kg (${Math.ceil(saldo / cap)} bat.)</div>`
+        : '';
+      return `
+      <tr ondblclick="openProtheusOpForm('${op.id}')" style="cursor:pointer; ${isFilha ? 'background:#f8fafc;' : ''}" title="Duplo clique para editar a OP">
+        <td style="width:42px; text-align:center;">
+          ${!isFilha && hasFilhas
+            ? `<button type="button" class="btn-ghs btn-ghs-sm" style="width:26px; height:24px; padding:0; justify-content:center; font-weight:800;" onclick="event.stopPropagation();toggleReactorOpGroup('${reactorId}','${expKey}')" title="${exp ? 'Recolher filhas' : 'Expandir filhas'}">${exp ? '−' : '+'}</button>`
+            : isFilha ? '<span style="color:#94a3b8; font-weight:800;">↳</span>' : ''}
+        </td>
+        <td>
+          <strong class="op-code">${op.id}</strong>
+          ${!isFilha && hasFilhas ? `<span class="pill pr-normal" style="margin-left:6px;">+${filhas.length}</span>` : ''}
+        </td>
+        <td><strong>${op.produto}</strong></td>
+        <td>${op.lote}</td>
+        <td class="num">${formatNumber(op.volume)} kg/L${batInfo}</td>
+        <td>${getDueBadge(op.vencimento)}</td>
+        <td>${formatDateBR(op.dataProgramada)}</td>
+        <td>${op.operadorNome || (op.operador && op.operador !== 'Não definido' ? op.operador : '—')}</td>
+        <td>${op.turno || '1º Turno'}</td>
+        <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
+      </tr>
+    `;
+    };
+    return renderRow(pai, false) + (exp ? filhas.map(f => renderRow(f, true)).join('') : '');
+  }).join('');
+
+  return `
+    <table class="ghs-table">
+      <thead>
+        <tr>
+          <th></th><th>OP</th><th>Produto</th><th>Lote</th><th class="num">Volume</th>
+          <th>Entrega</th><th>Previsão Ini</th><th>Operador</th><th>Turno</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+}
+
 function openReactorOpsModal(reactorId) {
   const r = REACTORS.find(x => x.id === reactorId);
   const m = getReactorProdMetrics(reactorId);
-  document.getElementById('reactor-ops-title').textContent = `${reactorId}${r && r.type && r.type !== reactorId ? ' • ' + r.type : ''} (${m.count} OPs)`;
-  document.getElementById('reactor-ops-sub').textContent = `Buffer: ${r ? r.buffer || '--' : '--'} • Ocupação: ${m.occ}% • Duplo clique na linha para editar a OP`;
+  const totalOps = m.count + m.filaCount + m.prevCount;
+  document.getElementById('reactor-ops-title').textContent = `${reactorId}${r && r.type && r.type !== reactorId ? ' • ' + r.type : ''} (${totalOps} OPs)`;
+  document.getElementById('reactor-ops-sub').textContent = `Buffer: ${r ? r.buffer || '--' : '--'} • Ocupação: ${m.occ}% • Operando: ${m.count} | Fila: ${m.filaCount} | Previstas: ${m.prevCount} • Duplo clique para editar`;
   const body = document.getElementById('reactor-ops-body');
-  if (m.ops.length === 0) {
-    body.innerHTML = '<div style="padding:36px; text-align:center; color:#64748b;">Nenhuma OP em Produção ou em CQ neste equipamento.</div>';
+  if (totalOps === 0) {
+    body.innerHTML = '<div style="padding:36px; text-align:center; color:#64748b;">Nenhuma OP em Produção, em Fila ou Prevista neste equipamento.</div>';
   } else {
-    const sorted = [...m.ops].sort((a, b) => a.id.localeCompare(b.id));
-    const grupos = new Map();
-    sorted.forEach(op => {
-      const numOp = op.id.slice(0, 6);
-      if (!grupos.has(numOp)) grupos.set(numOp, []);
-      grupos.get(numOp).push(op);
-    });
-    const rowsHtml = Array.from(grupos.entries()).map(([numOp, arr]) => {
-      const pai = arr.find(o => o.id.slice(8, 11) === '001') || arr[0];
-      const filhas = arr.filter(o => o.id !== pai.id);
-      const hasFilhas = filhas.length > 0;
-      const exp = !!_reactorExpandedParents[numOp];
-      const renderRow = (op, isFilha) => {
-        const saldo = Math.max(0, Number(op.volume || 0) - Number(op.produzido || 0)) || Number(op.volume || 0);
-        const batInfo = (m.cap > 0 && saldo > m.cap)
-          ? `<div class="ghs-card-sub">Batelada: ${formatNumber(m.cap)} kg (${Math.ceil(saldo / m.cap)} bat.)</div>`
-          : '';
-        return `
-        <tr ondblclick="openProtheusOpForm('${op.id}')" style="cursor:pointer; ${isFilha ? 'background:#f8fafc;' : ''}" title="Duplo clique para editar a OP">
-          <td style="width:42px; text-align:center;">
-            ${!isFilha && hasFilhas
-              ? `<button type="button" class="btn-ghs btn-ghs-sm" style="width:26px; height:24px; padding:0; justify-content:center; font-weight:800;" onclick="event.stopPropagation();toggleReactorOpGroup('${reactorId}','${numOp}')" title="${exp ? 'Recolher filhas' : 'Expandir filhas'}">${exp ? '−' : '+'}</button>`
-              : isFilha ? '<span style="color:#94a3b8; font-weight:800;">↳</span>' : ''}
-          </td>
-          <td>
-            <strong class="op-code">${op.id}</strong>
-            ${!isFilha && hasFilhas ? `<span class="pill pr-normal" style="margin-left:6px;">+${filhas.length}</span>` : ''}
-          </td>
-          <td><strong>${op.produto}</strong></td>
-          <td>${op.lote}</td>
-          <td class="num">${formatNumber(op.volume)} kg/L${batInfo}</td>
-          <td>${getDueBadge(op.vencimento)}</td>
-          <td>${formatDateBR(op.dataProgramada)}</td>
-          <td>${op.operadorNome || (op.operador && op.operador !== 'Não definido' ? op.operador : '—')}</td>
-          <td>${op.turno || '1º Turno'}</td>
-          <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
-        </tr>
-      `;
-      };
-      return renderRow(pai, false) + (exp ? filhas.map(f => renderRow(f, true)).join('') : '');
-    }).join('');
+    const sections = [
+      { key: 'op', title: 'Operando (Em Produção / Em CQ)', list: m.ops, vol: m.volOp, cls: 'reat-stat-op' },
+      { key: 'fila', title: 'Em Fila (Firmes)', list: m.fila, vol: m.volFila, cls: 'reat-stat-fila' },
+      { key: 'prev', title: 'Previstas (Não Firmes)', list: m.previstas, vol: m.volPrev, cls: 'reat-stat-prev' }
+    ].filter(s => s.list.length > 0);
 
-    body.innerHTML = `
-      <table class="ghs-table">
-        <thead>
-          <tr>
-            <th></th><th>OP</th><th>Produto</th><th>Lote</th><th class="num">Volume</th>
-            <th>Entrega</th><th>Previsão Ini</th><th>Operador</th><th>Turno</th><th>Status</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
+    body.innerHTML = sections.map(s => `
+      <div style="margin-bottom:14px;">
+        <div class="reat-stat-row ${s.cls}" style="border-radius:0; padding:8px 14px; font-size:0.8rem;">
+          <span class="reat-stat-lbl"><span class="reat-stat-dot"></span>${s.title}</span>
+          <span class="reat-stat-val">${s.list.length} OP(s) • ${formatDec(s.vol)} KG</span>
+        </div>
+        ${buildReactorOpsTable(s.list, reactorId, m.cap, s.key)}
+      </div>
+    `).join('');
   }
   document.getElementById('reactor-ops-modal').classList.add('open');
 }
 
-function toggleReactorOpGroup(reactorId, numOp) {
-  _reactorExpandedParents[numOp] = !_reactorExpandedParents[numOp];
+function toggleReactorOpGroup(reactorId, expKey) {
+  _reactorExpandedParents[expKey] = !_reactorExpandedParents[expKey];
   openReactorOpsModal(reactorId);
 }
 
