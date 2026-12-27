@@ -31,7 +31,10 @@ function sortCockpitList(arr) {
       return (Number(a.volume || 0) - Number(b.volume || 0)) * dir;
     }
     if (col === 'reservaEmp') {
-      const rank = (o) => Number(o.qtdEmpenhos || 0) > 0 ? 1 : Number(o.qtdReservas || 0) > 0 ? 2 : 3;
+      const rank = (o) => {
+        if (Number(o.qtdEmpenhos || 0) > 0) return isOpEmpenhoParcial(o) ? 2 : 1;
+        return Number(o.qtdReservas || 0) > 0 ? 3 : 4;
+      };
       return (rank(a) - rank(b)) * dir;
     }
     if (col === 'prioridade') {

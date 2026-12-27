@@ -74,18 +74,30 @@ function statusClass(s) {
 function ganttBarClass(s) {
   return { 'Em Produção': 'bg-prod', 'Programada': 'bg-prog', 'Em CQ': 'bg-cq', 'Concluída': 'bg-conc' }[s] || 'bg-prog';
 }
+function isOpEmpenhoParcial(op) {
+  if (!op) return false;
+  const emp = Number(op.qtdEmpenhos || 0);
+  if (emp <= 0) return false;
+  if (op.empenhoParcial) return true;
+  const est = Number(op.qtdEstrutura || 0);
+  return est > 0 && emp < est;
+}
 function getOpReservaBadge(op) {
   if (!op) return '';
   const emp = Number(op.qtdEmpenhos || 0);
   const res = Number(op.qtdReservas || 0);
-  if (emp > 0 && res > 0) {
-    return `<span class="pill st-conc" title="${emp} empenho(s) SD4">Empenhada (${emp})</span> <span class="pill st-prog" title="${res} reserva(s) SC0">Reservada (${res})</span>`;
-  }
-  if (emp > 0) {
-    return `<span class="pill st-conc" title="${emp} empenho(s) SD4">Empenhada (${emp})</span>`;
-  }
-  if (res > 0) {
-    return `<span class="pill st-prog" title="${res} reserva(s) SC0">Reservada (${res})</span>`;
+  const est = Number(op.qtdEstrutura || 0);
+  const parcial = isOpEmpenhoParcial(op);
+  const empBadge = emp > 0
+    ? (parcial
+        ? `<span class="pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a;" title="${emp} de ${est || '?'} componente(s) empenhado(s)">Empenhado Parcialmente (${emp}${est > 0 ? '/' + est : ''})</span>`
+        : `<span class="pill st-conc" title="100% empenhado (${emp} item(ns) SD4)">Empenhada (${emp})</span>`)
+    : '';
+  const resBadge = res > 0
+    ? `<span class="pill st-prog" title="${res} reserva(s) SC0">Reservada (${res})</span>`
+    : '';
+  if (empBadge || resBadge) {
+    return [empBadge, resBadge].filter(Boolean).join(' ');
   }
   if (op.status === 'Concluída') {
     return `<span class="ghs-card-sub">—</span>`;
@@ -381,6 +393,8 @@ function applyPainelData(data) {
       observacoes: o.observacoes || '',
       qtdReservas: Number(o.qtdReservas || 0),
       qtdEmpenhos: Number(o.qtdEmpenhos || 0),
+      qtdEstrutura: Number(o.qtdEstrutura || 0),
+      empenhoParcial: !!o.empenhoParcial,
       ultAlteracaoUsr: cleanOperatorName(o.ultAlteracaoUsr || ''),
       ultAlteracaoData: o.ultAlteracaoData || '',
       dataEncerramento: o.dataEncerramento || '',
