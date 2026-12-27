@@ -1,4 +1,4 @@
-// MRP Planejamento: Grade ERP
+// MRP Planejamento: Grade Op's
 
 function matchDueKey(op, dueKey) {
   if (!dueKey || dueKey === 'ALL') return true;

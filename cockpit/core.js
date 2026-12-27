@@ -287,6 +287,27 @@ function isAllowedReactor(r) {
   return grp === 'Reatores' || grp === 'Tanques';
 }
 let twebReady = false;
+function cleanOperatorName(str) {
+  let s = String(str || '');
+  try {
+    if (/[ÃÂ]/.test(s) && !/[^\x00-\xFF]/.test(s)) {
+      const bytes = new Uint8Array([...s].map(ch => ch.charCodeAt(0)));
+      const dec = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      if (dec) s = dec;
+    }
+  } catch (e) {
+    s = s.replace(/Â(?=\s|\u00A0|$)/g, '');
+  }
+  s = s.replace(/Ã(?=[AEIOUaeiou])/g, 'Ç');
+  return s.replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function normalizeOperatorsList(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(o => typeof o === 'object' && o !== null
+    ? { ...o, nome: cleanOperatorName(o.nome || o.id) }
+    : cleanOperatorName(o)
+  );
+}
 function applyPainelData(data) {
   if (!data || data.status !== 'OK') {
     setConnBadge('ERRO AO CARREGAR ERP', false);
@@ -304,7 +325,7 @@ function applyPainelData(data) {
     })).filter(isAllowedReactor);
   }
   if (Array.isArray(data.operadores)) {
-    OPERATORS = data.operadores;
+    OPERATORS = normalizeOperatorsList(data.operadores);
   }
   if (Array.isArray(data.fiscalItems)) {
     state.fiscalItems = data.fiscalItems;
@@ -387,7 +408,7 @@ async function loadOpersProtheus() {
 function applyOpersData(data) {
   state.opersLoaded = true;
   if (data && data.status === 'OK' && Array.isArray(data.operadores)) {
-    OPERATORS = data.operadores;
+    OPERATORS = normalizeOperatorsList(data.operadores);
     if (document.getElementById('op-protheus-modal')?.classList.contains('open')) {
       const opId = document.getElementById('op-protheus-modal').dataset.opId;
       if (opId) openProtheusOpForm(opId);
