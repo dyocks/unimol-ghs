@@ -141,14 +141,17 @@ function renderGantt() {
                     ? `<td colspan="${cols.length}" style="vertical-align:middle; color:#64748b; font-size:0.78rem; background:#f8fafc;">
                         ${totalInPeriod > 0 ? `<strong>${totalInPeriod} OP(s)</strong> programada(s) neste período (clique em <strong>+</strong> para expandir)` : 'Sem OPs programadas neste período'}
                       </td>`
-                    : cellLists.map(cellOps => `<td style="vertical-align:top;">${cellOps.map(op => `
+                    : cellLists.map(cellOps => `<td style="vertical-align:top;">${cellOps.map(op => {
+                        const barCls = (op.status === 'Prevista' || op.tipoOp === 'P') ? 'bg-prev' : 'bg-prod';
+                        return `
                         <div class="gantt-block" onclick="openDrawer('${op.id}')">
                           ${op.cipH > 0 ? `<div class="gantt-cip cip-hatch" title="Limpeza ${op.cipH}h">LIMP</div>` : ''}
-                          <div class="gantt-body ${ganttBarClass(op.status)}">
+                          <div class="gantt-body ${barCls}">
                             <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800;"><span>${op.id}</span><span>${op.duracaoH}h</span></div>
                             <div style="font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${op.produto}</div>
                           </div>
-                        </div>`).join('')}</td>`).join('')}
+                        </div>`;
+                      }).join('')}</td>`).join('')}
                 </tr>
               `;
             }).join('')}
