@@ -110,7 +110,9 @@ function renderResDetailPanel() {
               { cod: '10', lbl: '10 (Embal.)', sld: Number(it.saldoLog10 || 0) }
             ].filter(a => a.sld > 0);
             const sDoca44 = Number(it.saldoDoca44 || 0);
-            const sugSol = logArms.length > 0 ? Math.min(faltante, logArms[0].sld) : 0;
+            const totSolicitado = sols.reduce((s, sl) => s + Number(sl.qtd || 0), 0);
+            const faltaSolicitar = Math.max(0, faltante - totSolicitado - sDoca44);
+            const sugSol = logArms.length > 0 ? Math.min(faltaSolicitar, logArms[0].sld) : 0;
             return `
               <tr>
                 <td>
@@ -150,7 +152,7 @@ function renderResDetailPanel() {
                     <div style="display:flex; flex-direction:column; gap:4px;">
                       ${sDoca44 > 0 ? `<a href="#" onclick="setActiveTab('doca');return false;" class="pill st-prog" style="text-decoration:none;">Na Doca 44: ${formatDec(sDoca44)} (Validar)</a>` : ''}
                       ${sols.map(sl => `<span class="pill pr-media" title="Solicitação MATA311 em aberto">Sol. #${sl.cod} (${sl.armOrig}→44): ${formatDec(sl.qtd)}</span>`).join('')}
-                      ${logArms.length > 0 ? `
+                      ${logArms.length > 0 && faltaSolicitar > 0.000001 ? `
                         <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
                           <select id="sol-arm-${idx}" class="f-sel" style="width:104px; padding:4px 6px; font-size:0.72rem;">
                             ${logArms.map(a => `<option value="${a.cod}">${a.lbl}: ${formatDec(a.sld)}</option>`).join('')}
