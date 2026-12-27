@@ -88,20 +88,22 @@ function renderRomaneioRowsHtml(groups) {
         </td>
         <td class="print-only" style="min-width:90px;">____________</td>
         <td class="no-print">
-          ${wmsInfo && wmsInfo.loading
-            ? '<span class="ghs-card-sub">Consultando WMS...</span>'
-            : lotes.length > 0
-              ? `<select class="f-sel" style="min-width:220px; padding:4px 6px; font-size:0.74rem;" onchange="setRomaneioSelLote('${g.key}', this.value)">
-                  ${lotes.map(l => {
-                    const v = `${l.lote}|${l.validade || ''}`;
-                    const valFmt = l.validade ? formatDateBR(l.validade.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')) : '—';
-                    return `<option value="${v}" ${selVal === v ? 'selected' : ''}>${l.lote || '(Sem lote)'} • Val ${valFmt} • Disp ${formatDec(l.saldo)}</option>`;
-                  }).join('')}
-                </select>`
-              : `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="btn-ghs btn-ghs-sm" onclick="loadWmsFefoForProd('${g.produto}')">Buscar FEFO WMS</button>
-                  ${wmsInfo && wmsInfo.erro ? `<span class="ghs-card-sub" style="color:#dc2626;">${wmsInfo.erro}</span>` : ''}
-                </div>`}
+          ${!needLote
+            ? '<span class="ghs-card-sub">Não controla lote</span>'
+            : wmsInfo && wmsInfo.loading
+              ? '<span class="ghs-card-sub">Consultando WMS...</span>'
+              : lotes.length > 0
+                ? `<select class="f-sel" style="min-width:220px; padding:4px 6px; font-size:0.74rem;" onchange="setRomaneioSelLote('${g.key}', this.value)">
+                    ${lotes.map(l => {
+                      const v = `${l.lote}|${l.validade || ''}`;
+                      const valFmt = l.validade ? formatDateBR(l.validade.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')) : '—';
+                      return `<option value="${v}" ${selVal === v ? 'selected' : ''}>${l.lote || '(Sem lote)'} • Val ${valFmt} • Disp ${formatDec(l.saldo)}</option>`;
+                    }).join('')}
+                  </select>`
+                : `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn-ghs btn-ghs-sm" onclick="loadWmsFefoForProd('${g.produto}')">Buscar FEFO WMS</button>
+                    ${wmsInfo && wmsInfo.erro ? `<span class="ghs-card-sub" style="color:#dc2626;">${wmsInfo.erro}</span>` : ''}
+                  </div>`}
         </td>
         <td class="no-print">
           <button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="transferirRomaneioGrupo('${g.key}')">Transferir 01 → ${g.buffer}</button>
