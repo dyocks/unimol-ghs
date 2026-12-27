@@ -362,7 +362,8 @@ function applyPainelData(data) {
       state.selectedOpId = state.ops[0].id;
     }
   }
-  setConnBadge(`PROTHEUS PRODUÇÃO • ${state.ops.length} OPs`, true);
+  const verTag = data.operVer ? ` • ${OPERATORS.length} opers [${data.operVer}]` : ` • ${OPERATORS.length} opers`;
+  setConnBadge(`PROTHEUS PRODUÇÃO • ${state.ops.length} OPs${verTag}`, true);
   updateAuthUI();
   renderAll();
 }
@@ -409,6 +410,8 @@ function applyOpersData(data) {
   state.opersLoaded = true;
   if (data && data.status === 'OK' && Array.isArray(data.operadores)) {
     OPERATORS = normalizeOperatorsList(data.operadores);
+    const verTag = data.operVer ? ` [${data.operVer}]` : '';
+    setConnBadge(`PROTHEUS PRODUÇÃO • ${state.ops.length} OPs • ${OPERATORS.length} opers${verTag}`, true);
     if (document.getElementById('op-protheus-modal')?.classList.contains('open')) {
       const opId = document.getElementById('op-protheus-modal').dataset.opId;
       if (opId) openProtheusOpForm(opId);
