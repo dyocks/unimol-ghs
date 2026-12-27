@@ -82,7 +82,6 @@ function getGanttColumns() {
 
 function renderGantt() {
   const sched = state.ops.filter(o => o.reator && o.dataProgramada && o.status !== 'Concluída');
-  const cip = sched.reduce((s, o) => s + Number(o.cipH || 0), 0);
   const avg = REACTORS.length > 0
     ? Math.round(REACTORS.reduce((s, r) => s + getReactorMetrics(r.id).occ, 0) / REACTORS.length)
     : 0;
@@ -102,7 +101,6 @@ function renderGantt() {
       <div style="display:flex; gap:12px; flex-wrap:wrap;">
         <div class="kpi-btn"><span class="kpi-lbl">Ocupação Média</span><span class="kpi-val c-blue">${avg}%</span></div>
         <div class="kpi-btn"><span class="kpi-lbl">OPs Programadas</span><span class="kpi-val">${sched.length}</span></div>
-        <div class="kpi-btn"><span class="kpi-lbl">Horas de Limpeza</span><span class="kpi-val c-amber">${cip}h</span></div>
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:4px 8px;">
