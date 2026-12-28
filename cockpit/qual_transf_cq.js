@@ -85,6 +85,7 @@ function renderCqTransfRows() {
       ? `<span class="pill st-conc">${it.laudoStatus || 'LAUDO OK'}</span>`
       : `<span class="pill pr-media">${it.laudoStatus || 'PENDENTE'}</span>`;
 
+    const podeTrf = !!it.laudoOk;
     return `
       <tr>
         <td>
@@ -101,13 +102,15 @@ function renderCqTransfRows() {
         </td>
         <td class="num"><strong>${Number(it.saldo98 || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}</strong> ${it.um || ''}</td>
         <td>
-          <select id="cq-dest-${idx}" class="f-sel" style="min-width:190px; padding:5px 8px; font-size:0.78rem;">${opts}</select>
+          <select id="cq-dest-${idx}" class="f-sel" style="min-width:190px; padding:5px 8px; font-size:0.78rem;" ${podeTrf ? '' : 'disabled'}>${opts}</select>
         </td>
         <td class="num">
-          <input type="number" id="cq-qtd-${idx}" step="0.000001" min="0.000001" max="${it.saldo98}" class="f-inp" style="width:110px; padding:5px 8px; font-size:0.78rem;" value="${Number(it.saldo98 || 0).toFixed(6)}">
+          <input type="number" id="cq-qtd-${idx}" step="0.000001" min="0.000001" max="${it.saldo98}" class="f-inp" style="width:110px; padding:5px 8px; font-size:0.78rem;" value="${Number(it.saldo98 || 0).toFixed(6)}" ${podeTrf ? '' : 'disabled'}>
         </td>
         <td>
-          <button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="executarTransfCQ(${idx})">Transferir ${state.cqArmCq || '98'} →</button>
+          ${podeTrf
+            ? `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="executarTransfCQ(${idx})">Transferir ${state.cqArmCq || '98'} →</button>`
+            : `<button type="button" class="btn-ghs btn-ghs-sm" disabled title="Transferência bloqueada: laudo ainda pendente" style="opacity:0.55; cursor:not-allowed;">Aguardando Laudo</button>`}
         </td>
       </tr>
     `;
@@ -117,6 +120,10 @@ function renderCqTransfRows() {
 function executarTransfCQ(idx) {
   const it = (state.cqItens || [])[idx];
   if (!it) return;
+  if (!it.laudoOk) {
+    showToast('Transferência bloqueada: o laudo de Qualidade deste item ainda está pendente.');
+    return;
+  }
   const armEl = document.getElementById(`cq-dest-${idx}`);
   const qtdEl = document.getElementById(`cq-qtd-${idx}`);
   const armDest = armEl ? armEl.value : '';

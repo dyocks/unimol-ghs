@@ -349,7 +349,8 @@ function applyCriarOpRes(rawRes) {
   const pends = Array.isArray(res.pendencias) ? res.pendencias : [];
   const reservas = acoes.filter(a => String(a).startsWith('RESERVA |'));
   const transfs  = acoes.filter(a => String(a).startsWith('TRANSF |'));
-  const outrasAc = acoes.filter(a => !String(a).startsWith('RESERVA |') && !String(a).startsWith('TRANSF |'));
+  const pisInfo  = acoes.filter(a => String(a).startsWith('PI |'));
+  const outrasAc = acoes.filter(a => !String(a).startsWith('RESERVA |') && !String(a).startsWith('TRANSF |') && !String(a).startsWith('PI |'));
   const semSaldo = pends.filter(p => String(p).startsWith('SEM SALDO |'));
   const errosPnd = pends.filter(p => !String(p).startsWith('SEM SALDO |'));
   const stripTag = (s) => fixMojibakeStr(String(s)).replace(/^[A-Z ]+\|\s*/, '').replace(/â€”|â€"|â€“/g, '—');
@@ -359,11 +360,13 @@ function applyCriarOpRes(rawRes) {
     <div style="margin-bottom:8px;">
       <span class="pill st-conc" style="margin-right:6px;">Reservas SC0: ${res.reservasOk || 0}</span>
       <span class="pill st-prog" style="margin-right:6px;">Transferências Solicitadas: ${res.wmsSolicitacoes || 0}</span>
+      ${pisInfo.length > 0 ? `<span class="pill pr-normal" style="margin-right:6px;">PI (não reservado): ${pisInfo.length}</span>` : ''}
       ${semSaldo.length > 0 ? `<span class="pill pr-alta">Sem Saldo: ${semSaldo.length}</span>` : ''}
     </div>
     ${reservas.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#f0fdf4; border:1px solid #bbf7d0; font-size:0.74rem; color:#166534;"><strong>✔ Reservas criadas (SC0):</strong><br>${reservas.map(a => `• ${stripTag(a)}`).join('<br>')}</div>` : ''}
     ${transfs.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#eff6ff; border:1px solid #bfdbfe; font-size:0.74rem; color:#1e40af;"><strong>⇄ Transferências solicitadas:</strong><br>${transfs.map(a => `• ${stripTag(a)}`).join('<br>')}</div>` : ''}
-    ${outrasAc.length > 0 ? `<div style="margin-top:6px; font-size:0.74rem; color:#334155;"><strong>Outras ações:</strong><br>${outrasAc.map(a => `• ${a}`).join('<br>')}</div>` : ''}
+    ${pisInfo.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.74rem; color:#334155;"><strong>ℹ Produtos Intermediários (PI) — sem reserva automática:</strong><br>${pisInfo.map(a => `• ${stripTag(a)}`).join('<br>')}</div>` : ''}
+    ${outrasAc.length > 0 ? `<div style="margin-top:6px; font-size:0.74rem; color:#334155;"><strong>Outras ações:</strong><br>${outrasAc.map(a => `• ${stripTag(a)}`).join('<br>')}</div>` : ''}
     ${semSaldo.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#fef2f2; border:1px solid #fecaca; font-size:0.74rem; color:#991b1b;"><strong>✕ Sem saldo em nenhum armazém:</strong><br>${semSaldo.map(p => `• ${stripTag(p)}`).join('<br>')}</div>` : ''}
     ${errosPnd.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; font-size:0.74rem; color:#92400e;"><strong>⚠ Avisos / Erros:</strong><br>${errosPnd.map(p => `• ${stripTag(p)}`).join('<br>')}</div>` : ''}
   `;
