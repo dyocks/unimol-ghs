@@ -867,6 +867,7 @@ window.addEventListener('DOMContentLoaded', () => {
               if (res.ultAlteracaoData) target.ultAlteracaoData = res.ultAlteracaoData;
               if (res.dataEncerramento !== undefined) target.dataEncerramento = res.dataEncerramento;
             }
+            if (res.msg) showToast(fixMojibakeStr(res.msg));
           }
         }
       } catch (e) {
