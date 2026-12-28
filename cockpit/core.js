@@ -201,6 +201,12 @@ function switchTab(id) {
   if (id === 'doca' && !state.docaLoading) {
     loadDoca44Protheus();
   }
+  if (id === 'checklist' && typeof initChecklistCockpit === 'function') {
+    initChecklistCockpit(false);
+  }
+  if (id === 'receita' && typeof initReceitaCockpit === 'function') {
+    initReceitaCockpit(false);
+  }
 }
 function setActiveTab(id) { switchTab(id); }
 
@@ -298,6 +304,8 @@ function renderAll() {
   else if (state.activeTab === 'reservas') c.innerHTML = renderReservasEmpenhos();
   else if (state.activeTab === 'romaneio') c.innerHTML = renderRomaneio();
   else if (state.activeTab === 'doca') c.innerHTML = renderDoca44();
+  else if (state.activeTab === 'checklist') c.innerHTML = typeof renderChecklistCockpit === 'function' ? renderChecklistCockpit() : '';
+  else if (state.activeTab === 'receita') c.innerHTML = typeof renderReceitaCockpit === 'function' ? renderReceitaCockpit() : '';
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
 }
@@ -625,6 +633,36 @@ window.addEventListener('DOMContentLoaded', () => {
           applyDoca44Data(JSON.parse(content), false);
         } else if (codeType === 'VAL_DOCA44_RES') {
           applyDoca44Data(JSON.parse(content), true);
+        } else if (codeType === 'CHK_REATORES_DATA') {
+          applyChkReatoresData(JSON.parse(content));
+        } else if (codeType === 'CHK_ARMAZENS_DATA') {
+          applyChkArmazensData(JSON.parse(content));
+        } else if (codeType === 'CHK_LISTA_DATA') {
+          applyChkListaData(JSON.parse(content));
+        } else if (codeType === 'CHK_ITENS_DATA') {
+          applyChkItensData(JSON.parse(content));
+        } else if (codeType === 'CHK_SAVE_RES') {
+          applyChkSaveRes(JSON.parse(content));
+        } else if (codeType === 'CHK_DEL_RES') {
+          applyChkDelRes(JSON.parse(content));
+        } else if (codeType === 'CHK_DUP_RES') {
+          applyChkDupRes(JSON.parse(content));
+        } else if (codeType === 'REC_UNIDADES_DATA') {
+          applyRecUnidadesData(JSON.parse(content));
+        } else if (codeType === 'REC_SB1_DATA') {
+          applyRecSb1Data(JSON.parse(content));
+        } else if (codeType === 'REC_LISTA_DATA') {
+          applyRecListaData(JSON.parse(content));
+        } else if (codeType === 'REC_ITENS_DATA') {
+          applyRecItensData(JSON.parse(content));
+        } else if (codeType === 'REC_SAVE_RES') {
+          applyRecSaveRes(JSON.parse(content));
+        } else if (codeType === 'REC_DEL_RES') {
+          showToast((JSON.parse(content) || {}).mensagem || 'Exclusão de receitas não é permitida.');
+        } else if (codeType === 'REC_DUP_RES') {
+          applyRecDupRes(JSON.parse(content));
+        } else if (codeType === 'REC_AUD_DATA') {
+          applyRecAudData(JSON.parse(content));
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {
