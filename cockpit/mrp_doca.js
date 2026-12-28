@@ -34,15 +34,17 @@ function renderDoca1Rows(doca, sols) {
     matchDocaTerm(q, [d.produto, d.descricao, d.doc, d.wmsId, d.wmsSituacao, d.lote, d.op])
   );
   if (state.docaLoading) {
-    return '<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">Carregando Doca 44 e status no WMS...</td></tr>';
+    return '<tr><td colspan="10" style="text-align:center; padding:28px; color:#64748b;">Carregando Doca 44 e status no WMS...</td></tr>';
   }
   if (rows.length === 0) {
-    return `<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum saldo na Doca Produção (44) aguardando validação.'}</td></tr>`;
+    return `<tr><td colspan="10" style="text-align:center; padding:28px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum saldo na Doca Produção (44) aguardando validação.'}</td></tr>`;
   }
   return rows.map(({ d, idx }) => {
     const solMatch = sols.find(s => s.produto === d.produto && s.op);
     const defOp = d.op || (solMatch ? solMatch.op : '');
     const pode = !!d.podeValidar;
+    const qtdSepWms = Number(d.qtdSeparadaWms || d.qtdReq || 0);
+    const qtdValSug = Number(d.qtdValidar || d.qtdReq || d.qtd || 0);
     return `
       <tr>
         <td>
@@ -57,8 +59,9 @@ function renderDoca1Rows(doca, sols) {
         <td><strong>${d.lote || '—'}</strong></td>
         <td>${formatDateBR(d.validade)}</td>
         <td class="num"><strong>${formatDec(d.qtd)}</strong> ${d.um || ''}</td>
+        <td class="num"><strong style="color:${qtdSepWms > 0 ? '#0369a1' : '#94a3b8'};">${qtdSepWms > 0 ? formatQtd6(qtdSepWms) : '—'}</strong> ${qtdSepWms > 0 ? (d.um || '') : ''}</td>
         <td><input type="text" id="doca-op-${idx}" class="f-inp" style="width:130px; padding:4px 8px; font-size:0.78rem;" value="${defOp}" placeholder="Ex: 00039201002" ${pode ? '' : 'disabled'}></td>
-        <td class="num"><input type="number" step="0.000001" min="0.000001" max="${d.qtd}" id="doca-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${Number(d.qtd).toFixed(6)}" ${pode ? '' : 'disabled'}></td>
+        <td class="num"><input type="number" step="0.000001" min="0.000001" max="${qtdValSug}" id="doca-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${qtdValSug.toFixed(6)}" ${pode ? '' : 'disabled'}></td>
         <td>
           ${pode
             ? `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="validarDoca44Item(${idx})">Validar → 01</button>`
@@ -108,12 +111,14 @@ function renderDocaLabRows(labItens, sols) {
     matchDocaTerm(q, [d.produto, d.descricao, d.doc, d.wmsId, d.wmsSituacao, d.lote, d.op])
   );
   if (rows.length === 0) {
-    return `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum material no Laboratório (18) aguardando validação.'}</td></tr>`;
+    return `<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum material no Laboratório (18) aguardando validação.'}</td></tr>`;
   }
   return rows.map(({ d, idx }) => {
     const solMatch = sols.find(s => s.produto === d.produto && s.op);
     const defOp = d.op || (solMatch ? solMatch.op : '');
     const pode = !!d.podeValidar;
+    const qtdSepWms = Number(d.qtdSeparadaWms || d.qtdReq || 0);
+    const qtdValSug = Number(d.qtdValidar || d.qtdReq || d.qtd || 0);
     return `
       <tr>
         <td>
@@ -128,8 +133,9 @@ function renderDocaLabRows(labItens, sols) {
         <td><strong>${d.lote || '—'}</strong></td>
         <td>${formatDateBR(d.validade)}</td>
         <td class="num"><strong>${formatDec(d.qtd)}</strong> ${d.um || ''}</td>
+        <td class="num"><strong style="color:${qtdSepWms > 0 ? '#0369a1' : '#94a3b8'};">${qtdSepWms > 0 ? formatQtd6(qtdSepWms) : '—'}</strong> ${qtdSepWms > 0 ? (d.um || '') : ''}</td>
         <td><input type="text" id="doca-lab-op-${idx}" class="f-inp" style="width:130px; padding:4px 8px; font-size:0.78rem;" value="${defOp}" placeholder="Ex: 00038801001" ${pode ? '' : 'disabled'}></td>
-        <td class="num"><input type="number" step="0.000001" min="0.000001" max="${d.qtd}" id="doca-lab-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${Number(d.qtd).toFixed(6)}" ${pode ? '' : 'disabled'}></td>
+        <td class="num"><input type="number" step="0.000001" min="0.000001" max="${qtdValSug}" id="doca-lab-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${qtdValSug.toFixed(6)}" ${pode ? '' : 'disabled'}></td>
         <td>
           ${pode
             ? `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="validarLab18Item(${idx})">Validar → 18</button>`
@@ -252,6 +258,7 @@ function renderDoca44() {
               <th>Lote</th>
               <th>Validade</th>
               <th class="num">Disponível (18)</th>
+              <th class="num">Qtd Separada WMS</th>
               <th>OP Laboratório</th>
               <th class="num">Qtd Validar</th>
               <th>Ação</th>
@@ -282,6 +289,7 @@ function renderDoca44() {
               <th>Lote</th>
               <th>Validade</th>
               <th class="num">Disponível (44)</th>
+              <th class="num">Qtd Separada WMS</th>
               <th>OP p/ Reservar no 01</th>
               <th class="num">Qtd Validar</th>
               <th>Ação</th>
