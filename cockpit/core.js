@@ -201,12 +201,6 @@ function switchTab(id) {
   if (id === 'doca' && !state.docaLoading) {
     loadDoca44Protheus();
   }
-  if (id === 'checklist' && typeof initChecklistCockpit === 'function') {
-    initChecklistCockpit(false);
-  }
-  if (id === 'receita' && typeof initReceitaCockpit === 'function') {
-    initReceitaCockpit(false);
-  }
 }
 function setActiveTab(id) { switchTab(id); }
 
@@ -296,6 +290,9 @@ function renderAll() {
   if (mrpBtn) mrpBtn.classList.toggle('active', !isIni && !isLog);
   if (logBtn) logBtn.classList.toggle('active', isLog);
   const c = document.getElementById('app-content');
+  const isGhsEmbed = state.activeTab === 'checklist' || state.activeTab === 'receita';
+  c.style.padding = isGhsEmbed ? '0' : '';
+  c.style.overflow = isGhsEmbed ? 'hidden' : '';
   if (state.activeTab === 'inicio') c.innerHTML = renderInicioCommandCenter();
   else if (state.activeTab === 'sala') c.innerHTML = renderSalaDeControle();
   else if (state.activeTab === 'cockpit') c.innerHTML = renderCockpitERP();
@@ -304,11 +301,82 @@ function renderAll() {
   else if (state.activeTab === 'reservas') c.innerHTML = renderReservasEmpenhos();
   else if (state.activeTab === 'romaneio') c.innerHTML = renderRomaneio();
   else if (state.activeTab === 'doca') c.innerHTML = renderDoca44();
-  else if (state.activeTab === 'checklist') c.innerHTML = typeof renderChecklistCockpit === 'function' ? renderChecklistCockpit() : '';
-  else if (state.activeTab === 'receita') c.innerHTML = typeof renderReceitaCockpit === 'function' ? renderReceitaCockpit() : '';
+  else if (state.activeTab === 'checklist') c.innerHTML = `<iframe id="iframe-ghs-checklist" src="checklist.html?embed=1&v=20261228_1" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
+  else if (state.activeTab === 'receita') c.innerHTML = `<iframe id="iframe-ghs-receita" src="receita.html?embed=1&v=20261228_1" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
 }
+
+// Bridge postMessage <-> TWebChannel/REST para os iframes GHS (Checklist e Receita)
+const __ghsBridgeQueues = {};
+function ghsResolveBridge(codeType, data) {
+  const q = __ghsBridgeQueues[codeType];
+  if (!q || q.length === 0) return false;
+  const item = q.shift();
+  try {
+    item.source.postMessage({ type: 'GHS_BRIDGE_RES', id: item.id, ok: true, data }, '*');
+  } catch (e) {}
+  return true;
+}
+function ghsParseRouteToTweb(rawUrl, method, rawBody) {
+  const u = new URL(rawUrl, window.location.href);
+  const path = u.pathname.toLowerCase();
+  const bodyObj = rawBody ? (typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody) : {};
+  // Checklist (WSCHKREAT)
+  if (path.endsWith('/reatores'))         return { cmd: 'CHK_REATORES', resType: 'CHK_REATORES_DATA', payload: {} };
+  if (path.endsWith('/armazens'))         return { cmd: 'CHK_ARMAZENS', resType: 'CHK_ARMAZENS_DATA', payload: {} };
+  if (path.endsWith('/checklists_lista')) return { cmd: 'CHK_LISTA',    resType: 'CHK_LISTA_DATA',    payload: {} };
+  if (path.endsWith('/checklist'))        return { cmd: 'CHK_GET',      resType: 'CHK_ITENS_DATA',    payload: { reator: u.searchParams.get('reator') || '' } };
+  if (path.endsWith('/checklist_manut'))  return { cmd: 'CHK_SAVE',     resType: 'CHK_SAVE_RES',      payload: bodyObj };
+  if (path.endsWith('/checklist_del'))    return { cmd: 'CHK_DEL',      resType: 'CHK_DEL_RES',       payload: bodyObj };
+  if (path.endsWith('/checklist_dup'))    return { cmd: 'CHK_DUP',      resType: 'CHK_DUP_RES',       payload: bodyObj };
+  // Receita (WSPCPQUIM)
+  if (path.endsWith('/unidades'))          return { cmd: 'REC_UNIDADES',  resType: 'REC_UNIDADES_DATA', payload: {} };
+  if (path.endsWith('/sb1'))               return { cmd: 'REC_SB1',       resType: 'REC_SB1_DATA',      payload: { busca: u.searchParams.get('busca') || '', modo: u.searchParams.get('modo') || 'PA_PI_BN_PD', pai: u.searchParams.get('pai') || '' } };
+  if (path.endsWith('/receitas_lista'))    return { cmd: 'REC_LISTA',     resType: 'REC_LISTA_DATA',    payload: {} };
+  if (path.endsWith('/receita'))           return { cmd: 'REC_GET',       resType: 'REC_ITENS_DATA',    payload: { produto: u.searchParams.get('produto') || '' } };
+  if (path.endsWith('/receita_manut'))     return { cmd: 'REC_SAVE',      resType: 'REC_SAVE_RES',      payload: bodyObj };
+  if (path.endsWith('/receita_del'))       return { cmd: 'REC_DEL',       resType: 'REC_DEL_RES',       payload: bodyObj };
+  if (path.endsWith('/receita_dup'))       return { cmd: 'REC_DUP',       resType: 'REC_DUP_RES',       payload: bodyObj };
+  if (path.endsWith('/receita_auditoria')) return { cmd: 'REC_AUDITORIA', resType: 'REC_AUD_DATA',      payload: { produto: u.searchParams.get('produto') || '' } };
+  return null;
+}
+window.addEventListener('message', async (ev) => {
+  const msg = ev && ev.data;
+  if (!msg || msg.type !== 'GHS_BRIDGE_REQ' || !ev.source) return;
+  const route = ghsParseRouteToTweb(msg.url, msg.method, msg.body);
+  if (!route) {
+    ev.source.postMessage({ type: 'GHS_BRIDGE_RES', id: msg.id, ok: false, error: 'Rota não mapeada no Cockpit: ' + msg.url }, '*');
+    return;
+  }
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    if (!__ghsBridgeQueues[route.resType]) __ghsBridgeQueues[route.resType] = [];
+    __ghsBridgeQueues[route.resType].push({ id: msg.id, source: ev.source });
+    twebchannel.jsToAdvpl(route.cmd, JSON.stringify(route.payload || {}));
+    return;
+  }
+  // Fallback REST quando aberto fora do TWebEngine com sessão autenticada
+  const auth = getAuthHeaderReat();
+  if (!auth) {
+    ev.source.postMessage({ type: 'GHS_BRIDGE_RES', id: msg.id, ok: false, error: 'Abra pela rotina U_PCPREAT dentro do Protheus.' }, '*');
+    return;
+  }
+  try {
+    const opts = {
+      method: msg.method || 'GET',
+      headers: { 'Authorization': auth, 'Content-Type': 'application/json', 'Accept': 'application/json', 'tenantId': '01,0101' }
+    };
+    if (msg.method === 'POST' && msg.body) opts.body = msg.body;
+    const resp = await fetch(msg.url, opts);
+    const buf = await resp.arrayBuffer();
+    let txt = '';
+    try { txt = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+    catch (e) { txt = new TextDecoder('windows-1252').decode(buf); }
+    ev.source.postMessage({ type: 'GHS_BRIDGE_RES', id: msg.id, ok: true, data: JSON.parse(txt) }, '*');
+  } catch (err) {
+    ev.source.postMessage({ type: 'GHS_BRIDGE_RES', id: msg.id, ok: false, error: err.message }, '*');
+  }
+});
 
 function getProtheusEnv() {
   return sessionStorage.getItem('pcp_reat_env') || 'prod';
@@ -633,36 +701,17 @@ window.addEventListener('DOMContentLoaded', () => {
           applyDoca44Data(JSON.parse(content), false);
         } else if (codeType === 'VAL_DOCA44_RES') {
           applyDoca44Data(JSON.parse(content), true);
-        } else if (codeType === 'CHK_REATORES_DATA') {
-          applyChkReatoresData(JSON.parse(content));
-        } else if (codeType === 'CHK_ARMAZENS_DATA') {
-          applyChkArmazensData(JSON.parse(content));
-        } else if (codeType === 'CHK_LISTA_DATA') {
-          applyChkListaData(JSON.parse(content));
-        } else if (codeType === 'CHK_ITENS_DATA') {
-          applyChkItensData(JSON.parse(content));
-        } else if (codeType === 'CHK_SAVE_RES') {
-          applyChkSaveRes(JSON.parse(content));
-        } else if (codeType === 'CHK_DEL_RES') {
-          applyChkDelRes(JSON.parse(content));
-        } else if (codeType === 'CHK_DUP_RES') {
-          applyChkDupRes(JSON.parse(content));
-        } else if (codeType === 'REC_UNIDADES_DATA') {
-          applyRecUnidadesData(JSON.parse(content));
-        } else if (codeType === 'REC_SB1_DATA') {
-          applyRecSb1Data(JSON.parse(content));
-        } else if (codeType === 'REC_LISTA_DATA') {
-          applyRecListaData(JSON.parse(content));
-        } else if (codeType === 'REC_ITENS_DATA') {
-          applyRecItensData(JSON.parse(content));
-        } else if (codeType === 'REC_SAVE_RES') {
-          applyRecSaveRes(JSON.parse(content));
-        } else if (codeType === 'REC_DEL_RES') {
-          showToast((JSON.parse(content) || {}).mensagem || 'Exclusão de receitas não é permitida.');
-        } else if (codeType === 'REC_DUP_RES') {
-          applyRecDupRes(JSON.parse(content));
-        } else if (codeType === 'REC_AUD_DATA') {
-          applyRecAudData(JSON.parse(content));
+        } else if (
+          codeType === 'CHK_REATORES_DATA' || codeType === 'CHK_ARMAZENS_DATA' ||
+          codeType === 'CHK_LISTA_DATA'    || codeType === 'CHK_ITENS_DATA'    ||
+          codeType === 'CHK_SAVE_RES'      || codeType === 'CHK_DEL_RES'       ||
+          codeType === 'CHK_DUP_RES'       || codeType === 'REC_UNIDADES_DATA' ||
+          codeType === 'REC_SB1_DATA'      || codeType === 'REC_LISTA_DATA'    ||
+          codeType === 'REC_ITENS_DATA'    || codeType === 'REC_SAVE_RES'      ||
+          codeType === 'REC_DEL_RES'       || codeType === 'REC_DUP_RES'       ||
+          codeType === 'REC_AUD_DATA'
+        ) {
+          ghsResolveBridge(codeType, JSON.parse(content));
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {

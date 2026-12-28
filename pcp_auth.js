@@ -51,6 +51,8 @@
   }
 
   function aplicarMenuPorPerfil(perfil) {
+    const isEmbed = new URLSearchParams(window.location.search).get("embed") === "1";
+    if (isEmbed) return;
     const isOperador = String(perfil || "").toUpperCase() === "OPERADOR";
     const isRodrigoAmaral = getUsuarioLogado().toLowerCase() === "rodrigo.amaral";
     document.querySelectorAll(".nav-link").forEach(function (el) {

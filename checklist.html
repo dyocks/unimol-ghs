@@ -112,6 +112,11 @@
     .btn-ciente { height: 42px; padding: 0 22px; border-radius: 8px; font-size: 0.88rem; font-weight: 800; color: #ffffff; border: none; cursor: pointer; }
     .btn-ciente-success { background: #005AB5; }
     .btn-ciente-warning { background: #D55E00; }
+    /* Modo embutido no Cockpit (mantém 100% do layout GHS, apenas oculta navegação duplicada) */
+    html.embed-cockpit aside.sidebar,
+    html.embed-cockpit header.topbar { display: none !important; }
+    html.embed-cockpit .main-area { width: 100% !important; margin-left: 0 !important; flex: 1 !important; }
+    html.embed-cockpit .content-scroll { padding: 14px 18px 92px 18px !important; }
   </style>
 </head>
 <body>
@@ -390,6 +395,10 @@
     // SESSÃO DO OPERADOR LOGADO NO PROTHEUS (PRODUÇÃO)
     // ========================================================================
     const urlParams = new URLSearchParams(window.location.search);
+    const EMBED_COCKPIT = urlParams.get('embed') === '1' && window.parent && window.parent !== window;
+    if (EMBED_COCKPIT) {
+      document.documentElement.classList.add('embed-cockpit');
+    }
     const paramIdUser = (urlParams.get('iduser') || '').trim();
     const paramUser = (urlParams.get('user') || '').trim();
     const paramNome = (urlParams.get('nome') || '').trim();
@@ -421,7 +430,7 @@
     const authHeader = SESSAO_AUTH;
 
     function exigirAutenticacaoProtheus() {
-      if (authHeader) return true;
+      if (EMBED_COCKPIT || authHeader) return true;
       document.body.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100vw;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;padding:24px;box-sizing:border-box;">
           <div style="max-width:480px;background:#1e293b;border:2px solid #D55E00;border-radius:14px;padding:28px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
@@ -450,7 +459,44 @@
       }
     }
 
+    let __ghsBridgeSeq = 0;
+    const __ghsBridgePending = {};
+    if (EMBED_COCKPIT) {
+      window.addEventListener('message', (ev) => {
+        const msg = ev && ev.data;
+        if (!msg || msg.type !== 'GHS_BRIDGE_RES') return;
+        const p = __ghsBridgePending[msg.id];
+        if (!p) return;
+        delete __ghsBridgePending[msg.id];
+        if (msg.ok) p.resolve({ resp: { ok: true, status: 200 }, data: msg.data });
+        else p.reject(new Error(msg.error || 'Falha na comunicação com o Cockpit/Protheus.'));
+      });
+    }
+
     async function fetchJsonProtheus(url, opts = {}) {
+      if (EMBED_COCKPIT) {
+        return new Promise((resolve, reject) => {
+          const id = ++__ghsBridgeSeq;
+          const timer = setTimeout(() => {
+            if (__ghsBridgePending[id]) {
+              delete __ghsBridgePending[id];
+              reject(new Error('Tempo esgotado aguardando resposta do Protheus via Cockpit.'));
+            }
+          }, 30000);
+          __ghsBridgePending[id] = {
+            resolve: (v) => { clearTimeout(timer); resolve(v); },
+            reject: (e) => { clearTimeout(timer); reject(e); }
+          };
+          window.parent.postMessage({
+            type: 'GHS_BRIDGE_REQ',
+            module: 'checklist',
+            id,
+            url,
+            method: (opts && opts.method) || 'GET',
+            body: (opts && opts.body) || null
+          }, '*');
+        });
+      }
       const resp = await fetch(url, opts);
       const buffer = await resp.arrayBuffer();
       const data = JSON.parse(decodificarBuffer(buffer));
@@ -820,7 +866,10 @@
           res.mensagem + ' O formulário será recarregado.',
           'success',
           '✓ Checklist Gravado na SZ3',
-          () => { window.location.href = `${window.location.pathname}?reator=${encodeURIComponent(reator)}`; }
+          () => {
+            const qs = EMBED_COCKPIT ? `embed=1&reator=${encodeURIComponent(reator)}` : `reator=${encodeURIComponent(reator)}`;
+            window.location.href = `${window.location.pathname}?${qs}`;
+          }
         );
       } catch (e) {
         mostrarAlerta('Falha ao gravar checklist na SZ3: ' + e.message, 'error', '⚠️ Erro de Gravação');
@@ -844,7 +893,7 @@
             });
             if (res.status !== 'OK') throw new Error(res.mensagem);
             mostrarAlerta(res.mensagem, 'success', '✓ Checklist Excluído', () => {
-              window.location.href = window.location.pathname;
+              window.location.href = EMBED_COCKPIT ? `${window.location.pathname}?embed=1` : window.location.pathname;
             });
           } catch (e) {
             mostrarAlerta('Erro ao excluir checklist: ' + e.message, 'error');
@@ -970,7 +1019,10 @@
           res.mensagem + ' O formulário será recarregado com o reator clonado.',
           'success',
           '✓ Checklist Clonado',
-          () => { window.location.href = `${window.location.pathname}?reator=${encodeURIComponent(destino)}`; }
+          () => {
+            const qs = EMBED_COCKPIT ? `embed=1&reator=${encodeURIComponent(destino)}` : `reator=${encodeURIComponent(destino)}`;
+            window.location.href = `${window.location.pathname}?${qs}`;
+          }
         );
       } catch (e) {
         mostrarAlerta('Erro ao clonar checklist: ' + e.message, 'error');
