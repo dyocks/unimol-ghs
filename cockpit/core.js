@@ -250,7 +250,15 @@ function openNewOpModal() {
   const resBox = document.getElementById('new-op-result');
   if (resBox) { resBox.style.display = 'none'; resBox.innerHTML = ''; }
   const btn = document.getElementById('newop-submit-btn');
-  if (btn) { btn.disabled = false; btn.textContent = 'Criar OP + Filhas + Reservas/WMS'; }
+  if (btn) {
+    btn.disabled = false;
+    btn.style.display = '';
+    btn.style.opacity = '';
+    btn.style.cursor = '';
+    btn.textContent = 'Criar OP + Filhas + Reservas/WMS';
+  }
+  const ov = document.getElementById('newop-loading-overlay');
+  if (ov) ov.style.display = 'none';
   modal.classList.add('open');
 }
 function closeNewOpModal() {
@@ -275,19 +283,31 @@ function handleCreateOp(e) {
   }
   const btn = document.getElementById('newop-submit-btn');
   const resBox = document.getElementById('new-op-result');
-  if (btn) { btn.disabled = true; btn.textContent = 'Criando OP, Filhas, Reservas e WMS...'; }
+  const ov = document.getElementById('newop-loading-overlay');
+  if (btn) {
+    btn.disabled = true;
+    btn.style.opacity = '0.55';
+    btn.style.cursor = 'not-allowed';
+    btn.textContent = 'Criando...';
+  }
+  if (ov) ov.style.display = 'flex';
   if (resBox) {
-    resBox.style.display = 'block';
-    resBox.style.borderColor = '#bae6fd';
-    resBox.style.background = '#f0f9ff';
-    resBox.innerHTML = '<strong>Processando no Protheus...</strong><br>Aguarde enquanto a OP mãe, OPs filhas, reservas SC0 e solicitações WMS → 44 são geradas.';
+    resBox.style.display = 'none';
+    resBox.innerHTML = '';
   }
   if (twebReady && typeof twebchannel !== 'undefined') {
     twebchannel.jsToAdvpl('CRIAR_OP', JSON.stringify(payload));
     return;
   }
-  if (btn) { btn.disabled = false; btn.textContent = 'Criar OP + Filhas + Reservas/WMS'; }
+  if (ov) ov.style.display = 'none';
+  if (btn) {
+    btn.disabled = false;
+    btn.style.opacity = '';
+    btn.style.cursor = '';
+    btn.textContent = 'Criar OP + Filhas + Reservas/WMS';
+  }
   if (resBox) {
+    resBox.style.display = 'block';
     resBox.style.borderColor = '#fecaca';
     resBox.style.background = '#fef2f2';
     resBox.innerHTML = '<strong style="color:#b91c1c;">Abra o Cockpit pela rotina U_PCPREAT dentro do Protheus para criar OPs.</strong>';
@@ -297,15 +317,27 @@ function applyCriarOpRes(rawRes) {
   const res = fixMojibakeDeep(rawRes || {});
   const btn = document.getElementById('newop-submit-btn');
   const resBox = document.getElementById('new-op-result');
-  if (btn) { btn.disabled = false; btn.textContent = 'Criar OP + Filhas + Reservas/WMS'; }
+  const ov = document.getElementById('newop-loading-overlay');
+  if (ov) ov.style.display = 'none';
   if (!resBox) return;
   resBox.style.display = 'block';
   if (res.status !== 'OK') {
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+      btn.textContent = 'Criar OP + Filhas + Reservas/WMS';
+    }
     resBox.style.borderColor = '#fecaca';
     resBox.style.background = '#fef2f2';
     resBox.innerHTML = `<strong style="color:#b91c1c;">Erro ao criar OP:</strong> ${res.msg || 'Erro interno.'}`;
     showToast(res.msg || 'Erro ao criar OP.');
     return;
+  }
+  // Sucesso: somente o botão Fechar permanece habilitado
+  if (btn) {
+    btn.disabled = true;
+    btn.style.display = 'none';
   }
   resBox.style.borderColor = '#86efac';
   resBox.style.background = '#f0fdf4';
@@ -317,7 +349,7 @@ function applyCriarOpRes(rawRes) {
   const outrasAc = acoes.filter(a => !String(a).startsWith('RESERVA |') && !String(a).startsWith('TRANSF |'));
   const semSaldo = pends.filter(p => String(p).startsWith('SEM SALDO |'));
   const errosPnd = pends.filter(p => !String(p).startsWith('SEM SALDO |'));
-  const stripTag = (s) => String(s).replace(/^[A-Z ]+\|\s*/, '');
+  const stripTag = (s) => fixMojibakeStr(String(s)).replace(/^[A-Z ]+\|\s*/, '').replace(/â€”|â€"|â€“/g, '—');
   resBox.innerHTML = `
     <div style="color:#166534; font-weight:800; margin-bottom:6px;">✔ OP ${res.opMae} criada com sucesso!</div>
     <div style="margin-bottom:4px;"><strong>OPs Filhas (${filhas.length}):</strong> ${filhas.length > 0 ? filhas.join(', ') : 'Nenhuma necessária (saldo disponível ou sem sub-estrutura).'}</div>
@@ -447,6 +479,10 @@ function fixMojibakeStr(str) {
            .replace(/Ã‰/g, 'É')
            .replace(/ÃM/g, 'ÍM')
            .replace(/TERPOLÃMERO/gi, 'TERPOLÍMERO')
+           .replace(/â€”/g, '—')
+           .replace(/â€"/g, '—')
+           .replace(/â€“/g, '–')
+           .replace(/â†’/g, '→')
            .replace(/ÃŠ/g, 'Ê')
            .replace(/Ãš/g, 'Ú')
            .replace(/Â(?=\s|\u00A0|$)/g, '');

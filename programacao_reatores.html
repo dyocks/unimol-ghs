@@ -709,6 +709,7 @@
     .toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
     .toast-item { background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); border-left: 4px solid #16a34a; }
 
+    @keyframes spin { to { transform: rotate(360deg); } }
     .hidden { display: none !important; }
     .print-only { display: none; }
 
@@ -835,11 +836,18 @@
 
   <!-- MODAL NOVA OP (REAL PROTHEUS: OP MÃE + FILHAS + RESERVAS SC0 + WMS -> 44) -->
   <div id="new-op-modal" class="modal-wrap" style="z-index:985;">
-    <div class="modal-card" style="max-width:620px;">
+    <div class="modal-card" style="max-width:860px; width:92vw; max-height:92vh; position:relative;">
+      <div id="newop-loading-overlay" style="display:none; position:absolute; inset:0; background:rgba(15,23,42,0.58); z-index:20; align-items:center; justify-content:center; border-radius:12px;">
+        <div style="background:#ffffff; border:2px solid #005AB5; border-radius:12px; padding:22px 28px; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.3); max-width:380px;">
+          <div style="width:36px; height:36px; margin:0 auto 12px; border:4px solid #dbeafe; border-top-color:#005AB5; border-radius:50%; animation:spin 0.8s linear infinite;"></div>
+          <div style="font-size:1rem; font-weight:800; color:#0f172a; margin-bottom:6px;">Aguarde...</div>
+          <div style="font-size:0.82rem; color:#475569; line-height:1.4;">Criando OP mãe, gerando OPs filhas, reservas SC0 e solicitações de transferência no Protheus.</div>
+        </div>
+      </div>
       <div class="ghs-card-head" style="background:#005AB5; color:#ffffff;">
         <div>
           <div class="ghs-card-title" style="color:#ffffff;">Nova Ordem de Produção (Prevista)</div>
-          <div class="ghs-card-sub" style="color:#dbeafe;">Gera OP mãe + OPs filhas + Reservas SC0 + Solicitação WMS → 44</div>
+          <div class="ghs-card-sub" style="color:#dbeafe;">Gera OP mãe + OPs filhas + Reservas SC0 + Solicitação WMS → 44 / 18 (Lab)</div>
         </div>
         <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeNewOpModal()">Fechar</button>
       </div>
@@ -886,7 +894,7 @@
             <textarea name="observacoes" rows="2" class="f-txt" placeholder="Instruções de agitação, temperatura ou limpeza..."></textarea>
           </div>
         </div>
-        <div id="new-op-result" style="display:none; margin-top:10px; padding:12px; border-radius:8px; border:1.5px solid #cbd5e1; background:#f8fafc; font-size:0.80rem; max-height:220px; overflow-y:auto;"></div>
+        <div id="new-op-result" style="display:none; margin-top:10px; padding:12px 14px; border-radius:8px; border:1.5px solid #cbd5e1; background:#f8fafc; font-size:0.82rem; max-height:360px; overflow-y:auto;"></div>
         <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:10px; margin-top:10px; border-top:1px solid var(--border);">
           <button type="button" class="btn-ghs" onclick="closeNewOpModal()">Fechar</button>
           <button type="submit" id="newop-submit-btn" class="btn-ghs btn-ghs-primary">Criar OP + Filhas + Reservas/WMS</button>
@@ -981,7 +989,7 @@
 
   <div id="toast-container" class="toast-box"></div>
 
-  <script src="cockpit/core.js?v=20261228_6"></script>
+  <script src="cockpit/core.js?v=20261228_7"></script>
   <script src="cockpit/inicio.js?v=20261223_18"></script>
   <script src="cockpit/mrp_sala.js?v=20261227_9"></script>
   <script src="cockpit/mrp_grade.js?v=20261228_2"></script>
