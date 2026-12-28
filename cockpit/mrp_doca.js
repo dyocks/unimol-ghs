@@ -15,14 +15,32 @@ function renderDoca44() {
       </div>`
     : '';
 
+  const diagBox = state.docaDiagText
+    ? `<div class="ghs-card" style="margin-bottom:12px;">
+        <div class="ghs-card-head">
+          <div>
+            <div class="ghs-card-title">Diagnóstico API WMS SaaS (requisicoesMateriaPrima)</div>
+            <div class="ghs-card-sub">Retorno bruto do GET /wms/query/api/v1/external/requisicoesMateriaPrima</div>
+          </div>
+          <button type="button" class="btn-ghs btn-ghs-sm" onclick="state.docaDiagText='';renderAll();">Fechar</button>
+        </div>
+        <pre style="margin:0; padding:12px; background:#0f172a; color:#e2e8f0; border-radius:8px; font-size:0.74rem; max-height:320px; overflow:auto; white-space:pre-wrap; word-break:break-word;">${String(state.docaDiagText).replace(/</g, '&lt;')}</pre>
+      </div>`
+    : '';
+
   return `
     ${wmsBanner}
+    ${diagBox}
     <div class="kpi-grid-5" style="grid-template-columns:repeat(3, 1fr);">
       <div class="kpi-btn"><span class="kpi-lbl">Na Doca 44 (Aguardando Validação)</span><span class="kpi-val c-blue">${doca.length}</span></div>
       <div class="kpi-btn"><span class="kpi-lbl">Solicitações em Separação (Logística)</span><span class="kpi-val c-amber">${sols.length}</span></div>
-      <div class="kpi-btn" style="flex-direction:row; justify-content:space-between; align-items:center;">
-        <div><span class="kpi-lbl">Fluxo</span><div style="font-size:0.82rem; font-weight:700; color:#334155;">02/04/10 → Doca 44 → Arm. 01</div></div>
-        <button type="button" class="btn-ghs btn-ghs-sm" onclick="loadDoca44Protheus()">Atualizar</button>
+      <div class="kpi-btn" style="flex-direction:row; justify-content:space-between; align-items:center; gap:8px;">
+        <div><span class="kpi-lbl">Fluxo / Diagnóstico</span><div style="font-size:0.82rem; font-weight:700; color:#334155;">02/04/10 → Doca 44 → Arm. 01</div></div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="text" id="doca-diag-doc" class="f-inp" style="width:96px; padding:4px 6px; font-size:0.75rem;" value="${state.docaDiagDoc || '000002375'}" placeholder="Doc SD3">
+          <button type="button" class="btn-ghs btn-ghs-sm" onclick="diagnosticoWmsDoca()">Diag. WMS</button>
+          <button type="button" class="btn-ghs btn-ghs-sm" onclick="loadDoca44Protheus()">Atualizar</button>
+        </div>
       </div>
     </div>
 
@@ -150,8 +168,39 @@ function applyDoca44Data(data, showMsg) {
     state.docaLastWmsOk = !!data.wmsOk;
     state.docaLastWmsResp = data.wmsResp;
   }
+  if (data.wmsDiag !== undefined) {
+    state.docaDiagText = data.wmsDiag;
+  }
   if (showMsg && data.msg) showToast(data.msg);
   renderAll();
+}
+
+async function diagnosticoWmsDoca() {
+  const inp = document.getElementById('doca-diag-doc');
+  const doc = inp ? inp.value.trim() : '000002375';
+  state.docaDiagDoc = doc;
+  state.docaLoading = true;
+  renderAll();
+  const payload = { doc };
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('DIAG_WMS_DOCA', JSON.stringify(payload));
+    return;
+  }
+  const auth = getAuthHeaderReat();
+  if (!auth) { state.docaLoading = false; renderAll(); return; }
+  try {
+    const resp = await fetch(`${getApiBaseReat()}/wmsdiag`, {
+      method: 'POST',
+      headers: { 'Authorization': auth, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    applyDoca44Data(await resp.json(), true);
+  } catch (err) {
+    state.docaLoading = false;
+    state.docaLastWmsOk = false;
+    state.docaLastWmsResp = err.message;
+    renderAll();
+  }
 }
 
 async function reenviarSolWms(cod) {
