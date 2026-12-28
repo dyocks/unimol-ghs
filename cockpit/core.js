@@ -432,6 +432,8 @@ function fixMojibakeStr(str) {
            .replace(/Ã´/g, 'ô')
            .replace(/Ã€/g, 'À')
            .replace(/Ã‰/g, 'É')
+           .replace(/ÃM/g, 'ÍM')
+           .replace(/TERPOLÃMERO/gi, 'TERPOLÍMERO')
            .replace(/ÃŠ/g, 'Ê')
            .replace(/Ãš/g, 'Ú')
            .replace(/Â(?=\s|\u00A0|$)/g, '');
@@ -602,7 +604,8 @@ function normalizeOperatorsList(list) {
     : cleanOperatorName(o)
   );
 }
-function applyPainelData(data) {
+function applyPainelData(rawPainelData) {
+  const data = fixMojibakeDeep(rawPainelData);
   if (!data || data.status !== 'OK') {
     setConnBadge('ERRO AO CARREGAR ERP', false);
     showToast((data && data.msg) || 'Erro ao carregar dados do Protheus.');
@@ -685,7 +688,8 @@ async function loadFiscalProtheus() {
     showToast(`Erro ao carregar Cobertura Fiscal: ${err.message}`);
   }
 }
-function applyFiscalData(data) {
+function applyFiscalData(rawFiscalData) {
+  const data = fixMojibakeDeep(rawFiscalData);
   state.fiscalLoading = false;
   state.fiscalLoaded = true;
   if (data && data.status === 'OK' && Array.isArray(data.fiscalItems)) {

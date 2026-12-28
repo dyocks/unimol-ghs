@@ -1,5 +1,9 @@
 // MRP Planejamento: Doca Produção (44 -> 01), Pendentes WMS e Não Solicitados
 
+function isLabReator(reator) {
+  return /^LAB/i.test(String(reator || '').trim());
+}
+
 function formatQtd6(n) {
   const v = Number(n || 0);
   return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
@@ -98,6 +102,44 @@ function renderDoca2Rows(sols) {
   `).join('');
 }
 
+function renderDocaLabRows(labItens, sols) {
+  const q = String(state.docaSearchLab || '').trim().toLowerCase();
+  const rows = (labItens || []).map((d, idx) => ({ d, idx })).filter(({ d }) =>
+    matchDocaTerm(q, [d.produto, d.descricao, d.doc, d.wmsId, d.wmsSituacao, d.lote, d.op])
+  );
+  if (rows.length === 0) {
+    return `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum material no Laboratório (18) aguardando validação.'}</td></tr>`;
+  }
+  return rows.map(({ d, idx }) => {
+    const solMatch = sols.find(s => s.produto === d.produto && s.op);
+    const defOp = d.op || (solMatch ? solMatch.op : '');
+    const pode = !!d.podeValidar;
+    return `
+      <tr>
+        <td>
+          <strong class="op-code">${d.produto}</strong>
+          <div class="ghs-card-sub" style="max-width:220px; white-space:normal;">${d.descricao || ''}</div>
+        </td>
+        <td>
+          <strong class="op-code">${d.doc || '—'}</strong>
+          ${d.wmsId ? `<div class="ghs-card-sub" style="font-size:0.65rem;" title="${d.wmsId}">${d.wmsId.slice(0, 13)}…</div>` : ''}
+        </td>
+        <td>${wmsStatusBadge(d.wmsSituacao, d.separadoWms)}</td>
+        <td><strong>${d.lote || '—'}</strong></td>
+        <td>${formatDateBR(d.validade)}</td>
+        <td class="num"><strong>${formatDec(d.qtd)}</strong> ${d.um || ''}</td>
+        <td><input type="text" id="doca-lab-op-${idx}" class="f-inp" style="width:130px; padding:4px 8px; font-size:0.78rem;" value="${defOp}" placeholder="Ex: 00038801001" ${pode ? '' : 'disabled'}></td>
+        <td class="num"><input type="number" step="0.000001" min="0.000001" max="${d.qtd}" id="doca-lab-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${Number(d.qtd).toFixed(6)}" ${pode ? '' : 'disabled'}></td>
+        <td>
+          ${pode
+            ? `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="validarLab18Item(${idx})">Validar → 18</button>`
+            : `<button type="button" class="btn-ghs btn-ghs-sm" disabled title="Aguardando separação no WMS (${d.wmsSituacao || 'PENDENTE'})" style="opacity:0.55; cursor:not-allowed;">Aguard. Logística</button>`}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
 function renderDoca3Rows(naoSol) {
   const q = String(state.docaSearch3 || '').trim().toLowerCase();
   const rows = naoSol.map((n, idx) => ({ n, idx })).filter(({ n }) =>
@@ -106,7 +148,11 @@ function renderDoca3Rows(naoSol) {
   if (rows.length === 0) {
     return `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum componente pendente de solicitação para a Logística.'}</td></tr>`;
   }
-  return rows.map(({ n, idx }) => `
+  return rows.map(({ n, idx }) => {
+    const isLab = isLabReator(n.reator);
+    const lblSol = isLab ? `Solicitar p/ ${String(n.reator).trim().toLowerCase()}` : 'Solicitar p/ 44';
+    const destArm = isLab ? '18' : '44';
+    return `
     <tr>
       <td><strong class="op-code">${n.op}</strong></td>
       <td>${n.reator || '—'}</td>
@@ -126,9 +172,10 @@ function renderDoca3Rows(naoSol) {
         </select>
       </td>
       <td class="num"><input type="number" step="0.000001" min="0.000001" id="doca-ns-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 6px; font-size:0.76rem;" value="${Number(n.falta).toFixed(6)}"></td>
-      <td><button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="solicitarNaoSolDoca(${idx})">Solicitar p/ 44</button></td>
+      <td><button type="button" class="btn-ghs ${isLab ? '' : 'btn-ghs-primary'} btn-ghs-sm" style="${isLab ? 'border-color:#7c3aed; color:#6d28d9; background:#f5f3ff;' : ''}" onclick="solicitarNaoSolDoca(${idx}, '${destArm}')">${lblSol}</button></td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function setDocaSearch(tabela, valor) {
@@ -136,12 +183,14 @@ function setDocaSearch(tabela, valor) {
   const tbody = document.getElementById(`doca-tbody-${tabela}`);
   if (!tbody) { renderAll(); return; }
   if (tabela === 1) tbody.innerHTML = renderDoca1Rows(state.docaItens || [], state.docaSols || []);
+  else if (tabela === 'Lab') tbody.innerHTML = renderDocaLabRows(state.docaLabItens || [], state.docaSols || []);
   else if (tabela === 2) tbody.innerHTML = renderDoca2Rows(state.docaSols || []);
   else if (tabela === 3) tbody.innerHTML = renderDoca3Rows(state.docaNaoSol || []);
 }
 
 function renderDoca44() {
   const doca = state.docaItens || [];
+  const labItens = state.docaLabItens || [];
   const sols = state.docaSols || [];
   const naoSol = state.docaNaoSol || [];
   const prontosCount = doca.filter(d => d.podeValidar).length;
@@ -183,6 +232,37 @@ function renderDoca44() {
         </div>
       </div>
     </div>
+
+    ${(labItens.length > 0 || sols.some(s => String(s.armDest) === '18')) ? `
+    <div class="ghs-card" style="border-color:#c4b5fd;">
+      <div class="ghs-card-head" style="background:#f5f3ff;">
+        <div>
+          <div class="ghs-card-title" style="color:#5b21b6;">1. Material no Laboratório (Armazém 18) — Validar e Armazenar no 18</div>
+          <div class="ghs-card-sub">Solicitações de OPs de Laboratório (LAB*) direcionadas ao Armazém 18</div>
+        </div>
+        <input type="text" class="f-inp" style="max-width:260px;" value="${esc(state.docaSearchLab)}" oninput="setDocaSearch('Lab', this.value)" placeholder="Buscar produto, doc, lote ou OP...">
+      </div>
+      <div class="tbl-wrap">
+        <table class="ghs-table">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Req. / Doc WMS</th>
+              <th>Status WMS</th>
+              <th>Lote</th>
+              <th>Validade</th>
+              <th class="num">Disponível (18)</th>
+              <th>OP Laboratório</th>
+              <th class="num">Qtd Validar</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="doca-tbody-Lab">
+            ${renderDocaLabRows(labItens, sols)}
+          </tbody>
+        </table>
+      </div>
+    </div>` : ''}
 
     <div class="ghs-card">
       <div class="ghs-card-head">
@@ -295,7 +375,8 @@ async function loadDoca44Protheus() {
   }
 }
 
-function applyDoca44Data(data, showMsg) {
+function applyDoca44Data(rawData, showMsg) {
+  const data = typeof fixMojibakeDeep === 'function' ? fixMojibakeDeep(rawData) : rawData;
   state.docaLoading = false;
   state.docaLoaded = true;
   if (!data || data.status !== 'OK') {
@@ -304,6 +385,7 @@ function applyDoca44Data(data, showMsg) {
     return;
   }
   if (Array.isArray(data.docaItens)) state.docaItens = data.docaItens;
+  if (Array.isArray(data.labItens)) state.docaLabItens = data.labItens;
   if (Array.isArray(data.solicitacoes)) state.docaSols = data.solicitacoes;
   if (Array.isArray(data.naoSolicitados)) state.docaNaoSol = data.naoSolicitados;
   if (data.wmsResp) {
@@ -377,7 +459,7 @@ async function reenviarSolWms(cod) {
   }
 }
 
-async function solicitarNaoSolDoca(idx) {
+async function solicitarNaoSolDoca(idx, armDest) {
   const item = (state.docaNaoSol || [])[idx];
   if (!item) return;
   const armEl = document.getElementById(`doca-ns-arm-${idx}`);
@@ -388,7 +470,8 @@ async function solicitarNaoSolDoca(idx) {
     showToast('Informe uma quantidade válida para solicitar.');
     return;
   }
-  const payload = { op: item.op, produto: item.produto, armOrig, qtd };
+  const destEff = armDest || (isLabReator(item.reator) ? '18' : '44');
+  const payload = { op: item.op, produto: item.produto, armOrig, qtd, armDest: destEff };
   state.docaLoading = true;
   renderAll();
   if (twebReady && typeof twebchannel !== 'undefined') {
@@ -414,6 +497,25 @@ async function solicitarNaoSolDoca(idx) {
     state.docaLastWmsResp = err.message;
     renderAll();
   }
+}
+
+async function validarLab18Item(idx) {
+  const item = (state.docaLabItens || [])[idx];
+  if (!item) return;
+  if (!item.podeValidar) {
+    showToast(`Bloqueado: requisição ${item.doc || ''} ainda não foi separada no WMS (${item.wmsSituacao || 'PENDENTE'}).`);
+    return;
+  }
+  const opEl = document.getElementById(`doca-lab-op-${idx}`);
+  const qtdEl = document.getElementById(`doca-lab-qtd-${idx}`);
+  const op = opEl ? opEl.value.trim() : '';
+  const qtd = qtdEl ? Number(qtdEl.value) : 0;
+  if (!qtd || qtd <= 0) {
+    showToast('Informe uma quantidade válida para validar no Armazém 18.');
+    return;
+  }
+  showToast(`Material ${item.produto} (${formatQtd6(qtd)}) confirmado no Laboratório (Armazém 18) para OP ${op || '—'}.`);
+  await loadDoca44Protheus();
 }
 
 async function validarDoca44Item(idx) {

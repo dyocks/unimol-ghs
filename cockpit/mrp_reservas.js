@@ -154,15 +154,18 @@ function renderResDetailPanel() {
                     <div style="display:flex; flex-direction:column; gap:4px;">
                       ${sDoca44 > 0 ? `<a href="#" onclick="setActiveTab('doca');return false;" class="pill st-prog" style="text-decoration:none;">Na Doca 44: ${formatDec(sDoca44)} (Validar)</a>` : ''}
                       ${sols.map(sl => `<span class="pill pr-media" title="Solicitação MATA311 em aberto">Sol. #${sl.cod} (${sl.armOrig}→44): ${formatDec(sl.qtd)}</span>`).join('')}
-                      ${logArms.length > 0 && faltaSolicitar > 0.000001 ? `
+                      ${logArms.length > 0 && faltaSolicitar > 0.000001 ? (() => {
+                        const isLab = /^LAB/i.test(String(det.reator || '').trim());
+                        const lblBtn = isLab ? `Solicitar p/ ${String(det.reator).trim().toLowerCase()}` : 'Solicitar p/ 44';
+                        return `
                         <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
                           <select id="sol-arm-${idx}" class="f-sel" style="width:104px; padding:4px 6px; font-size:0.72rem;">
                             ${logArms.map(a => `<option value="${a.cod}">${a.lbl}: ${formatDec(a.sld)}</option>`).join('')}
                           </select>
                           <input type="number" step="0.000001" min="0.000001" id="sol-qtd-${idx}" class="f-inp" style="width:80px; padding:4px 6px; font-size:0.72rem;" value="${sugSol > 0 ? Number(sugSol.toFixed(6)) : ''}" placeholder="Qtd">
-                          <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#f59e0b; color:#b45309; background:#fffbeb;" onclick="solicitarTransfLogistica('${det.op}', '${it.produto}', ${idx})">Solicitar p/ 44</button>
-                        </div>
-                      ` : (sDoca44 === 0 && sols.length === 0 ? `<span class="ghs-card-sub" style="color:#dc2626;">Sem saldo (01/Logística)</span>` : '')}
+                          <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#f59e0b; color:#b45309; background:#fffbeb;" onclick="solicitarTransfLogistica('${det.op}', '${it.produto}', ${idx}, '${isLab ? '18' : '44'}')">${lblBtn}</button>
+                        </div>`;
+                      })() : (sDoca44 === 0 && sols.length === 0 ? `<span class="ghs-card-sub" style="color:#dc2626;">Sem saldo (01/Logística)</span>` : '')}
                     </div>
                   `}
                 </td>
@@ -275,7 +278,8 @@ async function selectResOp(opId) {
   }
 }
 
-function applyOpResData(data, showMsg) {
+function applyOpResData(rawData, showMsg) {
+  const data = typeof fixMojibakeDeep === 'function' ? fixMojibakeDeep(rawData) : rawData;
   state.resLoading = false;
   if (!data || data.status !== 'OK') {
     showToast((data && data.msg) || 'Erro ao processar reservas.');
@@ -379,7 +383,7 @@ async function estornarReservaItem(opId, recno) {
   }
 }
 
-async function solicitarTransfLogistica(opId, produto, idx) {
+async function solicitarTransfLogistica(opId, produto, idx, armDest) {
   const armEl = document.getElementById(`sol-arm-${idx}`);
   const qtdEl = document.getElementById(`sol-qtd-${idx}`);
   const armOrig = armEl ? armEl.value : '04';
@@ -388,7 +392,7 @@ async function solicitarTransfLogistica(opId, produto, idx) {
     showToast('Informe uma quantidade válida para solicitar à Logística.');
     return;
   }
-  const payload = { op: opId, produto, armOrig, qtd };
+  const payload = { op: opId, produto, armOrig, qtd, armDest: armDest || '44' };
   state.resLoading = true;
   renderAll();
   if (twebReady && typeof twebchannel !== 'undefined') {
