@@ -188,7 +188,7 @@ function renderDoca44() {
               <th>Produto</th>
               <th class="num">Saldo 01</th>
               <th class="num">Falta Solicitar</th>
-              <th class="num">Disp. 02 / 04 / 10</th>
+              <th class="num">Disp. 02 / 03 / 04 / 10</th>
               <th>Origem</th>
               <th class="num">Qtd Solicitar</th>
               <th>Ação</th>
@@ -206,10 +206,11 @@ function renderDoca44() {
                   </td>
                   <td class="num">${formatQtd6(n.saldo01)}</td>
                   <td class="num"><strong style="color:#dc2626;">${formatQtd6(n.falta)}</strong> ${n.um || ''}</td>
-                  <td class="num" style="font-size:0.74rem; color:#475569;">${formatQtd6(n.saldoLog02)} / ${formatQtd6(n.saldoLog04)} / ${formatQtd6(n.saldoLog10)}</td>
+                  <td class="num" style="font-size:0.74rem; color:#475569;">${formatQtd6(n.saldoLog02)} / ${formatQtd6(n.saldoLog03)} / ${formatQtd6(n.saldoLog04)} / ${formatQtd6(n.saldoLog10)}</td>
                   <td>
                     <select id="doca-ns-arm-${idx}" class="f-inp" style="width:68px; padding:4px; font-size:0.76rem;">
                       <option value="02" ${n.armSug === '02' ? 'selected' : ''}>02</option>
+                      <option value="03" ${n.armSug === '03' ? 'selected' : ''}>03</option>
                       <option value="04" ${n.armSug === '04' ? 'selected' : ''}>04</option>
                       <option value="10" ${n.armSug === '10' ? 'selected' : ''}>10</option>
                     </select>

@@ -106,6 +106,7 @@ function renderResDetailPanel() {
             const canRes = !isPI && (s01 > 0 || sBuf > 0) && faltante > 0.000001;
             const logArms = [
               { cod: '02', lbl: '02 (Inflam.)', sld: Number(it.saldoLog02 || 0) },
+              { cod: '03', lbl: '03 (Almox.)', sld: Number(it.saldoLog03 || 0) },
               { cod: '04', lbl: '04 (MP)', sld: Number(it.saldoLog04 || 0) },
               { cod: '10', lbl: '10 (Embal.)', sld: Number(it.saldoLog10 || 0) }
             ].filter(a => a.sld > 0);

@@ -18,7 +18,8 @@ Front-end estático do Portal PCP Químico, aberto dentro do Protheus via
 | `historico.html` | Histórico de Ordens Concluídas |
 | `cq.html` | Painel de Controle de Qualidade (Módulo 25 / `SZ9`) |
 | `receita.html` | Engenharia e Manutenção de Receitas (`SZ7`) |
-| `checklist.html` | Cadastro/Manutenção de Checklist de Reatores (`SZ3`) |
+| `checklist.html` | Cadastro/Manutenção de Checklist de Reatores (`SZ3`, também embutido no Cockpit via `?embed=1`) |
+| `programacao_reatores.html` | Cockpit PCP Químico (`U_PCPREAT`, módulos em `cockpit/*.js`) |
 | `busca_produto_pv.html` | Busca de Produtos — Pedido de Venda (F3) |
 | `sa1.html` | Consulta/cadastro auxiliar |
 
@@ -36,14 +37,15 @@ Compartilhados: `style-base.css` e `twebchannel.js`. Imagens em `img/`.
   `Z7_TRT` (sequência SG1) nas telas de receita/apontamento.
 - Textos de interface em pt-BR.
 
-## Estado atual (07/12/2026)
+## Estado atual (28/12/2026)
 
-Commits recentes:
+Evoluções recentes do Cockpit MRP (detalhes em `dev/agents/207-CockpitMRP-ChecklistReceitaNovaOP.md`):
 
-- `Definir Puxada a Vacuo como modo padrao ao abrir modal`
-- `Chave seletora Pesagem Gradual e Puxada a Vacuo em pa1.html`
-- `Puxada com 6 casas decimais e fallback de kgBaseZ6`
-- `Suporte a Seq. SG1 (Z7_TRT) em receita.html e 6 casas decimais em pa1.html`
+- **Checklist e Receita do GHS no menu MRP:** `checklist.html?embed=1` e `receita.html?embed=1` via `iframe` com ponte `postMessage` ↔ `TWebChannel`, recolhimento automático da sidebar para 72px e correção de mojibake UTF-8/Windows-1252.
+- **Botão `+ Nova OP` na Grade Op's:** modal com busca F3 (`SB1`) que aciona `CRIAR_OP` (`U_PcpRCriOp`) gerando OP mãe, OPs filhas, reservas `SC0` e solicitações WMS → `44`.
+- **Popup de Reservas & Empenhos:** clique na coluna `RESERVA / EMP.` da Grade Op's abre o mesmo `renderResDetailPanel()` de `cockpit/mrp_reservas.js`.
+- **Almoxarifado `03`:** incluído em `cockpit/mrp_reservas.js` e `cockpit/mrp_doca.js` junto com `02`, `04` e `10`.
+- **Feedback de encerramento:** `cockpit/core.js` exibe em toast a quantidade de reservas `SC0` estornadas ao encerrar a OP.
 
 ## Antes de alterar
 
