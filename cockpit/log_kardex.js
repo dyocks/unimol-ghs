@@ -26,11 +26,23 @@ function getKardexComputedData() {
   });
   const lotes = Array.from(map.values()).sort((a, b) => a.lote === 'OUTRAS' ? 1 : b.lote === 'OUTRAS' ? -1 : a.lote.localeCompare(b.lote));
   let tIni = 0, tEnt = 0, tSai = 0, tEmp = 0, tRes = 0;
+  const kardexRankIntraDia = (m) => {
+    const tipo = String(m.tipo || '').toUpperCase();
+    const orig = String(m.origem || '').toUpperCase();
+    if (tipo === 'EMPENHO') return 4;
+    if (tipo === 'RESERVA') return 5;
+    if (tipo === 'ENTRADA' && /\bDE\d?\b|\(DE/.test(orig)) return 3; // entrada de transferência vem após a saída (RE*)
+    if (tipo === 'ENTRADA') return 1; // NF entrada / produção
+    if (tipo === 'SAIDA') return 2;   // saídas / transferências RE*
+    return 6;
+  };
   lotes.forEach(g => {
     g.itens.sort((a, b) =>
       String(a.data || '9999-99-99').localeCompare(String(b.data || '9999-99-99')) ||
-      Number(a.ordem || 0) - Number(b.ordem || 0) ||
-      Number(a.seq || 0) - Number(b.seq || 0)
+      kardexRankIntraDia(a) - kardexRankIntraDia(b) ||
+      String(a.documento || '').localeCompare(String(b.documento || ''), 'pt-BR', { numeric: true }) ||
+      Number(a.seq || 0) - Number(b.seq || 0) ||
+      Number(a.ordem || 0) - Number(b.ordem || 0)
     );
     let sEnt = 0, sSai = 0, sEmp = 0, sRes = 0, ac = g.saldoInicial;
     g.itens = g.itens.map(it => {
