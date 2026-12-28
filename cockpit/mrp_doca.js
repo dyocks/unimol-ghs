@@ -51,7 +51,7 @@ function renderDoca44() {
               : doca.length === 0 ? '<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">Nenhum saldo na Doca Produção (44) aguardando validação.</td></tr>'
               : doca.map((d, idx) => {
                 const solMatch = sols.find(s => s.produto === d.produto && s.op);
-                const defOp = solMatch ? solMatch.op : '';
+                const defOp = d.op || (solMatch ? solMatch.op : '');
                 return `
                   <tr>
                     <td>
