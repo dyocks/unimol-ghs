@@ -211,6 +211,9 @@ function switchTab(id) {
   if (id === 'doca' && !state.docaLoading) {
     loadDoca44Protheus();
   }
+  if (id === 'cq_transf' && !state.cqTrfLoading) {
+    loadQualTransfCQ();
+  }
 }
 function setActiveTab(id) { switchTab(id); }
 
@@ -413,11 +416,14 @@ function renderAll() {
   const iniBtn = document.getElementById('menu-grp-ini');
   const mrpBtn = document.getElementById('menu-grp-mrp');
   const logBtn = document.getElementById('menu-grp-log');
+  const qualBtn = document.getElementById('menu-grp-qual');
   const isIni = state.activeTab === 'inicio';
   const isLog = state.activeTab === 'fiscal' || state.activeTab === 'kardex';
+  const isQual = state.activeTab === 'cq_transf';
   if (iniBtn) iniBtn.classList.toggle('active', isIni);
-  if (mrpBtn) mrpBtn.classList.toggle('active', !isIni && !isLog);
+  if (mrpBtn) mrpBtn.classList.toggle('active', !isIni && !isLog && !isQual);
   if (logBtn) logBtn.classList.toggle('active', isLog);
+  if (qualBtn) qualBtn.classList.toggle('active', isQual);
   const c = document.getElementById('app-content');
   const isGhsEmbed = state.activeTab === 'checklist' || state.activeTab === 'receita';
   c.style.padding = isGhsEmbed ? '0' : '';
@@ -434,6 +440,7 @@ function renderAll() {
   else if (state.activeTab === 'receita') c.innerHTML = `<iframe id="iframe-ghs-receita" src="receita.html?embed=1&v=20261228_2" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
+  else if (state.activeTab === 'cq_transf') c.innerHTML = renderQualTransfCQ();
 }
 
 // Bridge postMessage <-> TWebChannel/REST para os iframes GHS (Checklist e Receita)
@@ -908,6 +915,10 @@ window.addEventListener('DOMContentLoaded', () => {
           ghsResolveBridge(codeType, JSON.parse(content));
         } else if (codeType === 'CRIAR_OP_RES') {
           applyCriarOpRes(JSON.parse(content));
+        } else if (codeType === 'CQ_LISTA_DATA') {
+          applyCqListaData(JSON.parse(content));
+        } else if (codeType === 'CQ_TRANSF_RES') {
+          applyCqTransfRes(JSON.parse(content));
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {

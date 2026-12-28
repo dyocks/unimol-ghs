@@ -778,6 +778,15 @@
         <div class="po-subitem" data-tab="fiscal" onclick="setActiveTab('fiscal')">Cobertura Fiscal <span id="menu-badge-fiscal" class="tab-badge" style="margin-left:6px; display:none;">0</span></div>
         <div class="po-subitem" data-tab="kardex" onclick="setActiveTab('kardex')">Kardex por Lote</div>
       </div>
+      <div id="menu-grp-qual" class="po-item" data-label="qualidade cq transferencia laudo 98" onclick="togglePoGroup('grp-qual', 'cq_transf')" title="Qualidade">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="po-item-lbl-col">Qualid.</span>
+        <span class="po-item-lbl-exp">Qualidade</span>
+        <span class="po-chev" id="chev-grp-qual">▾</span>
+      </div>
+      <div id="grp-qual" class="po-submenu open">
+        <div class="po-subitem" data-tab="cq_transf" onclick="setActiveTab('cq_transf')">Transferência CQ</div>
+      </div>
       <div id="menu-grp-almox" class="po-item" data-label="almoxarifado" onclick="togglePoGroup('grp-almox')" title="Almoxarifado">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>
         <span class="po-item-lbl-col">Almox.</span>
@@ -989,7 +998,7 @@
 
   <div id="toast-container" class="toast-box"></div>
 
-  <script src="cockpit/core.js?v=20261228_7"></script>
+  <script src="cockpit/core.js?v=20261228_8"></script>
   <script src="cockpit/inicio.js?v=20261223_18"></script>
   <script src="cockpit/mrp_sala.js?v=20261227_9"></script>
   <script src="cockpit/mrp_grade.js?v=20261228_2"></script>
@@ -1000,5 +1009,6 @@
   <script src="cockpit/mrp_doca.js?v=20261228_3"></script>
   <script src="cockpit/log_fiscal.js?v=20261223_9"></script>
   <script src="cockpit/log_kardex.js?v=20261228_2"></script>
+  <script src="cockpit/qual_transf_cq.js?v=20261228_1"></script>
 </body>
 </html>
