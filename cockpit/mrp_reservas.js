@@ -96,14 +96,15 @@ function renderResDetailPanel() {
             const s01 = Number(it.saldo01 || 0);
             const sBuf = Number(it.saldoBuf || 0);
             const faltante = Math.max(0, Number(it.qtdNec || 0) - Number(it.qtdEmp || 0) - Number(it.qtdRes || 0));
-            const defaultArm = (s01 > 0 || !armBuf || armBuf === '01') ? '01' : armBuf;
+            const bufResPermitido = !!armBuf && armBuf !== '01' && !['97', '98', '99'].includes(String(armBuf).toUpperCase());
+            const defaultArm = (s01 > 0 || !bufResPermitido) ? '01' : armBuf;
             const maxDisp = defaultArm === '01' ? s01 : sBuf;
             const sugQtd = faltante > 0 ? Math.min(faltante, maxDisp > 0 ? maxDisp : faltante) : 0;
             const reservas = Array.isArray(it.reservas) ? it.reservas : [];
             const sols = Array.isArray(it.solicitacoes) ? it.solicitacoes : [];
             const isPI = String(it.tipo || '').toUpperCase() === 'PI';
             const jaReservado = faltante <= 0.000001;
-            const canRes = !isPI && (s01 > 0 || sBuf > 0) && faltante > 0.000001;
+            const canRes = !isPI && (s01 > 0 || (bufResPermitido && sBuf > 0)) && faltante > 0.000001;
             const logArms = [
               { cod: '02', lbl: '02 (Inflam.)', sld: Number(it.saldoLog02 || 0) },
               { cod: '03', lbl: '03 (Almox.)', sld: Number(it.saldoLog03 || 0) },
@@ -144,7 +145,7 @@ function renderResDetailPanel() {
                     <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
                       <select id="res-arm-${idx}" class="f-sel" style="width:74px; padding:4px 6px; font-size:0.74rem;">
                         <option value="01" ${defaultArm === '01' ? 'selected' : ''}>01</option>
-                        ${armBuf && armBuf !== '01' ? `<option value="${armBuf}" ${defaultArm === armBuf ? 'selected' : ''}>${armBuf}</option>` : ''}
+                        ${bufResPermitido ? `<option value="${armBuf}" ${defaultArm === armBuf ? 'selected' : ''}>${armBuf}</option>` : ''}
                       </select>
                       <input type="number" step="0.000001" min="0.000001" id="res-qtd-${idx}" class="f-inp" style="width:92px; padding:4px 6px; font-size:0.74rem;" value="${sugQtd > 0 ? Number(sugQtd.toFixed(6)) : ''}" placeholder="Qtd">
                       <button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="criarReservaItem('${det.op}', '${it.produto}', ${idx})">Reservar</button>
@@ -322,6 +323,10 @@ async function criarReservaItem(opId, produto, idx) {
   const armEl = document.getElementById(`res-arm-${idx}`);
   const qtdEl = document.getElementById(`res-qtd-${idx}`);
   const armazem = armEl ? armEl.value : '01';
+  if (['97', '98', '99'].includes(String(armazem).trim().toUpperCase())) {
+    showToast('Bloqueado: não é permitido reservar mercadorias nos armazéns 97, 98 ou 99.');
+    return;
+  }
   const qtd = qtdEl ? Number(qtdEl.value) : 0;
   if (!qtd || qtd <= 0) {
     showToast('Informe uma quantidade válida para reservar.');

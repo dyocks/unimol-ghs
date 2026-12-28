@@ -19,11 +19,133 @@ function wmsStatusBadge(sit, separado) {
   return `<span class="pill pr-media">${sit || 'PENDENTE'}</span>`;
 }
 
+function matchDocaTerm(term, fields) {
+  if (!term) return true;
+  return fields.some(f => String(f || '').toLowerCase().includes(term));
+}
+
+function renderDoca1Rows(doca, sols) {
+  const q = String(state.docaSearch1 || '').trim().toLowerCase();
+  const rows = doca.map((d, idx) => ({ d, idx })).filter(({ d }) =>
+    matchDocaTerm(q, [d.produto, d.descricao, d.doc, d.wmsId, d.wmsSituacao, d.lote, d.op])
+  );
+  if (state.docaLoading) {
+    return '<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">Carregando Doca 44 e status no WMS...</td></tr>';
+  }
+  if (rows.length === 0) {
+    return `<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum saldo na Doca Produção (44) aguardando validação.'}</td></tr>`;
+  }
+  return rows.map(({ d, idx }) => {
+    const solMatch = sols.find(s => s.produto === d.produto && s.op);
+    const defOp = d.op || (solMatch ? solMatch.op : '');
+    const pode = !!d.podeValidar;
+    return `
+      <tr>
+        <td>
+          <strong class="op-code">${d.produto}</strong>
+          <div class="ghs-card-sub" style="max-width:220px; white-space:normal;">${d.descricao || ''}</div>
+        </td>
+        <td>
+          <strong class="op-code">${d.doc || '—'}</strong>
+          ${d.wmsId ? `<div class="ghs-card-sub" style="font-size:0.65rem;" title="${d.wmsId}">${d.wmsId.slice(0, 13)}…</div>` : ''}
+        </td>
+        <td>${wmsStatusBadge(d.wmsSituacao, d.separadoWms)}</td>
+        <td><strong>${d.lote || '—'}</strong></td>
+        <td>${formatDateBR(d.validade)}</td>
+        <td class="num"><strong>${formatDec(d.qtd)}</strong> ${d.um || ''}</td>
+        <td><input type="text" id="doca-op-${idx}" class="f-inp" style="width:130px; padding:4px 8px; font-size:0.78rem;" value="${defOp}" placeholder="Ex: 00039201002" ${pode ? '' : 'disabled'}></td>
+        <td class="num"><input type="number" step="0.000001" min="0.000001" max="${d.qtd}" id="doca-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${Number(d.qtd).toFixed(6)}" ${pode ? '' : 'disabled'}></td>
+        <td>
+          ${pode
+            ? `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="validarDoca44Item(${idx})">Validar → 01</button>`
+            : `<button type="button" class="btn-ghs btn-ghs-sm" disabled title="Aguardando separação no WMS (${d.wmsSituacao || 'PENDENTE'})" style="opacity:0.55; cursor:not-allowed;">Aguard. Logística</button>`}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderDoca2Rows(sols) {
+  const q = String(state.docaSearch2 || '').trim().toLowerCase();
+  const rows = sols.filter(s =>
+    matchDocaTerm(q, [s.doc, s.cod, s.wmsId, s.op, s.produto, s.descricao, s.lote, s.armOrig, s.armDest, s.wmsSituacao, s.status])
+  );
+  if (rows.length === 0) {
+    return `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhuma requisição pendente de atuação da Logística.'}</td></tr>`;
+  }
+  return rows.map(s => `
+    <tr>
+      <td>
+        <strong class="op-code">${s.tipo === 'WMS' ? s.doc : '#' + s.cod}</strong>
+        <div class="ghs-card-sub" style="font-size:0.65rem;">${s.tipo === 'WMS' ? (s.wmsId ? `ID: ${s.wmsId.slice(0, 13)}…` : 'MATA261 → DBZ') : 'MATA311'}</div>
+      </td>
+      <td>${formatDateBR(s.data)}</td>
+      <td><strong>${s.op || '—'}</strong></td>
+      <td>
+        <strong class="op-code">${s.produto}</strong>
+        <div class="ghs-card-sub">${s.descricao || ''}</div>
+      </td>
+      <td><strong>${s.lote || '—'}</strong></td>
+      <td><strong>${s.armOrig}</strong> → <strong>${s.armDest}</strong></td>
+      <td class="num"><strong>${formatQtd6(s.qtd)}</strong> ${s.um || ''}</td>
+      <td>${wmsStatusBadge(s.wmsSituacao || s.status, false)}</td>
+      <td>
+        ${s.tipo === 'WMS'
+          ? `<button type="button" class="btn-ghs btn-ghs-sm" onclick="diagDocaNum('${s.doc}')">Ver no WMS</button>`
+          : `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="reenviarSolWms('${s.cod}')">Enviar p/ WMS</button>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderDoca3Rows(naoSol) {
+  const q = String(state.docaSearch3 || '').trim().toLowerCase();
+  const rows = naoSol.map((n, idx) => ({ n, idx })).filter(({ n }) =>
+    matchDocaTerm(q, [n.op, n.reator, n.produto, n.descricao, n.armSug])
+  );
+  if (rows.length === 0) {
+    return `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">${q ? 'Nenhum registro encontrado para a busca.' : 'Nenhum componente pendente de solicitação para a Logística.'}</td></tr>`;
+  }
+  return rows.map(({ n, idx }) => `
+    <tr>
+      <td><strong class="op-code">${n.op}</strong></td>
+      <td>${n.reator || '—'}</td>
+      <td>
+        <strong class="op-code">${n.produto}</strong>
+        <div class="ghs-card-sub" style="max-width:220px; white-space:normal;">${n.descricao || ''}</div>
+      </td>
+      <td class="num">${formatQtd6(n.saldo01)}</td>
+      <td class="num"><strong style="color:#dc2626;">${formatQtd6(n.falta)}</strong> ${n.um || ''}</td>
+      <td class="num" style="font-size:0.74rem; color:#475569;">${formatQtd6(n.saldoLog02)} / ${formatQtd6(n.saldoLog03)} / ${formatQtd6(n.saldoLog04)} / ${formatQtd6(n.saldoLog10)}</td>
+      <td>
+        <select id="doca-ns-arm-${idx}" class="f-inp" style="width:68px; padding:4px; font-size:0.76rem;">
+          <option value="02" ${n.armSug === '02' ? 'selected' : ''}>02</option>
+          <option value="03" ${n.armSug === '03' ? 'selected' : ''}>03</option>
+          <option value="04" ${n.armSug === '04' ? 'selected' : ''}>04</option>
+          <option value="10" ${n.armSug === '10' ? 'selected' : ''}>10</option>
+        </select>
+      </td>
+      <td class="num"><input type="number" step="0.000001" min="0.000001" id="doca-ns-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 6px; font-size:0.76rem;" value="${Number(n.falta).toFixed(6)}"></td>
+      <td><button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="solicitarNaoSolDoca(${idx})">Solicitar p/ 44</button></td>
+    </tr>
+  `).join('');
+}
+
+function setDocaSearch(tabela, valor) {
+  state[`docaSearch${tabela}`] = valor;
+  const tbody = document.getElementById(`doca-tbody-${tabela}`);
+  if (!tbody) { renderAll(); return; }
+  if (tabela === 1) tbody.innerHTML = renderDoca1Rows(state.docaItens || [], state.docaSols || []);
+  else if (tabela === 2) tbody.innerHTML = renderDoca2Rows(state.docaSols || []);
+  else if (tabela === 3) tbody.innerHTML = renderDoca3Rows(state.docaNaoSol || []);
+}
+
 function renderDoca44() {
   const doca = state.docaItens || [];
   const sols = state.docaSols || [];
   const naoSol = state.docaNaoSol || [];
   const prontosCount = doca.filter(d => d.podeValidar).length;
+  const esc = (s) => String(s || '').replace(/"/g, '&quot;');
 
   const wmsBanner = state.docaLastWmsResp
     ? `<div style="padding:10px 14px; border-radius:10px; border:1.5px solid ${state.docaLastWmsOk ? '#86efac' : '#fca5a5'}; background:${state.docaLastWmsOk ? '#f0fdf4' : '#fef2f2'}; color:${state.docaLastWmsOk ? '#166534' : '#991b1b'}; font-size:0.8rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -53,7 +175,7 @@ function renderDoca44() {
       <div class="kpi-btn"><span class="kpi-lbl">Pendentes na Logística (WMS)</span><span class="kpi-val c-amber">${sols.length}</span></div>
       <div class="kpi-btn"><span class="kpi-lbl">Não Solicitados (Falta no 01)</span><span class="kpi-val" style="color:#dc2626;">${naoSol.length}</span></div>
       <div class="kpi-btn" style="flex-direction:row; justify-content:space-between; align-items:center; gap:8px;">
-        <div><span class="kpi-lbl">Fluxo / Diagnóstico</span><div style="font-size:0.78rem; font-weight:700; color:#334155;">02/04/10 → 44 → 01</div></div>
+        <div><span class="kpi-lbl">Fluxo / Diagnóstico</span><div style="font-size:0.78rem; font-weight:700; color:#334155;">02/03/04/10 → 44 → 01</div></div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
           <input type="text" id="doca-diag-doc" class="f-inp" style="width:92px; padding:4px 6px; font-size:0.75rem;" value="${state.docaDiagDoc || '000002375'}" placeholder="Doc SD3">
           <button type="button" class="btn-ghs btn-ghs-sm" onclick="diagnosticoWmsDoca()">Diag. WMS</button>
@@ -68,6 +190,7 @@ function renderDoca44() {
           <div class="ghs-card-title">1. Material na Doca Produção (Armazém 44) — Validar e Armazenar no 01</div>
           <div class="ghs-card-sub">Só libera <strong>Validar → 01</strong> após confirmação de separação no WMS SaaS</div>
         </div>
+        <input type="text" class="f-inp" style="max-width:260px;" value="${esc(state.docaSearch1)}" oninput="setDocaSearch(1, this.value)" placeholder="Buscar produto, doc, lote ou OP...">
       </div>
       <div class="tbl-wrap">
         <table class="ghs-table">
@@ -84,37 +207,8 @@ function renderDoca44() {
               <th>Ação</th>
             </tr>
           </thead>
-          <tbody>
-            ${state.docaLoading ? '<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">Carregando Doca 44 e status no WMS...</td></tr>'
-              : doca.length === 0 ? '<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">Nenhum saldo na Doca Produção (44) aguardando validação.</td></tr>'
-              : doca.map((d, idx) => {
-                const solMatch = sols.find(s => s.produto === d.produto && s.op);
-                const defOp = d.op || (solMatch ? solMatch.op : '');
-                const pode = !!d.podeValidar;
-                return `
-                  <tr>
-                    <td>
-                      <strong class="op-code">${d.produto}</strong>
-                      <div class="ghs-card-sub" style="max-width:220px; white-space:normal;">${d.descricao || ''}</div>
-                    </td>
-                    <td>
-                      <strong class="op-code">${d.doc || '—'}</strong>
-                      ${d.wmsId ? `<div class="ghs-card-sub" style="font-size:0.65rem;" title="${d.wmsId}">${d.wmsId.slice(0, 13)}…</div>` : ''}
-                    </td>
-                    <td>${wmsStatusBadge(d.wmsSituacao, d.separadoWms)}</td>
-                    <td><strong>${d.lote || '—'}</strong></td>
-                    <td>${formatDateBR(d.validade)}</td>
-                    <td class="num"><strong>${formatDec(d.qtd)}</strong> ${d.um || ''}</td>
-                    <td><input type="text" id="doca-op-${idx}" class="f-inp" style="width:130px; padding:4px 8px; font-size:0.78rem;" value="${defOp}" placeholder="Ex: 00039201002" ${pode ? '' : 'disabled'}></td>
-                    <td class="num"><input type="number" step="0.000001" min="0.000001" max="${d.qtd}" id="doca-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${Number(d.qtd).toFixed(6)}" ${pode ? '' : 'disabled'}></td>
-                    <td>
-                      ${pode
-                        ? `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="validarDoca44Item(${idx})">Validar → 01</button>`
-                        : `<button type="button" class="btn-ghs btn-ghs-sm" disabled title="Aguardando separação no WMS (${d.wmsSituacao || 'PENDENTE'})" style="opacity:0.55; cursor:not-allowed;">Aguard. Logística</button>`}
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
+          <tbody id="doca-tbody-1">
+            ${renderDoca1Rows(doca, sols)}
           </tbody>
         </table>
       </div>
@@ -123,9 +217,10 @@ function renderDoca44() {
     <div class="ghs-card">
       <div class="ghs-card-head">
         <div>
-          <div class="ghs-card-title">2. Pendentes de Atuação da Logística (02/04/10 → Doca 44)</div>
+          <div class="ghs-card-title">2. Pendentes de Atuação da Logística (02/03/04/10 → Doca 44)</div>
           <div class="ghs-card-sub">Requisições abertas no WMS SaaS / MATA311 aguardando separação pela Logística</div>
         </div>
+        <input type="text" class="f-inp" style="max-width:260px;" value="${esc(state.docaSearch2)}" oninput="setDocaSearch(2, this.value)" placeholder="Buscar req., OP, produto ou lote...">
       </div>
       <div class="tbl-wrap">
         <table class="ghs-table">
@@ -142,31 +237,8 @@ function renderDoca44() {
               <th>Ação</th>
             </tr>
           </thead>
-          <tbody>
-            ${sols.length === 0 ? '<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Nenhuma requisição pendente de atuação da Logística.</td></tr>'
-              : sols.map(s => `
-                <tr>
-                  <td>
-                    <strong class="op-code">${s.tipo === 'WMS' ? s.doc : '#' + s.cod}</strong>
-                    <div class="ghs-card-sub" style="font-size:0.65rem;">${s.tipo === 'WMS' ? (s.wmsId ? `ID: ${s.wmsId.slice(0, 13)}…` : 'MATA261 → DBZ') : 'MATA311'}</div>
-                  </td>
-                  <td>${formatDateBR(s.data)}</td>
-                  <td><strong>${s.op || '—'}</strong></td>
-                  <td>
-                    <strong class="op-code">${s.produto}</strong>
-                    <div class="ghs-card-sub">${s.descricao || ''}</div>
-                  </td>
-                  <td><strong>${s.lote || '—'}</strong></td>
-                  <td><strong>${s.armOrig}</strong> → <strong>${s.armDest}</strong></td>
-                  <td class="num"><strong>${formatQtd6(s.qtd)}</strong> ${s.um || ''}</td>
-                  <td>${wmsStatusBadge(s.wmsSituacao || s.status, false)}</td>
-                  <td>
-                    ${s.tipo === 'WMS'
-                      ? `<button type="button" class="btn-ghs btn-ghs-sm" onclick="diagDocaNum('${s.doc}')">Ver no WMS</button>`
-                      : `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="reenviarSolWms('${s.cod}')">Enviar p/ WMS</button>`}
-                  </td>
-                </tr>
-              `).join('')}
+          <tbody id="doca-tbody-2">
+            ${renderDoca2Rows(sols)}
           </tbody>
         </table>
       </div>
@@ -178,6 +250,7 @@ function renderDoca44() {
           <div class="ghs-card-title">3. Ainda Não Solicitados à Logística (Falta no Armazém 01 / Buffer)</div>
           <div class="ghs-card-sub">Componentes de OPs em aberto com falta de saldo no 01 que ainda não possuem requisição para a Doca 44</div>
         </div>
+        <input type="text" class="f-inp" style="max-width:260px;" value="${esc(state.docaSearch3)}" oninput="setDocaSearch(3, this.value)" placeholder="Buscar OP, reator ou produto...">
       </div>
       <div class="tbl-wrap">
         <table class="ghs-table">
@@ -194,31 +267,8 @@ function renderDoca44() {
               <th>Ação</th>
             </tr>
           </thead>
-          <tbody>
-            ${naoSol.length === 0 ? '<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Nenhum componente pendente de solicitação para a Logística.</td></tr>'
-              : naoSol.map((n, idx) => `
-                <tr>
-                  <td><strong class="op-code">${n.op}</strong></td>
-                  <td>${n.reator || '—'}</td>
-                  <td>
-                    <strong class="op-code">${n.produto}</strong>
-                    <div class="ghs-card-sub" style="max-width:220px; white-space:normal;">${n.descricao || ''}</div>
-                  </td>
-                  <td class="num">${formatQtd6(n.saldo01)}</td>
-                  <td class="num"><strong style="color:#dc2626;">${formatQtd6(n.falta)}</strong> ${n.um || ''}</td>
-                  <td class="num" style="font-size:0.74rem; color:#475569;">${formatQtd6(n.saldoLog02)} / ${formatQtd6(n.saldoLog03)} / ${formatQtd6(n.saldoLog04)} / ${formatQtd6(n.saldoLog10)}</td>
-                  <td>
-                    <select id="doca-ns-arm-${idx}" class="f-inp" style="width:68px; padding:4px; font-size:0.76rem;">
-                      <option value="02" ${n.armSug === '02' ? 'selected' : ''}>02</option>
-                      <option value="03" ${n.armSug === '03' ? 'selected' : ''}>03</option>
-                      <option value="04" ${n.armSug === '04' ? 'selected' : ''}>04</option>
-                      <option value="10" ${n.armSug === '10' ? 'selected' : ''}>10</option>
-                    </select>
-                  </td>
-                  <td class="num"><input type="number" step="0.000001" min="0.000001" id="doca-ns-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 6px; font-size:0.76rem;" value="${Number(n.falta).toFixed(6)}"></td>
-                  <td><button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="solicitarNaoSolDoca(${idx})">Solicitar p/ 44</button></td>
-                </tr>
-              `).join('')}
+          <tbody id="doca-tbody-3">
+            ${renderDoca3Rows(naoSol)}
           </tbody>
         </table>
       </div>
