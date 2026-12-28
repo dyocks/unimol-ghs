@@ -614,7 +614,13 @@ window.addEventListener('DOMContentLoaded', () => {
         } else if (codeType === 'ROM_TRANSF_RES') {
           applyRomaneioData(JSON.parse(content), true);
         } else if (codeType === 'SOL_TRANSF_RES') {
-          applyOpResData(JSON.parse(content), true);
+          const solRes = JSON.parse(content);
+          applyOpResData(solRes, true);
+          if (state.activeTab === 'doca') {
+            state.docaLastWmsOk = solRes.status === 'OK';
+            state.docaLastWmsResp = solRes.wmsResp || solRes.msg || '';
+            loadDoca44Protheus();
+          }
         } else if (codeType === 'DOCA44_DATA') {
           applyDoca44Data(JSON.parse(content), false);
         } else if (codeType === 'VAL_DOCA44_RES') {
