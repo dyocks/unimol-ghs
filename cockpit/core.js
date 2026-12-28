@@ -312,12 +312,25 @@ function applyCriarOpRes(rawRes) {
   const filhas = Array.isArray(res.opsFilhas) ? res.opsFilhas : [];
   const acoes = Array.isArray(res.acoes) ? res.acoes : [];
   const pends = Array.isArray(res.pendencias) ? res.pendencias : [];
+  const reservas = acoes.filter(a => String(a).startsWith('RESERVA |'));
+  const transfs  = acoes.filter(a => String(a).startsWith('TRANSF |'));
+  const outrasAc = acoes.filter(a => !String(a).startsWith('RESERVA |') && !String(a).startsWith('TRANSF |'));
+  const semSaldo = pends.filter(p => String(p).startsWith('SEM SALDO |'));
+  const errosPnd = pends.filter(p => !String(p).startsWith('SEM SALDO |'));
+  const stripTag = (s) => String(s).replace(/^[A-Z ]+\|\s*/, '');
   resBox.innerHTML = `
     <div style="color:#166534; font-weight:800; margin-bottom:6px;">✔ OP ${res.opMae} criada com sucesso!</div>
     <div style="margin-bottom:4px;"><strong>OPs Filhas (${filhas.length}):</strong> ${filhas.length > 0 ? filhas.join(', ') : 'Nenhuma necessária (saldo disponível ou sem sub-estrutura).'}</div>
-    <div style="margin-bottom:4px;"><strong>Reservas SC0 criadas:</strong> ${res.reservasOk || 0} &nbsp;|&nbsp; <strong>Solicitações WMS → 44:</strong> ${res.wmsSolicitacoes || 0}</div>
-    ${acoes.length > 0 ? `<div style="margin-top:6px; font-size:0.74rem; color:#334155;"><strong>Ações executadas:</strong><br>${acoes.map(a => `• ${a}`).join('<br>')}</div>` : ''}
-    ${pends.length > 0 ? `<div style="margin-top:6px; font-size:0.74rem; color:#b45309;"><strong>Pendências / Avisos:</strong><br>${pends.map(p => `⚠ ${p}`).join('<br>')}</div>` : ''}
+    <div style="margin-bottom:8px;">
+      <span class="pill st-conc" style="margin-right:6px;">Reservas SC0: ${res.reservasOk || 0}</span>
+      <span class="pill st-prog" style="margin-right:6px;">Transferências Solicitadas: ${res.wmsSolicitacoes || 0}</span>
+      ${semSaldo.length > 0 ? `<span class="pill pr-alta">Sem Saldo: ${semSaldo.length}</span>` : ''}
+    </div>
+    ${reservas.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#f0fdf4; border:1px solid #bbf7d0; font-size:0.74rem; color:#166534;"><strong>✔ Reservas criadas (SC0):</strong><br>${reservas.map(a => `• ${stripTag(a)}`).join('<br>')}</div>` : ''}
+    ${transfs.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#eff6ff; border:1px solid #bfdbfe; font-size:0.74rem; color:#1e40af;"><strong>⇄ Transferências solicitadas:</strong><br>${transfs.map(a => `• ${stripTag(a)}`).join('<br>')}</div>` : ''}
+    ${outrasAc.length > 0 ? `<div style="margin-top:6px; font-size:0.74rem; color:#334155;"><strong>Outras ações:</strong><br>${outrasAc.map(a => `• ${a}`).join('<br>')}</div>` : ''}
+    ${semSaldo.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#fef2f2; border:1px solid #fecaca; font-size:0.74rem; color:#991b1b;"><strong>✕ Sem saldo em nenhum armazém:</strong><br>${semSaldo.map(p => `• ${stripTag(p)}`).join('<br>')}</div>` : ''}
+    ${errosPnd.length > 0 ? `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; font-size:0.74rem; color:#92400e;"><strong>⚠ Avisos / Erros:</strong><br>${errosPnd.map(p => `• ${stripTag(p)}`).join('<br>')}</div>` : ''}
   `;
   showToast(res.msg || `OP ${res.opMae} criada!`);
   loadPainelProtheus();
