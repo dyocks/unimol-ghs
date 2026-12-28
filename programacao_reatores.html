@@ -833,33 +833,39 @@
     <div id="drawer-body" style="flex:1; overflow-y:auto;"></div>
   </aside>
 
-  <!-- MODAL NOVA OP -->
-  <div id="new-op-modal" class="modal-wrap">
-    <div class="modal-card">
-      <div class="ghs-card-head">
+  <!-- MODAL NOVA OP (REAL PROTHEUS: OP MÃE + FILHAS + RESERVAS SC0 + WMS -> 44) -->
+  <div id="new-op-modal" class="modal-wrap" style="z-index:985;">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="ghs-card-head" style="background:#005AB5; color:#ffffff;">
         <div>
-          <div class="ghs-card-title">Nova Ordem de Produção (Prevista)</div>
-          <div class="ghs-card-sub">Cadastre na carteira ou programe diretamente em um reator</div>
+          <div class="ghs-card-title" style="color:#ffffff;">Nova Ordem de Produção (Prevista)</div>
+          <div class="ghs-card-sub" style="color:#dbeafe;">Gera OP mãe + OPs filhas + Reservas SC0 + Solicitação WMS → 44</div>
         </div>
         <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeNewOpModal()">Fechar</button>
       </div>
       <form id="new-op-form" onsubmit="handleCreateOp(event)" class="form-pad">
         <div class="form-grid-2">
           <div class="f-group" style="grid-column: span 2;">
-            <label>Produto Químico *</label>
-            <input type="text" name="produto" required placeholder="Ex.: Resina Acrílica Base Água 50%" class="f-inp">
+            <label>Produto (SB1) *</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="newop-prod-cod" name="produto" required placeholder="Código do produto (use F3 para pesquisar)..." class="f-inp" style="flex:1; font-family:ui-monospace, monospace; font-weight:800;">
+              <button type="button" class="btn-ghs btn-ghs-primary" onclick="window.__sb1Target='newop'; abrirSeletorSB1();">F3 Produto</button>
+            </div>
+            <div id="newop-prod-desc" style="font-size:0.78rem; color:#475569; font-weight:700; margin-top:4px;"></div>
           </div>
           <div class="f-group">
-            <label>Lote *</label>
-            <input type="text" name="lote" required placeholder="Ex.: LT-2612-15" class="f-inp">
+            <label>Quantidade (kg/L) *</label>
+            <input type="number" id="newop-qtd" name="volume" required min="0.000001" step="any" placeholder="Ex.: 3000" class="f-inp">
           </div>
           <div class="f-group">
-            <label>Volume (kg/L) *</label>
-            <input type="number" name="volume" required min="100" step="50" value="2500" class="f-inp">
+            <label>Data Prevista / Vencimento *</label>
+            <input type="date" id="newop-data" name="vencimento" required class="f-inp">
           </div>
           <div class="f-group">
-            <label>Data de Vencimento *</label>
-            <input type="date" name="vencimento" required value="2026-12-25" class="f-inp">
+            <label>Reator (opcional)</label>
+            <select id="newop-reator" name="reator" class="f-sel">
+              <option value="">-- Sem reator definido --</option>
+            </select>
           </div>
           <div class="f-group">
             <label>Prioridade</label>
@@ -869,38 +875,10 @@
               <option value="Normal">Normal</option>
             </select>
           </div>
-          <div class="f-group">
-            <label>Reator (opcional)</label>
-            <select name="reator" class="f-sel">
-              <option value="">-- Deixar Não Programada --</option>
-              <option value="R-01">R-01 (Buffer 81)</option>
-              <option value="R-02">R-02 (Buffer 82)</option>
-              <option value="R-03">R-03 (Buffer 83)</option>
-              <option value="R-04">R-04 (Buffer 84)</option>
-              <option value="R-05">R-05 (Buffer 85)</option>
-              <option value="R-06">R-06 (Buffer 86)</option>
-            </select>
-          </div>
-          <div class="f-group">
-            <label>Data Programada</label>
-            <input type="date" name="dataProgramada" class="f-inp">
-          </div>
-          <div class="f-group">
-            <label>Turno</label>
-            <select name="turno" class="f-sel">
-              <option value="1º Turno">1º Turno</option>
-              <option value="2º Turno">2º Turno</option>
-            </select>
-          </div>
-          <div class="f-group">
-            <label>Operador</label>
-            <select name="operador" class="f-sel">
-              <option value="Carlos Silva">Carlos Silva</option>
-              <option value="Fernanda Costa">Fernanda Costa</option>
-              <option value="Marcos Oliveira">Marcos Oliveira</option>
-              <option value="Rafael Mendes">Rafael Mendes</option>
-              <option value="Juliana Rocha">Juliana Rocha</option>
-              <option value="André Santos">André Santos</option>
+          <div class="f-group" style="grid-column: span 2;">
+            <label>Operador (opcional)</label>
+            <select id="newop-operador" name="operador" class="f-sel">
+              <option value="">-- Não definido --</option>
             </select>
           </div>
           <div class="f-group" style="grid-column: span 2;">
@@ -908,16 +886,17 @@
             <textarea name="observacoes" rows="2" class="f-txt" placeholder="Instruções de agitação, temperatura ou limpeza..."></textarea>
           </div>
         </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
-          <button type="button" class="btn-ghs" onclick="closeNewOpModal()">Cancelar</button>
-          <button type="submit" class="btn-ghs btn-ghs-primary">Cadastrar OP</button>
+        <div id="new-op-result" style="display:none; margin-top:10px; padding:12px; border-radius:8px; border:1.5px solid #cbd5e1; background:#f8fafc; font-size:0.80rem; max-height:220px; overflow-y:auto;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:10px; margin-top:10px; border-top:1px solid var(--border);">
+          <button type="button" class="btn-ghs" onclick="closeNewOpModal()">Fechar</button>
+          <button type="submit" id="newop-submit-btn" class="btn-ghs btn-ghs-primary">Criar OP + Filhas + Reservas/WMS</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL SELETOR DE PRODUTO (SB1) -->
-  <div id="modal-sb1" class="modal-wrap">
+  <div id="modal-sb1" class="modal-wrap" style="z-index:995;">
     <div class="modal-card" style="max-width:620px;">
       <div class="ghs-card-head">
         <div>
@@ -972,6 +951,20 @@
     </div>
   </div>
 
+  <!-- MODAL POPUP DE RESERVAS & EMPENHOS (ABERTO PELA GRADE OP'S) -->
+  <div id="op-res-popup-modal" class="modal-wrap" style="z-index:992;">
+    <div class="modal-card" style="max-width:1240px; width:95vw;">
+      <div class="ghs-card-head">
+        <div>
+          <div id="op-res-popup-title" class="ghs-card-title">Reservas &amp; Empenhos da OP</div>
+          <div id="op-res-popup-sub" class="ghs-card-sub">Componentes, saldos, reservas SC0 e solicitações WMS → 44</div>
+        </div>
+        <button type="button" class="btn-ghs btn-ghs-sm" onclick="closeOpResPopup()">Fechar</button>
+      </div>
+      <div id="op-res-popup-body" style="max-height:72vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <!-- MODAL FORMULÁRIO OP ESTILO PROTHEUS (MATA650) -->
   <div id="op-protheus-modal" class="modal-wrap" style="z-index:990;">
     <div class="modal-card" style="max-width:1050px; width:94vw;">
@@ -988,16 +981,16 @@
 
   <div id="toast-container" class="toast-box"></div>
 
-  <script src="cockpit/core.js?v=20261228_3"></script>
+  <script src="cockpit/core.js?v=20261228_4"></script>
   <script src="cockpit/inicio.js?v=20261223_18"></script>
   <script src="cockpit/mrp_sala.js?v=20261227_9"></script>
-  <script src="cockpit/mrp_grade.js?v=20261227_8"></script>
+  <script src="cockpit/mrp_grade.js?v=20261228_2"></script>
   <script src="cockpit/mrp_gantt.js?v=20261227_3"></script>
   <script src="cockpit/mrp_calendario.js?v=20261223_9"></script>
-  <script src="cockpit/mrp_reservas.js?v=20261227_8"></script>
+  <script src="cockpit/mrp_reservas.js?v=20261228_1"></script>
   <script src="cockpit/mrp_romaneio.js?v=20261227_7"></script>
   <script src="cockpit/mrp_doca.js?v=20261227_5"></script>
   <script src="cockpit/log_fiscal.js?v=20261223_9"></script>
-  <script src="cockpit/log_kardex.js?v=20261223_9"></script>
+  <script src="cockpit/log_kardex.js?v=20261228_1"></script>
 </body>
 </html>

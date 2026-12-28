@@ -337,6 +337,15 @@ function renderListaSB1(lista) {
   `).join('');
 }
 function selecionarProdutoSB1(cod, desc) {
+  if (window.__sb1Target === 'newop') {
+    window.__sb1Target = '';
+    const inp = document.getElementById('newop-prod-cod');
+    const lbl = document.getElementById('newop-prod-desc');
+    if (inp) inp.value = cod;
+    if (lbl) lbl.textContent = desc || '';
+    fecharSeletorSB1();
+    return;
+  }
   state.kardexProduto = cod;
   state.kardexProdutoDesc = desc || '';
   state.kardexExpandedLotes = {};

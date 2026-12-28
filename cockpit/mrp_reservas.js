@@ -248,6 +248,11 @@ async function selectResOp(opId) {
   state.resSelectedOpId = opId;
   state.resLoading = true;
   state.resOpDetail = null;
+  const modal = document.getElementById('op-res-popup-modal');
+  const body = document.getElementById('op-res-popup-body');
+  if (modal && modal.classList.contains('open') && body) {
+    body.innerHTML = renderResDetailPanel();
+  }
   renderAll();
 
   if (twebReady && typeof twebchannel !== 'undefined') {
@@ -285,7 +290,31 @@ function applyOpResData(data, showMsg) {
     if (data.reservaParcial !== undefined) op.reservaParcial = !!data.reservaParcial;
   }
   if (showMsg && data.msg) showToast(data.msg);
+  const modal = document.getElementById('op-res-popup-modal');
+  const body = document.getElementById('op-res-popup-body');
+  if (modal && modal.classList.contains('open') && body) {
+    body.innerHTML = renderResDetailPanel();
+  }
   renderAll();
+}
+
+function openOpResPopup(opId) {
+  const modal = document.getElementById('op-res-popup-modal');
+  const title = document.getElementById('op-res-popup-title');
+  const sub = document.getElementById('op-res-popup-sub');
+  const body = document.getElementById('op-res-popup-body');
+  if (!modal || !body) return;
+  const op = state.ops.find(o => o.id === opId);
+  if (title) title.textContent = `Reservas & Empenhos — ${opId}`;
+  if (sub) sub.textContent = op ? `${op.produto} • Lote: ${op.lote}` : 'Componentes, saldos, reservas SC0 e solicitações WMS → 44';
+  modal.classList.add('open');
+  body.innerHTML = `<div style="padding:36px; text-align:center; color:#64748b;">Carregando reservas e empenhos da OP ${opId}...</div>`;
+  selectResOp(opId);
+}
+
+function closeOpResPopup() {
+  const modal = document.getElementById('op-res-popup-modal');
+  if (modal) modal.classList.remove('open');
 }
 
 async function criarReservaItem(opId, produto, idx) {

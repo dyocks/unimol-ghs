@@ -67,7 +67,7 @@ function renderCockpitRowsHtml(list) {
       <td>${formatDateBR(op.dataProgramada)}</td>
       <td><span class="pill ${prioClass(op.prioridade)}">${op.prioridade}</span></td>
       <td><span class="pill ${statusClass(op.status)}">${op.status}</span></td>
-      <td>${getOpReservaBadge(op)}</td>
+      <td onclick="event.stopPropagation();openOpResPopup('${op.id}')" style="cursor:pointer;" title="Clique para ver os itens reservados e empenhados desta OP">${getOpReservaBadge(op)}</td>
       <td>
         ${op.status === 'Prevista' ? `
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -146,7 +146,10 @@ function renderCockpitERP() {
     <div class="ghs-card">
       <div class="ghs-card-head">
         <input type="text" id="cockpit-search-inp" class="f-inp" style="max-width:340px;" value="${state.cockpitSearch.replace(/"/g, '&quot;')}" oninput="setCockpitSearch(this.value)" placeholder="Buscar por OP, produto, lote ou reator...">
-        <span id="cockpit-count-info" class="ghs-card-sub">${renderCockpitCountHtml(list)}</span>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <button type="button" class="btn-ghs btn-ghs-primary" onclick="openNewOpModal()">+ Nova OP</button>
+          <span id="cockpit-count-info" class="ghs-card-sub">${renderCockpitCountHtml(list)}</span>
+        </div>
       </div>
       <div class="tbl-wrap">
         <table class="ghs-table">

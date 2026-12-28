@@ -228,25 +228,99 @@ function closeDrawer() {
   document.getElementById('drawer-backdrop').classList.remove('open');
   document.getElementById('op-drawer').classList.remove('open');
 }
-function openNewOpModal() { document.getElementById('new-op-modal').classList.add('open'); }
-function closeNewOpModal() { document.getElementById('new-op-modal').classList.remove('open'); }
+function openNewOpModal() {
+  const modal = document.getElementById('new-op-modal');
+  if (!modal) return;
+  const dt = document.getElementById('newop-data');
+  if (dt && !dt.value) dt.value = TODAY;
+  const selR = document.getElementById('newop-reator');
+  if (selR) {
+    selR.innerHTML = `<option value="">-- Sem reator definido --</option>` +
+      REACTORS.map(r => `<option value="${r.id}">${r.id}${r.buffer ? ' (Buffer ' + r.buffer + ')' : ''}${r.type && r.type !== r.id ? ' — ' + r.type : ''}</option>`).join('');
+  }
+  const selO = document.getElementById('newop-operador');
+  if (selO) {
+    selO.innerHTML = `<option value="">-- Não definido --</option>` +
+      OPERATORS.map(o => {
+        const id = typeof o === 'object' ? (o.id || o.nome) : o;
+        const nome = typeof o === 'object' ? (o.nome || o.id) : o;
+        return `<option value="${id}">${nome}</option>`;
+      }).join('');
+  }
+  const resBox = document.getElementById('new-op-result');
+  if (resBox) { resBox.style.display = 'none'; resBox.innerHTML = ''; }
+  const btn = document.getElementById('newop-submit-btn');
+  if (btn) { btn.disabled = false; btn.textContent = 'Criar OP + Filhas + Reservas/WMS'; }
+  modal.classList.add('open');
+}
+function closeNewOpModal() {
+  window.__sb1Target = '';
+  document.getElementById('new-op-modal').classList.remove('open');
+}
 function handleCreateOp(e) {
   e.preventDefault();
   const fd = new FormData(e.target);
-  const r = fd.get('reator') || null;
-  const d = fd.get('dataProgramada') || '';
-  const op = {
-    id: `OP-${2601 + state.ops.length}`, produto: fd.get('produto'), lote: fd.get('lote'),
-    volume: Number(fd.get('volume')), reator: r, dataProgramada: d, vencimento: fd.get('vencimento'),
-    turno: fd.get('turno'), duracaoH: 5, cipH: 1, prioridade: fd.get('prioridade'),
-    status: r && d ? 'Programada' : 'Prevista', operador: fd.get('operador'),
-    observacoes: fd.get('observacoes') || '', materiasPrimas: [{ nome: 'Matéria-Prima Base', qtd: '60%', ok: true }],
-    etapas: [{ nome: 'Carga', status: 'Pendente' }, { nome: 'Reação', status: 'Pendente' }, { nome: 'Ajuste CQ', status: 'Pendente' }, { nome: 'Envase', status: 'Pendente' }]
+  const payload = {
+    produto: String(fd.get('produto') || '').trim().toUpperCase(),
+    quantidade: Number(fd.get('volume') || 0),
+    dataPrevista: String(fd.get('vencimento') || TODAY),
+    reator: String(fd.get('reator') || '').trim().toUpperCase(),
+    prioridade: String(fd.get('prioridade') || 'Média'),
+    operador: String(fd.get('operador') || '').trim(),
+    observacoes: String(fd.get('observacoes') || '').trim()
   };
-  state.ops.unshift(op); state.selectedOpId = op.id;
-  e.target.reset(); closeNewOpModal();
-  showToast(`${op.id} cadastrada.`);
-  renderAll();
+  if (!payload.produto || payload.quantidade <= 0) {
+    showToast('Informe o código do produto e uma quantidade maior que zero.');
+    return;
+  }
+  const btn = document.getElementById('newop-submit-btn');
+  const resBox = document.getElementById('new-op-result');
+  if (btn) { btn.disabled = true; btn.textContent = 'Criando OP, Filhas, Reservas e WMS...'; }
+  if (resBox) {
+    resBox.style.display = 'block';
+    resBox.style.borderColor = '#bae6fd';
+    resBox.style.background = '#f0f9ff';
+    resBox.innerHTML = '<strong>Processando no Protheus...</strong><br>Aguarde enquanto a OP mãe, OPs filhas, reservas SC0 e solicitações WMS → 44 são geradas.';
+  }
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    twebchannel.jsToAdvpl('CRIAR_OP', JSON.stringify(payload));
+    return;
+  }
+  if (btn) { btn.disabled = false; btn.textContent = 'Criar OP + Filhas + Reservas/WMS'; }
+  if (resBox) {
+    resBox.style.borderColor = '#fecaca';
+    resBox.style.background = '#fef2f2';
+    resBox.innerHTML = '<strong style="color:#b91c1c;">Abra o Cockpit pela rotina U_PCPREAT dentro do Protheus para criar OPs.</strong>';
+  }
+}
+function applyCriarOpRes(rawRes) {
+  const res = fixMojibakeDeep(rawRes || {});
+  const btn = document.getElementById('newop-submit-btn');
+  const resBox = document.getElementById('new-op-result');
+  if (btn) { btn.disabled = false; btn.textContent = 'Criar OP + Filhas + Reservas/WMS'; }
+  if (!resBox) return;
+  resBox.style.display = 'block';
+  if (res.status !== 'OK') {
+    resBox.style.borderColor = '#fecaca';
+    resBox.style.background = '#fef2f2';
+    resBox.innerHTML = `<strong style="color:#b91c1c;">Erro ao criar OP:</strong> ${res.msg || 'Erro interno.'}`;
+    showToast(res.msg || 'Erro ao criar OP.');
+    return;
+  }
+  resBox.style.borderColor = '#86efac';
+  resBox.style.background = '#f0fdf4';
+  const filhas = Array.isArray(res.opsFilhas) ? res.opsFilhas : [];
+  const acoes = Array.isArray(res.acoes) ? res.acoes : [];
+  const pends = Array.isArray(res.pendencias) ? res.pendencias : [];
+  resBox.innerHTML = `
+    <div style="color:#166534; font-weight:800; margin-bottom:6px;">✔ OP ${res.opMae} criada com sucesso!</div>
+    <div style="margin-bottom:4px;"><strong>OPs Filhas (${filhas.length}):</strong> ${filhas.length > 0 ? filhas.join(', ') : 'Nenhuma necessária (saldo disponível ou sem sub-estrutura).'}</div>
+    <div style="margin-bottom:4px;"><strong>Reservas SC0 criadas:</strong> ${res.reservasOk || 0} &nbsp;|&nbsp; <strong>Solicitações WMS → 44:</strong> ${res.wmsSolicitacoes || 0}</div>
+    ${acoes.length > 0 ? `<div style="margin-top:6px; font-size:0.74rem; color:#334155;"><strong>Ações executadas:</strong><br>${acoes.map(a => `• ${a}`).join('<br>')}</div>` : ''}
+    ${pends.length > 0 ? `<div style="margin-top:6px; font-size:0.74rem; color:#b45309;"><strong>Pendências / Avisos:</strong><br>${pends.map(p => `⚠ ${p}`).join('<br>')}</div>` : ''}
+  `;
+  showToast(res.msg || `OP ${res.opMae} criada!`);
+  loadPainelProtheus();
 }
 
 function togglePoSidebar() {
@@ -779,6 +853,8 @@ window.addEventListener('DOMContentLoaded', () => {
           codeType === 'REC_AUD_DATA'
         ) {
           ghsResolveBridge(codeType, JSON.parse(content));
+        } else if (codeType === 'CRIAR_OP_RES') {
+          applyCriarOpRes(JSON.parse(content));
         } else if (codeType === 'PROGRAMAR_RES') {
           const res = JSON.parse(content);
           if (res.status !== 'OK') {
