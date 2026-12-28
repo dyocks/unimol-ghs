@@ -191,6 +191,16 @@ function renderTabs() {
 
 function switchTab(id) {
   state.activeTab = id;
+  if (id === 'checklist' || id === 'receita') {
+    const sb = document.getElementById('po-sidebar');
+    if (sb && sb.classList.contains('expanded')) {
+      sb.classList.remove('expanded');
+      const icon = document.getElementById('po-toggle-icon');
+      if (icon) {
+        icon.innerHTML = '<line x1="3" y1="7" x2="11" y2="7"/><line x1="3" y1="12" x2="11" y2="12"/><line x1="3" y1="17" x2="11" y2="17"/><polyline points="15 8 20 12 15 16"/><line x1="12" y1="12" x2="20" y2="12"/>';
+      }
+    }
+  }
   renderAll();
   if (id === 'fiscal' && !state.fiscalLoaded && !state.fiscalLoading) {
     loadFiscalProtheus();
@@ -301,20 +311,77 @@ function renderAll() {
   else if (state.activeTab === 'reservas') c.innerHTML = renderReservasEmpenhos();
   else if (state.activeTab === 'romaneio') c.innerHTML = renderRomaneio();
   else if (state.activeTab === 'doca') c.innerHTML = renderDoca44();
-  else if (state.activeTab === 'checklist') c.innerHTML = `<iframe id="iframe-ghs-checklist" src="checklist.html?embed=1&v=20261228_1" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
-  else if (state.activeTab === 'receita') c.innerHTML = `<iframe id="iframe-ghs-receita" src="receita.html?embed=1&v=20261228_1" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
+  else if (state.activeTab === 'checklist') c.innerHTML = `<iframe id="iframe-ghs-checklist" src="checklist.html?embed=1&v=20261228_2" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
+  else if (state.activeTab === 'receita') c.innerHTML = `<iframe id="iframe-ghs-receita" src="receita.html?embed=1&v=20261228_2" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
 }
 
 // Bridge postMessage <-> TWebChannel/REST para os iframes GHS (Checklist e Receita)
+function fixMojibakeStr(str) {
+  if (typeof str !== 'string' || !str) return str;
+  let s = str;
+  if (/[ÃÂâ]/.test(s)) {
+    const win1252Map = {
+      0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85,
+      0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A,
+      0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+      0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+      0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C,
+      0x017E: 0x9E, 0x0178: 0x9F
+    };
+    try {
+      const bytes = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        bytes[i] = win1252Map[code] !== undefined ? win1252Map[code] : (code & 0xFF);
+      }
+      const dec = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      if (dec) return dec;
+    } catch (e) {
+      // Fallback caso o Protheus/TWebEngine tenha trocado byte C1 (ex.: Á = 0xC3 0x81) por espaço ou outro byte
+      s = s.replace(/Ã /g, 'Á')
+           .replace(/Ã“/g, 'Ó')
+           .replace(/Ã³/g, 'ó')
+           .replace(/Ã¡/g, 'á')
+           .replace(/Ã©/g, 'é')
+           .replace(/Ã­/g, 'í')
+           .replace(/Ãº/g, 'ú')
+           .replace(/Ã£/g, 'ã')
+           .replace(/Ãµ/g, 'õ')
+           .replace(/Ã§/g, 'ç')
+           .replace(/Ã‡/g, 'Ç')
+           .replace(/Ãƒ/g, 'Ã')
+           .replace(/Ã•/g, 'Õ')
+           .replace(/Ãª/g, 'ê')
+           .replace(/Ã¢/g, 'â')
+           .replace(/Ã´/g, 'ô')
+           .replace(/Ã€/g, 'À')
+           .replace(/Ã‰/g, 'É')
+           .replace(/ÃŠ/g, 'Ê')
+           .replace(/Ãš/g, 'Ú')
+           .replace(/Â(?=\s|\u00A0|$)/g, '');
+    }
+  }
+  return s;
+}
+function fixMojibakeDeep(val) {
+  if (typeof val === 'string') return fixMojibakeStr(val);
+  if (Array.isArray(val)) return val.map(fixMojibakeDeep);
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const k of Object.keys(val)) out[k] = fixMojibakeDeep(val[k]);
+    return out;
+  }
+  return val;
+}
 const __ghsBridgeQueues = {};
 function ghsResolveBridge(codeType, data) {
   const q = __ghsBridgeQueues[codeType];
   if (!q || q.length === 0) return false;
   const item = q.shift();
   try {
-    item.source.postMessage({ type: 'GHS_BRIDGE_RES', id: item.id, ok: true, data }, '*');
+    item.source.postMessage({ type: 'GHS_BRIDGE_RES', id: item.id, ok: true, data: fixMojibakeDeep(data) }, '*');
   } catch (e) {}
   return true;
 }

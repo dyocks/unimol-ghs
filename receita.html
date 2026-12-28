@@ -173,8 +173,12 @@
     /* Modo embutido no Cockpit (mantém 100% do layout GHS, apenas oculta navegação duplicada) */
     html.embed-cockpit aside.sidebar,
     html.embed-cockpit header.topbar { display: none !important; }
-    html.embed-cockpit .main-area { width: 100% !important; margin-left: 0 !important; flex: 1 !important; }
-    html.embed-cockpit .content-scroll { padding: 14px 18px 92px 18px !important; }
+    html.embed-cockpit .main-area { width: 100% !important; margin-left: 0 !important; flex: 1 !important; height: 100vh !important; }
+    html.embed-cockpit .content-scroll { padding: 14px 20px !important; }
+    html.embed-cockpit .grid-header-bar { flex-wrap: nowrap; gap: 10px; }
+    html.embed-cockpit .grid-header-bar > div:first-child { font-size: 0.76rem !important; line-height: 1.25; }
+    html.embed-cockpit .grid-header-bar > div:last-child { flex-wrap: nowrap !important; flex-shrink: 0; }
+    html.embed-cockpit .grid-header-bar .btn-tool { height: 34px; padding: 0 10px; font-size: 0.76rem; white-space: nowrap; }
   </style>
 </head>
 <body>
