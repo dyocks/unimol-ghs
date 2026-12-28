@@ -316,17 +316,18 @@ function applyRomaneioData(data, showMsg) {
   renderAll();
 }
 
-async function loadWmsFefoForProd(produto) {
+async function loadWmsFefoForProd(produto, armazem) {
+  const arm = armazem || '01';
   state.romaneioWmsLotes[produto] = { loading: true, erro: '', lotes: [] };
   renderAll();
   if (twebReady && typeof twebchannel !== 'undefined') {
-    twebchannel.jsToAdvpl('LOAD_WMS_FEFO', JSON.stringify({ produto }));
+    twebchannel.jsToAdvpl('LOAD_WMS_FEFO', JSON.stringify({ produto, armazem: arm }));
     return;
   }
   const auth = getAuthHeaderReat();
   if (!auth) { state.romaneioWmsLotes[produto] = { loading: false, erro: 'Sem auth', lotes: [] }; renderAll(); return; }
   try {
-    const resp = await fetch(`${getApiBaseReat()}/wmsfefo?produto=${encodeURIComponent(produto)}`, {
+    const resp = await fetch(`${getApiBaseReat()}/wmsfefo?produto=${encodeURIComponent(produto)}&armazem=${encodeURIComponent(arm)}`, {
       headers: { 'Authorization': auth, 'Accept': 'application/json' }
     });
     applyWmsFefoData(await resp.json());
