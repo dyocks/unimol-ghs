@@ -71,8 +71,8 @@ const state = {
   ops: []
 };
 
-function formatNumber(n) { return Number(n || 0).toLocaleString('pt-BR'); }
-function formatDec(n) { return Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function formatNumber(n) { return Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits: 6 }); }
+function formatDec(n) { return Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 6 }); }
 function formatDateBR(iso) { if (!iso) return '—'; const p = iso.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
 function formatShortDate(iso) { if (!iso) return '—'; const p = iso.split('-'); return `${p[2]}/${p[1]}`; }
 function diffDays(a, b) { return Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 86400000); }
@@ -444,6 +444,7 @@ function renderAll() {
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
   else if (state.activeTab === 'kardex') c.innerHTML = renderKardexPorLote();
   else if (state.activeTab === 'cq_transf') c.innerHTML = renderQualTransfCQ();
+  if (typeof refreshKardexPopupIfOpen === 'function') refreshKardexPopupIfOpen();
 }
 
 // Bridge postMessage <-> TWebChannel/REST para os iframes GHS (Checklist e Receita)

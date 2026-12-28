@@ -402,6 +402,35 @@ async function consultarKardex() {
     showToast(`Erro ao consultar Kardex: ${e.message}`);
   }
 }
+function openKardexPopup(cod, desc) {
+  const modal = document.getElementById('kardex-popup-modal');
+  const title = document.getElementById('kardex-popup-title');
+  const sub = document.getElementById('kardex-popup-sub');
+  const body = document.getElementById('kardex-popup-body');
+  if (!modal || !body) return;
+  state.kardexProduto = String(cod || '').trim();
+  state.kardexProdutoDesc = String(desc || '').trim();
+  state.kardexExpandedLotes = {};
+  if (title) title.textContent = `Kardex por Lote — ${state.kardexProduto}`;
+  if (sub) sub.textContent = state.kardexProdutoDesc || 'Análise detalhada sem sair da OP';
+  modal.classList.add('open');
+  body.innerHTML = `<div style="padding:36px; text-align:center; color:#64748b;">Consultando Kardex do produto ${state.kardexProduto}...</div>`;
+  consultarKardex();
+}
+
+function closeKardexPopup() {
+  const modal = document.getElementById('kardex-popup-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function refreshKardexPopupIfOpen() {
+  const modal = document.getElementById('kardex-popup-modal');
+  const body = document.getElementById('kardex-popup-body');
+  if (modal && modal.classList.contains('open') && body) {
+    body.innerHTML = renderKardexPorLote();
+  }
+}
+
 function applyKardexData(data) {
   state.kardexLoading = false;
   if (!data || data.status !== 'OK' || !data.prod) {

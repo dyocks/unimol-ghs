@@ -118,9 +118,12 @@ function renderResDetailPanel() {
             return `
               <tr>
                 <td>
-                  <strong class="op-code">${it.produto}</strong>
-                  ${isPI ? '<span class="pill st-prog" style="margin-left:6px; font-size:0.66rem;">PI</span>' : ''}
-                  <div class="ghs-card-sub" style="max-width:210px; white-space:normal;">${it.descricao || ''}</div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong class="op-code">${it.produto}</strong>
+                    ${isPI ? '<span class="pill st-prog" style="font-size:0.66rem;">PI</span>' : ''}
+                    <button type="button" class="btn-ghs btn-ghs-sm" style="padding:1px 7px; height:22px; font-size:0.66rem;" onclick="event.stopPropagation();openKardexPopup('${it.produto}', '${String(it.descricao || '').replace(/'/g, "\\'")}')" title="Abrir Kardex por Lote deste produto">Kardex</button>
+                  </div>
+                  <div class="ghs-card-sub" style="max-width:220px; white-space:normal;">${it.descricao || ''}</div>
                 </td>
                 <td class="num"><strong>${formatDec(it.qtdNec)}</strong> ${it.um || ''}</td>
                 <td class="num" style="color:${s01 > 0 ? '#059669' : '#94a3b8'}; font-weight:700;">${formatDec(s01)}</td>
@@ -137,7 +140,9 @@ function renderResDetailPanel() {
                 <td>
                   ${isPI
                     ? `<span class="pill st-conc" title="Produto Intermediário (PI) não necessita reserva/empenho">✓ OK • Produto Intermediário</span>`
-                    : Number(it.qtdEmp || 0) > 0
+                    : Number(it.qtdNec || 0) <= 0.000001
+                      ? `<span class="pill st-conc" title="Quantidade necessária zerada (desconsiderada no cálculo)">✓ OK • Qtd 0</span>`
+                      : Number(it.qtdEmp || 0) > 0
                       ? `<span class="pill st-conc" title="Item já empenhado na SD4">✓ OK</span>`
                       : jaReservado
                         ? `<span class="pill st-prog" title="Item já reservado na SC0">✓ Reservado</span>`
