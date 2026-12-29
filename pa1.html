@@ -1754,6 +1754,9 @@
       let faltanteAtual = esperadoReceita;
       let totalReal = 0;
 
+      const compKeyAtual = (document.getElementById('puxCodProd') ? document.getElementById('puxCodProd').value : '').trim().toUpperCase();
+      const mpInfoLote = (LISTA_MPS_PESAGEM || []).find(m => String(m.produto || '').trim().toUpperCase() === compKeyAtual);
+      const loteMpObrig = !!(mpInfoLote && ((mpInfoLote.lote && String(mpInfoLote.lote).trim() && String(mpInfoLote.lote).trim() !== '-') || (mpInfoLote.loteConf && String(mpInfoLote.loteConf).trim() && String(mpInfoLote.loteConf).trim() !== '-')));
       const html = PUXADAS_LISTA_TEMP.map((p, idx) => {
         const brutoNum = parseNumBR(p.bruto);
         const temBruto = (p.bruto !== '' && p.bruto !== undefined && !isNaN(brutoNum) && brutoNum > 0);
@@ -1778,31 +1781,31 @@
             <div style="display:grid; grid-template-columns: 1.15fr 0.95fr 0.9fr 1fr 1.15fr 0.95fr 0.9fr; gap:8px; padding:8px 10px; align-items:end;">
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Bruto Balança (Inicial)</label>
-                <input type="number" step="0.000001" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.bruto)}" placeholder="0.000000" style="height:34px; font-size:0.84rem;" oninput="atualizarCampoPuxada(${idx}, 'bruto', this.value)">
+                <input type="number" step="0.000001" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.bruto)}" placeholder="0.000000" style="height:34px; font-size:0.84rem; text-align:center;" oninput="atualizarCampoPuxada(${idx}, 'bruto', this.value)">
               </div>
               <div class="fechamento-box" style="gap:3px;">
-                <label style="font-size:0.62rem;">Lote</label>
-                <input type="text" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.lote)}" placeholder="Lote..." style="height:34px; font-size:0.82rem; text-align:left;" oninput="atualizarCampoPuxada(${idx}, 'lote', this.value)">
+                <label style="font-size:0.62rem;">Lote${loteMpObrig ? ' *' : ''}</label>
+                <input type="text" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.lote)}" placeholder="${loteMpObrig ? 'Obrigatório' : 'Lote...'}" style="height:34px; font-size:0.82rem; text-align:center;${loteMpObrig && !String(p.lote || '').trim() ? ' border-color:#f59e0b;' : ''}" oninput="atualizarCampoPuxada(${idx}, 'lote', this.value)">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Esperado Puxada</label>
-                <input type="text" readonly disabled id="pux-row-esp-${idx}" value="${espPuxada.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
+                <input type="text" readonly disabled id="pux-row-esp-${idx}" value="${espPuxada.toFixed(6)}" style="height:34px; font-size:0.82rem; text-align:center; background:#ffedd5; border-color:#fb923c; color:#9a3412; font-weight:700; cursor:not-allowed;">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Esperado Final Bal.</label>
-                <input type="text" readonly disabled id="pux-row-espfin-${idx}" value="${espFinalBal.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
+                <input type="text" readonly disabled id="pux-row-espfin-${idx}" value="${espFinalBal.toFixed(6)}" style="height:34px; font-size:0.82rem; text-align:center; background:#ffedd5; border-color:#fb923c; color:#9a3412; font-weight:700; cursor:not-allowed;">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Peso Final Balança</label>
-                <input type="number" step="0.000001" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.pesoFinal)}" placeholder="0.000000" style="height:34px; font-size:0.84rem;" oninput="atualizarCampoPuxada(${idx}, 'pesoFinal', this.value)">
+                <input type="number" step="0.000001" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.pesoFinal)}" placeholder="0.000000" style="height:34px; font-size:0.84rem; text-align:center;" oninput="atualizarCampoPuxada(${idx}, 'pesoFinal', this.value)">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Total Puxada</label>
-                <input type="text" readonly disabled id="pux-row-tot-${idx}" value="${totalPux.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
+                <input type="text" readonly disabled id="pux-row-tot-${idx}" value="${totalPux.toFixed(6)}" style="height:34px; font-size:0.82rem; text-align:center; background:#ffedd5; border-color:#fb923c; color:#9a3412; font-weight:700; cursor:not-allowed;">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Faltante</label>
-                <input type="text" readonly disabled id="pux-row-falt-${idx}" value="${faltanteDepois.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
+                <input type="text" readonly disabled id="pux-row-falt-${idx}" value="${faltanteDepois.toFixed(6)}" style="height:34px; font-size:0.82rem; text-align:center; background:#ffedd5; border-color:#fb923c; color:#9a3412; font-weight:700; cursor:not-allowed;">
               </div>
             </div>
           </div>`;
@@ -2168,6 +2171,22 @@
         et.qtdUsada = vacuoLiq.toFixed(6);
       } else {
         const fechado = document.getElementById('puxFechado').checked;
+        const mpInfoLote = (LISTA_MPS_PESAGEM || []).find(m => String(m.produto || '').trim().toUpperCase() === produto.toUpperCase());
+        const loteMpObrig = !!(mpInfoLote && ((mpInfoLote.lote && String(mpInfoLote.lote).trim() && String(mpInfoLote.lote).trim() !== '-') || (mpInfoLote.loteConf && String(mpInfoLote.loteConf).trim() && String(mpInfoLote.loteConf).trim() !== '-')));
+        if (!fechado && loteMpObrig) {
+          const faltandoLote = [];
+          PUXADAS_LISTA_TEMP.forEach((p, idx) => {
+            const brutoNum = parseNumBR(p.bruto);
+            const temMov = (p.bruto !== '' && !isNaN(brutoNum) && brutoNum > 0) || (p.pesoFinal !== '' && p.pesoFinal !== undefined);
+            if (temMov && !String(p.lote || '').trim()) {
+              faltandoLote.push(`${idx + 1}ª PUXADA`);
+            }
+          });
+          if (faltandoLote.length > 0) {
+            mostrarAlerta(`O campo Lote é obrigatório para a matéria-prima ${produto} (${faltandoLote.join(', ')}).`, "error", "⛔ Lote Obrigatório");
+            return;
+          }
+        }
         let faltanteAtual = qtdForm;
         let totalCarregado = 0;
         let ultimoLote = '';
