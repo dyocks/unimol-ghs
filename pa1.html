@@ -1295,6 +1295,7 @@
             tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#0369a1; font-weight:700; padding:18px;">Nenhuma reserva (SC0) ou empenho encontrado na SZ5 para esta OP.</td></tr>`;
           }
           if (data.jaRealizado) aplicarBloqueioVisualPesagem(data.operadorNome, data.dataHora, false);
+          else atualizarBotaoConfirmarPesagem();
         }
       } catch (e) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#D55E00;">Erro ao consultar pesagem (SZ5/SZ6).</td></tr>`; }
     }
@@ -1358,6 +1359,40 @@
       PESOS_SEPARADOS_Z6 = novoMapa;
     }
 
+    function atualizarBotaoConfirmarPesagem() {
+      const btnConf = document.getElementById('btnConfirmarPesagem');
+      if (!btnConf) return;
+      if (PESAGEM_JA_SALVA) return;
+      let temDivergencia = false;
+      document.querySelectorAll('#pesagemTbody tr[data-prod]').forEach(tr => {
+        const inpPeso = tr.querySelector('.inp-peso');
+        const inpLote = tr.querySelector('.inp-lote');
+        const lotePrev = (tr.getAttribute('data-lote') || "").trim();
+        const temLotePrev = (lotePrev !== "" && lotePrev !== "-");
+        const loteConf = inpLote ? inpLote.value.trim() : "";
+        if (temLotePrev && loteConf && loteConf.toUpperCase() !== lotePrev.toUpperCase()) {
+          temDivergencia = true;
+        }
+        if (inpPeso && inpPeso.value !== "") {
+          const kgPrev = parseNumBR(tr.getAttribute('data-kgprev') || "0");
+          const kgCont = parseNumBR(inpPeso.value);
+          if (Math.abs(kgPrev - kgCont) > 0.0001) {
+            temDivergencia = true;
+          }
+        }
+      });
+      if (TRAVA_EMPENHO_ATIVA && !EMPENHO_100_OK) {
+        btnConf.disabled = true;
+        btnConf.title = 'Reservas/empenhos pendentes.';
+      } else if (temDivergencia) {
+        btnConf.disabled = true;
+        btnConf.title = 'Corrija os itens divergentes (peso ou lote) para liberar a confirmação.';
+      } else {
+        btnConf.disabled = false;
+        btnConf.title = '';
+      }
+    }
+
     function verificarStatusPesagem(inputElement) {
       const tr = inputElement.closest('tr');
       const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote'), badge = tr.querySelector('.badge-dinamico');
@@ -1373,10 +1408,25 @@
           inpLote.style.borderColor = "#16a34a";
         }
       }
-      if (!inpPeso.value) { badge.className = "badge-status badge-wait badge-dinamico"; badge.innerText = "Pendente"; return; }
+      if (!inpPeso.value) {
+        badge.className = "badge-status badge-wait badge-dinamico";
+        badge.innerText = "Pendente";
+        atualizarBotaoConfirmarPesagem();
+        return;
+      }
       if (temLotePrev) {
-        if (!loteConf) { badge.className = "badge-status badge-wait badge-dinamico"; badge.innerText = "Lote Obrigatório"; return; }
-        if (loteConf.toUpperCase() !== lotePrev.toUpperCase()) { badge.className = "badge-status badge-high badge-dinamico"; badge.innerText = "⚠ Lote Divergente"; return; }
+        if (!loteConf) {
+          badge.className = "badge-status badge-wait badge-dinamico";
+          badge.innerText = "Lote Obrigatório";
+          atualizarBotaoConfirmarPesagem();
+          return;
+        }
+        if (loteConf.toUpperCase() !== lotePrev.toUpperCase()) {
+          badge.className = "badge-status badge-high badge-dinamico";
+          badge.innerText = "⚠ Lote Divergente";
+          atualizarBotaoConfirmarPesagem();
+          return;
+        }
       }
       const kgPrev = parseNumBR(tr.getAttribute('data-kgprev') || "0");
       const kgCont = parseNumBR(inpPeso.value);
@@ -1385,6 +1435,7 @@
       const divergente = Math.abs(kgPrev - kgCont) > 0.0001;
       badge.className = divergente ? "badge-status badge-high badge-dinamico" : "badge-status badge-ok badge-dinamico";
       badge.innerText = divergente ? "⚠ Divergente" : "✓ Correto";
+      atualizarBotaoConfirmarPesagem();
     }
 
     function aplicarBloqueioVisualPesagem(operadorNome = "", dataHoraStr = "", navegarParaChecklist = true) {
@@ -1730,11 +1781,11 @@
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Esperado Puxada</label>
-                <input type="text" readonly id="pux-row-esp-${idx}" value="${espPuxada.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#f8fafc; color:#334155;">
+                <input type="text" readonly disabled id="pux-row-esp-${idx}" value="${espPuxada.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Esperado Final Bal.</label>
-                <input type="text" readonly id="pux-row-espfin-${idx}" value="${espFinalBal.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#f8fafc; color:#334155;">
+                <input type="text" readonly disabled id="pux-row-espfin-${idx}" value="${espFinalBal.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Peso Final Balança</label>
@@ -1742,11 +1793,11 @@
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Total Puxada</label>
-                <input type="text" readonly id="pux-row-tot-${idx}" value="${totalPux.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#ecfdf5; border-color:#86efac; color:#047857;">
+                <input type="text" readonly disabled id="pux-row-tot-${idx}" value="${totalPux.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
               </div>
               <div class="fechamento-box" style="gap:3px;">
                 <label style="font-size:0.62rem;">Faltante</label>
-                <input type="text" readonly id="pux-row-falt-${idx}" value="${faltanteDepois.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#fff7ed; border-color:#fdba74; color:#c2410c;">
+                <input type="text" readonly disabled id="pux-row-falt-${idx}" value="${faltanteDepois.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; font-weight:700; cursor:not-allowed;">
               </div>
             </div>
           </div>`;
@@ -3379,12 +3430,18 @@
       const linhas = document.querySelectorAll('#pesagemTbody tr[data-prod]');
       const pesagemItens = [];
       let pesoPendente = false;
+      const pesosDivergentes = [];
       const lotesInvalidos = [];
       recalcularPesosSeparadosZ6DOM();
       linhas.forEach(tr => {
         const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote');
         if (!inpPeso || !inpPeso.value) pesoPendente = true;
         const prodKey = (tr.getAttribute('data-prod') || "").trim();
+        const kgPrev = parseNumBR(tr.getAttribute('data-kgprev') || "0");
+        const kgCont = inpPeso && inpPeso.value !== "" ? parseNumBR(inpPeso.value) : 0;
+        if (inpPeso && inpPeso.value !== "" && Math.abs(kgPrev - kgCont) > 0.0001) {
+          pesosDivergentes.push(`${prodKey}: informado ${kgCont} ≠ previsto ${kgPrev}`);
+        }
         const lotePrev = (tr.getAttribute('data-lote') || "").trim();
         const loteConf = inpLote ? inpLote.value.trim() : "";
         if (lotePrev && lotePrev !== "-") {
@@ -3404,6 +3461,10 @@
         });
       });
       if (pesoPendente) { mostrarAlerta("Preencha todos os pesos recebidos obrigatórios.", "error", "⚠️ Pendência Identificada"); return; }
+      if (pesosDivergentes.length > 0) {
+        mostrarAlerta("Existem itens com peso divergente do previsto:\n\n• " + pesosDivergentes.join("\n• "), "error", "⛔ Peso Divergente");
+        return;
+      }
       if (lotesInvalidos.length > 0) {
         mostrarAlerta("Confirmação de lote obrigatória e igual ao lote previsto:\n\n• " + lotesInvalidos.join("\n• "), "error", "⛔ Lote Inválido / Pendente");
         return;
