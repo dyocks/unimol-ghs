@@ -28,6 +28,10 @@ function matchDocaTerm(term, fields) {
   return fields.some(f => String(f || '').toLowerCase().includes(term));
 }
 
+function isWmsNaoEncontrada(sit) {
+  return String(sit || '').toUpperCase().includes('NAO_ENCONTRADA');
+}
+
 function renderDoca1Rows(doca, sols) {
   const q = String(state.docaSearch1 || '').trim().toLowerCase();
   const rows = doca.map((d, idx) => ({ d, idx })).filter(({ d }) =>
@@ -42,7 +46,7 @@ function renderDoca1Rows(doca, sols) {
   return rows.map(({ d, idx }) => {
     const solMatch = sols.find(s => s.produto === d.produto && s.op);
     const defOp = d.op || (solMatch ? solMatch.op : '');
-    const pode = !!d.podeValidar;
+    const pode = !!d.podeValidar || isWmsNaoEncontrada(d.wmsSituacao);
     const qtdSepWms = Number(d.qtdSeparadaWms || d.qtdReq || 0);
     const qtdValSug = Number(d.qtdValidar || d.qtdReq || d.qtd || 0);
     return `
@@ -535,7 +539,7 @@ async function validarLab18Item(idx) {
 async function validarDoca44Item(idx) {
   const item = (state.docaItens || [])[idx];
   if (!item) return;
-  if (!item.podeValidar) {
+  if (!item.podeValidar && !isWmsNaoEncontrada(item.wmsSituacao)) {
     showToast(`Bloqueado: requisição ${item.doc || ''} ainda não foi separada no WMS (${item.wmsSituacao || 'PENDENTE'}).`);
     return;
   }
