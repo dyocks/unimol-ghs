@@ -34,9 +34,16 @@ function isWmsNaoEncontrada(sit) {
 
 function renderDoca1Rows(doca, sols) {
   const q = String(state.docaSearch1 || '').trim().toLowerCase();
-  const rows = doca.map((d, idx) => ({ d, idx })).filter(({ d }) =>
-    matchDocaTerm(q, [d.produto, d.descricao, d.doc, d.wmsId, d.wmsSituacao, d.lote, d.op])
+  const docsNaTabela2 = new Set(
+    (sols || [])
+      .map(s => String(s.doc || s.cod || '').trim())
+      .filter(Boolean)
   );
+  const rows = doca.map((d, idx) => ({ d, idx })).filter(({ d }) => {
+    const docKey = String(d.doc || '').trim();
+    if (docKey && docsNaTabela2.has(docKey)) return false;
+    return matchDocaTerm(q, [d.produto, d.descricao, d.doc, d.wmsId, d.wmsSituacao, d.lote, d.op]);
+  });
   if (state.docaLoading) {
     return '<tr><td colspan="10" style="text-align:center; padding:28px; color:#64748b;">Carregando Doca 44 e status no WMS...</td></tr>';
   }
@@ -102,8 +109,18 @@ function renderDoca2Rows(sols) {
       <td>${wmsStatusBadge(s.wmsSituacao || s.status, false)}</td>
       <td>
         ${s.tipo === 'WMS'
-          ? `<button type="button" class="btn-ghs btn-ghs-sm" onclick="diagDocaNum('${s.doc}')">Ver no WMS</button>`
-          : `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="reenviarSolWms('${s.cod}')">Enviar p/ WMS</button>`}
+          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ghs btn-ghs-sm" onclick="diagDocaNum('${s.doc}')">Ver no WMS</button>
+              ${isWmsNaoEncontrada(s.wmsSituacao || s.status)
+                ? `<button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626; background:#fef2f2; font-weight:700;" onclick="abrirModalExcluirReqDoca('${s.doc}', 'WMS')">Excluir no Protheus</button>`
+                : ''}
+            </div>`
+          : `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="reenviarSolWms('${s.cod}')">Enviar p/ WMS</button>
+              ${isWmsNaoEncontrada(s.wmsSituacao || s.status)
+                ? `<button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626; background:#fef2f2; font-weight:700;" onclick="abrirModalExcluirReqDoca('${s.cod}', 'MATA311')">Excluir no Protheus</button>`
+                : ''}
+            </div>`}
       </td>
     </tr>
   `).join('');
@@ -515,6 +532,72 @@ async function solicitarNaoSolDoca(idx, armDest) {
     state.docaLastWmsResp = err.message;
     renderAll();
   }
+}
+
+function fecharModalExcluirReqDoca() {
+  const m = document.getElementById('doca-exc-req-modal');
+  if (m) m.classList.remove('open');
+}
+
+function executarExcluirReqDoca(doc, tipo) {
+  fecharModalExcluirReqDoca();
+  state.docaLoading = true;
+  renderAll();
+  const payload = { doc, tipo };
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    showToast(`Excluindo requisição ${doc} no Protheus...`);
+    twebchannel.jsToAdvpl('EXC_REQ_DOCA', JSON.stringify(payload));
+    return;
+  }
+  state.docaLoading = false;
+  renderAll();
+  showToast('Abra pelo Protheus (U_PCPREAT) para excluir a requisição.');
+}
+
+function abrirModalExcluirReqDoca(doc, tipo) {
+  const safeDoc = String(doc || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  const safeTipo = String(tipo || 'WMS').replace(/[^a-zA-Z0-9_-]/g, '');
+  let modal = document.getElementById('doca-exc-req-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'doca-exc-req-modal';
+    modal.className = 'modal-wrap';
+    modal.style.zIndex = '1050';
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width:460px; width:92vw; border-radius:12px; overflow:hidden;">
+        <div class="ghs-card-head" style="background:#991b1b; color:#fff;">
+          <div>
+            <div class="ghs-card-title" style="color:#fff;">Excluir Requisição no Protheus</div>
+            <div class="ghs-card-sub" style="color:#fecaca;">Status: NAO_ENCONTRADA_WMS</div>
+          </div>
+          <button type="button" class="btn-ghs btn-ghs-sm" onclick="fecharModalExcluirReqDoca()">Fechar</button>
+        </div>
+        <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; font-size:0.9rem; color:#1e293b;">
+          <div id="doca-exc-req-msg"></div>
+          <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; font-size:0.83rem; color:#7f1d1d;">
+            Isso irá estornar os movimentos <strong>RE4/DE4</strong> na <code>SD3</code> e devolver o saldo ao armazém de origem (<code>SB2</code> / <code>SB8</code>).
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+            <button type="button" class="btn-ghs" onclick="fecharModalExcluirReqDoca()">Cancelar</button>
+            <button type="button" id="doca-exc-req-ok" class="btn-ghs" style="background:#dc2626; border-color:#dc2626; color:#fff; font-weight:700;">Confirmar Exclusão</button>
+          </div>
+        </div>
+      </div>
+    `;
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) fecharModalExcluirReqDoca();
+    });
+    document.body.appendChild(modal);
+  }
+  const msgEl = document.getElementById('doca-exc-req-msg');
+  if (msgEl) {
+    msgEl.innerHTML = `Deseja excluir/estornar a requisição <strong>${safeDoc}</strong> no Protheus?`;
+  }
+  const okBtn = document.getElementById('doca-exc-req-ok');
+  if (okBtn) {
+    okBtn.onclick = () => executarExcluirReqDoca(safeDoc, safeTipo);
+  }
+  modal.classList.add('open');
 }
 
 async function validarLab18Item(idx) {
