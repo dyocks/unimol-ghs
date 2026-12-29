@@ -128,7 +128,10 @@ function renderKardexPorLote() {
             <button class="chip-toggle chip-emp ${state.kardexTipos.EMPENHO ? 'on' : ''}" onclick="toggleKardexTipo('EMPENHO')">Empenhos (SD4)</button>
             <button class="chip-toggle chip-res ${state.kardexTipos.RESERVA ? 'on' : ''}" onclick="toggleKardexTipo('RESERVA')">Reservas (SC0)</button>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fb923c; color:#c2410c; background:#fff7ed; font-weight:700;" onclick="executarRefazEstoque('SALDO')" title="Abrir Refaz Saldos oficial do Protheus (MATA300)">Refaz Saldo</button>
+            <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fbbf24; color:#92400e; background:#fffbeb; font-weight:700;" onclick="executarRefazEstoque('EMPENHOS')" title="Abrir Refaz Empenhos oficial do Protheus (MATA215)">Refaz Empenhos</button>
+            <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#a78bfa; color:#5b21b6; background:#f5f3ff; font-weight:700;" onclick="executarRefazEstoque('TERCEIROS')" title="Abrir Refaz Poder de Terceiro oficial do Protheus (MATA216)">Refaz Poder de 3º</button>
             <button class="btn-ghs btn-ghs-sm" onclick="toggleAllKardexLotes(${!allExp})">${allExp ? 'Recolher Todos' : 'Expandir Todos'}</button>
             <button class="btn-ghs btn-ghs-sm" onclick="exportarKardexCSV()">Exportar CSV</button>
           </div>
@@ -364,6 +367,24 @@ function selecionarProdutoSB1(cod, desc) {
   fecharSeletorSB1();
   consultarKardex();
 }
+function executarRefazEstoque(tipo) {
+  const labels = {
+    SALDO: 'Refaz Saldos (MATA300)',
+    EMPENHOS: 'Refaz Empenhos (MATA215)',
+    TERCEIROS: 'Refaz Poder de Terceiro (MATA216)'
+  };
+  const label = labels[tipo] || tipo;
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    showToast(`Abrindo ${label}...`);
+    twebchannel.jsToAdvpl('REFAZ_ESTQ', JSON.stringify({
+      tipo,
+      produto: state.kardexProduto || ''
+    }));
+    return;
+  }
+  showToast(`Abra pelo Protheus (U_PCPREAT) para executar ${label}.`);
+}
+
 async function consultarKardex() {
   const inp = document.getElementById('kardexProdInput');
   if (inp) state.kardexProduto = inp.value.trim();

@@ -880,6 +880,12 @@ window.addEventListener('DOMContentLoaded', () => {
           renderListaSB1(res.produtos || []);
         } else if (codeType === 'KARDEX_DATA') {
           applyKardexData(JSON.parse(content));
+        } else if (codeType === 'REFAZ_ESTQ_RES') {
+          const refRes = fixMojibakeDeep(JSON.parse(content));
+          showToast(refRes.msg || (refRes.status === 'OK' ? 'Rotina concluída.' : 'Erro ao executar rotina.'));
+          if (refRes.status === 'OK' && state.kardexProduto) {
+            consultarKardex();
+          }
         } else if (codeType === 'FISCAL_DATA') {
           applyFiscalData(JSON.parse(content));
         } else if (codeType === 'OPERS_DATA') {
