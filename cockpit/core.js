@@ -919,6 +919,11 @@ window.addEventListener('DOMContentLoaded', () => {
           ghsResolveBridge(codeType, JSON.parse(content));
         } else if (codeType === 'CRIAR_OP_RES') {
           applyCriarOpRes(JSON.parse(content));
+        } else if (codeType === 'ESTORNAR_OP_RES') {
+          const estRes = fixMojibakeDeep(JSON.parse(content));
+          showToast(estRes.msg || (estRes.status === 'OK' ? 'OP estornada e encerrada.' : 'Erro ao estornar OP.'));
+          if (estRes.status === 'OK') loadPainelProtheus();
+          else alert(estRes.msg || 'Erro ao estornar OP.');
         } else if (codeType === 'CQ_LISTA_DATA') {
           applyCqListaData(JSON.parse(content));
         } else if (codeType === 'CQ_TRANSF_RES') {

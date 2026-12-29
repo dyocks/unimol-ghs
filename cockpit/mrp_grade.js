@@ -53,6 +53,27 @@ function sortCockpitList(arr) {
   });
 }
 
+function isUsuarioRodrigoAmaral() {
+  const u = String(sessionStorage.getItem('pcp_reat_user') || (typeof getUsuarioLogado === 'function' ? getUsuarioLogado() : '') || '').trim().toLowerCase();
+  return u === 'rodrigo.amaral';
+}
+
+function estornarOpInteira(opId) {
+  if (!isUsuarioRodrigoAmaral()) {
+    showToast('Acesso restrito ao usuário rodrigo.amaral.');
+    return;
+  }
+  if (!confirm(`ATENÇÃO: Deseja ESTORNAR E ENCERRAR FORÇADAMENTE a OP ${opId}?\n\nIsso irá:\n• Derrubar todas as reservas (SC0 / MATA430)\n• Derrubar todos os empenhos (SD4 / SB2 / SB8)\n• Cancelar solicitações WMS e MATA311\n• Estornar apontamentos (SH6 / SD3)\n• Finalizar a OP na SC2`)) {
+    return;
+  }
+  if (twebReady && typeof twebchannel !== 'undefined') {
+    showToast(`Estornando e encerrando OP ${opId}...`);
+    twebchannel.jsToAdvpl('ESTORNAR_OP', JSON.stringify({ op: opId }));
+    return;
+  }
+  showToast('Abra pelo Protheus (U_PCPREAT) para estornar a OP.');
+}
+
 function renderCockpitRowsHtml(list) {
   if (list.length === 0) {
     return '<tr><td colspan="10" style="text-align:center; padding:28px; color:#64748b;">Nenhuma OP encontrada para o filtro selecionado.</td></tr>';
@@ -77,7 +98,12 @@ function renderCockpitRowsHtml(list) {
             <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="event.stopPropagation();openGradeActionModal('encerrar','${op.id}')">Encerrar</button>
           </div>
         ` : op.status === 'Programada' ? `
-          <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="event.stopPropagation();openGradeActionModal('cancelar','${op.id}')">Cancelar</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-ghs btn-ghs-sm" style="border-color:#fca5a5; color:#dc2626;" onclick="event.stopPropagation();openGradeActionModal('cancelar','${op.id}')">Cancelar</button>
+            ${isUsuarioRodrigoAmaral() ? `<button type="button" class="btn-ghs btn-ghs-sm" style="background:#7f1d1d; border-color:#7f1d1d; color:#fff;" onclick="event.stopPropagation();estornarOpInteira('${op.id}')" title="Derruba reservas, empenhos, WMS, apontamentos e encerra a OP (exclusivo rodrigo.amaral)">Estornar OP</button>` : ''}
+          </div>
+        ` : (op.status !== 'Concluída' && isUsuarioRodrigoAmaral()) ? `
+          <button type="button" class="btn-ghs btn-ghs-sm" style="background:#7f1d1d; border-color:#7f1d1d; color:#fff;" onclick="event.stopPropagation();estornarOpInteira('${op.id}')" title="Derruba reservas, empenhos, WMS, apontamentos e encerra a OP (exclusivo rodrigo.amaral)">Estornar OP</button>
         ` : '<span class="ghs-card-sub">—</span>'}
       </td>
     </tr>
