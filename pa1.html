@@ -617,7 +617,7 @@
             </div>
           </div>
 
-          <div id="puxListaContainer" style="display:flex; flex-direction:column; gap:10px; max-height:42vh; overflow-y:auto; padding-right:2px;"></div>
+          <div id="puxListaContainer" style="display:flex; flex-direction:column; gap:10px; max-height:46vh; overflow-y:auto; padding-right:6px;"></div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn-ciente btn-ciente-neutral" style="border:1.5px dashed #0072B2; color:#0072B2; background:#f0f9ff; font-weight:800;" onclick="adicionarLinhaPuxada()">➕ Adicionar Puxada</button>
@@ -1484,17 +1484,22 @@
       let textoBase = etapa.atenOrig || etapa.aten || "";
       if (etapa.tipo === 'M' && textoBase.includes('[99]')) {
         const compKey = (etapa.comp || "").trim();
-        let kgBase = (PESOS_SEPARADOS_Z6[compKey] > 0) ? PESOS_SEPARADOS_Z6[compKey] : (etapa.kgBaseZ6 || 0);
-        let fator = (typeof etapa.fator === 'number' && etapa.fator > 0) ? etapa.fator : 0;
-        if (fator <= 0) {
-          let percRaw = parseNumBR(etapa.perc || "0");
-          fator = percRaw > 1 ? (percRaw / 100) : percRaw;
+        const p = etapa.puxada || {};
+        const qtdPux = parseNumBR(p.totalCarregado !== undefined ? p.totalCarregado : (etapa.qtdUsada || 0)) || 0;
+        if (qtdPux > 0) {
+          return textoBase.replace('[99]', `<span class="qtd-destaque" title="Quantidade puxada">${formatNumBR(qtdPux, 6)}</span>`);
         }
-        let kgProporcional = kgBase * fator;
-        if (kgProporcional <= 0) {
-          kgProporcional = (etapa.qtdFormEtapa > 0) ? etapa.qtdFormEtapa : (etapa.kgCalculado || 0);
+        let kgReceita = (etapa.qtdFormEtapa > 0) ? etapa.qtdFormEtapa : ((etapa.kgCalculado > 0) ? etapa.kgCalculado : 0);
+        if (kgReceita <= 0) {
+          let kgBase = (PESOS_SEPARADOS_Z6[compKey] > 0) ? PESOS_SEPARADOS_Z6[compKey] : (etapa.kgBaseZ6 || 0);
+          let fator = (typeof etapa.fator === 'number' && etapa.fator > 0) ? etapa.fator : 0;
+          if (fator <= 0) {
+            let percRaw = parseNumBR(etapa.perc || "0");
+            fator = percRaw > 1 ? (percRaw / 100) : percRaw;
+          }
+          kgReceita = kgBase * fator;
         }
-        if (kgProporcional > 0) return textoBase.replace('[99]', `<span class="qtd-destaque">${formatNumBR(kgProporcional, 6)}</span>`);
+        if (kgReceita > 0) return textoBase.replace('[99]', `<span class="qtd-destaque" title="Quantidade da receita">${formatNumBR(kgReceita, 6)}</span>`);
       }
       return textoBase;
     }
@@ -1762,7 +1767,7 @@
         faltanteAtual = faltanteDepois;
 
         return `
-          <div style="border:1.5px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
+          <div style="flex-shrink:0; border:1.5px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
             <div style="background:#f1f5f9; padding:5px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0;">
               <strong style="font-size:0.78rem; color:#0f172a; text-transform:uppercase;">${idx + 1}ª PUXADA</strong>
               <div style="display:flex; gap:8px; align-items:center;">
@@ -2214,6 +2219,7 @@
           else btnPux.textContent = et.puxada.fechado ? '⚖️ Puxada ✓' : '⚖️ Puxada';
         }
       }
+      atualizarTextosProporcionaisReceita();
       document.getElementById('modalPuxada').style.display = 'none';
     }
 
