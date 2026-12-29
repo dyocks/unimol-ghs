@@ -388,7 +388,10 @@ function applyDoca44Data(rawData, showMsg) {
   state.docaLoading = false;
   state.docaLoaded = true;
   if (!data || data.status !== 'OK') {
-    showToast((data && data.msg) || 'Erro na Doca 44.');
+    const errMsg = (data && data.msg) || 'Erro na Doca 44.';
+    state.docaLastWmsOk = false;
+    state.docaLastWmsResp = errMsg;
+    showToast(errMsg);
     renderAll();
     return;
   }
@@ -399,6 +402,9 @@ function applyDoca44Data(rawData, showMsg) {
   if (data.wmsResp) {
     state.docaLastWmsOk = !!data.wmsOk;
     state.docaLastWmsResp = data.wmsResp;
+  } else if (showMsg && data.msg) {
+    state.docaLastWmsOk = true;
+    state.docaLastWmsResp = data.msg;
   }
   if (data.wmsDiag !== undefined) {
     state.docaDiagText = data.wmsDiag;

@@ -58,12 +58,15 @@ function isUsuarioRodrigoAmaral() {
   return u === 'rodrigo.amaral';
 }
 
-function estornarOpInteira(opId) {
+function fecharModalConfirmEstorno() {
+  const m = document.getElementById('estornar-op-confirm-modal');
+  if (m) m.classList.remove('open');
+}
+
+function executarEstornoOpInteira(opId) {
+  fecharModalConfirmEstorno();
   if (!isUsuarioRodrigoAmaral()) {
     showToast('Acesso restrito ao usuário rodrigo.amaral.');
-    return;
-  }
-  if (!confirm(`ATENÇÃO: Deseja ESTORNAR E ENCERRAR FORÇADAMENTE a OP ${opId}?\n\nIsso irá:\n• Derrubar todas as reservas (SC0 / MATA430)\n• Derrubar todos os empenhos (SD4 / SB2 / SB8)\n• Cancelar solicitações WMS e MATA311\n• Estornar apontamentos (SH6 / SD3)\n• Finalizar a OP na SC2`)) {
     return;
   }
   if (twebReady && typeof twebchannel !== 'undefined') {
@@ -72,6 +75,62 @@ function estornarOpInteira(opId) {
     return;
   }
   showToast('Abra pelo Protheus (U_PCPREAT) para estornar a OP.');
+}
+
+function estornarOpInteira(opId) {
+  if (!isUsuarioRodrigoAmaral()) {
+    showToast('Acesso restrito ao usuário rodrigo.amaral.');
+    return;
+  }
+  const safeOp = String(opId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  let modal = document.getElementById('estornar-op-confirm-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'estornar-op-confirm-modal';
+    modal.className = 'modal-wrap';
+    modal.style.zIndex = '1050';
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width:480px; width:92vw; border-radius:12px; overflow:hidden;">
+        <div class="ghs-card-head" style="background:#7f1d1d; color:#fff;">
+          <div>
+            <div class="ghs-card-title" style="color:#fff;">Estornar e Encerrar OP</div>
+            <div class="ghs-card-sub" style="color:#fecaca;">Ação irreversível • Exclusivo rodrigo.amaral</div>
+          </div>
+          <button type="button" class="btn-ghs btn-ghs-sm" onclick="fecharModalConfirmEstorno()">Fechar</button>
+        </div>
+        <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px; font-size:0.9rem; color:#1e293b;">
+          <div id="estornar-op-confirm-msg"></div>
+          <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; font-size:0.84rem; color:#7f1d1d;">
+            <div style="font-weight:700; margin-bottom:6px;">Isso irá:</div>
+            <ul style="margin:0; padding-left:18px; line-height:1.6;">
+              <li>Derrubar todas as reservas (SC0 / MATA430)</li>
+              <li>Derrubar todos os empenhos (SD4 / SB2 / SB8)</li>
+              <li>Cancelar solicitações WMS e MATA311</li>
+              <li>Estornar apontamentos (SH6 / SD3)</li>
+              <li>Finalizar a OP na SC2</li>
+            </ul>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+            <button type="button" class="btn-ghs" onclick="fecharModalConfirmEstorno()">Cancelar</button>
+            <button type="button" id="estornar-op-confirm-ok" class="btn-ghs" style="background:#991b1b; border-color:#991b1b; color:#fff; font-weight:700;">Confirmar Estorno</button>
+          </div>
+        </div>
+      </div>
+    `;
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) fecharModalConfirmEstorno();
+    });
+    document.body.appendChild(modal);
+  }
+  const msgEl = document.getElementById('estornar-op-confirm-msg');
+  if (msgEl) {
+    msgEl.innerHTML = `ATENÇÃO: Deseja <strong>ESTORNAR E ENCERRAR FORÇADAMENTE</strong> a OP <strong>${safeOp}</strong>?`;
+  }
+  const okBtn = document.getElementById('estornar-op-confirm-ok');
+  if (okBtn) {
+    okBtn.onclick = () => executarEstornoOpInteira(safeOp);
+  }
+  modal.classList.add('open');
 }
 
 function renderCockpitRowsHtml(list) {

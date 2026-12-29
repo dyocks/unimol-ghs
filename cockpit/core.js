@@ -707,7 +707,7 @@ function applyPainelData(rawPainelData) {
       cipH: Number(o.cipH || 1),
       prioridade: normalizeProtheusPrio(o.prioridade),
       status: normalizeProtheusStatus(o.status),
-      operador: o.operador || 'Não definido',
+      operador: (o.operador && !/n[aã\u00C3]o\s*de|definido/i.test(String(o.operador))) ? o.operador : '',
       operadorNome: o.operadorNome || '',
       observacoes: o.observacoes || '',
       qtdReservas: Number(o.qtdReservas || 0),
@@ -819,7 +819,7 @@ async function syncOpProtheus(op, extra = {}) {
     vencimento: op.vencimento || '',
     prioridade: op.prioridade || 'Normal',
     observacoes: op.observacoes || '',
-    operador: op.operador || '',
+    operador: (op.operador && !/n[aã\u00C3]o\s*de|definido/i.test(String(op.operador))) ? op.operador : '',
     tipoOp: op.tipoOp || (op.status === 'Prevista' ? 'P' : 'F'),
     turno: op.turno || '1º Turno'
   };
