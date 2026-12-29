@@ -378,6 +378,7 @@
           <button class="tab-btn locked" id="btn-tab-checklist" onclick="trocarAba(event, 'aba-checklist')">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             2. Checklist Pré-Operacional
+            <span class="tab-pill tab-pill-ok" id="pillChecklistAba" style="display:none;">100% OK</span>
           </button>
 
           <button class="tab-btn locked" id="btn-tab-receita" onclick="trocarAba(event, 'aba-receita')">
@@ -1227,6 +1228,8 @@
       document.getElementById('opNomeCheck').innerText = nomeOperador;
       document.getElementById('dhCheck').innerText = dataHoraStr;
       document.getElementById('lockChecklistMsg').style.display = 'block';
+      const pillChk = document.getElementById('pillChecklistAba');
+      if (pillChk) { pillChk.style.display = 'inline-block'; pillChk.className = 'tab-pill tab-pill-ok'; pillChk.textContent = '100% OK'; }
       ['btn-tab-checklist', 'btn-tab-receita', 'btn-tab-vazoes'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.remove('locked'); });
       if (navegarParaReceita) {
         const btnRec = document.getElementById('btn-tab-receita');
