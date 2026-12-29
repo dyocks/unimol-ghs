@@ -369,15 +369,15 @@
       <!-- ABAS NAVEGÁVEIS -->
       <div>
         <div class="tabs-header">
-          <button class="tab-btn active" id="btn-tab-checklist" onclick="trocarAba(event, 'aba-checklist')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            1. Checklist Pré-Operacional
+          <button class="tab-btn active" id="btn-tab-materias" onclick="trocarAba(event, 'aba-materias')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            1. Ficha de Matérias-Primas (WMS / Pesagem)
+            <span class="tab-pill tab-pill-neutral" id="pillEmpenhoAba" style="display:none;"></span>
           </button>
 
-          <button class="tab-btn locked" id="btn-tab-materias" onclick="trocarAba(event, 'aba-materias')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-            2. Ficha de Matérias-Primas (WMS / Pesagem)
-            <span class="tab-pill tab-pill-neutral" id="pillEmpenhoAba" style="display:none;"></span>
+          <button class="tab-btn locked" id="btn-tab-checklist" onclick="trocarAba(event, 'aba-checklist')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            2. Checklist Pré-Operacional
           </button>
 
           <button class="tab-btn locked" id="btn-tab-receita" onclick="trocarAba(event, 'aba-receita')">
@@ -392,28 +392,28 @@
           </button>
         </div>
 
-        <!-- ABA 1: CHECKLIST -->
-        <div id="aba-checklist" class="tab-content active" style="margin-top: 14px;">
+        <!-- ABA 2: CHECKLIST -->
+        <div id="aba-checklist" class="tab-content" style="margin-top: 14px;">
           <div class="checklist-container" id="checklistForm"></div>
           <div id="lockChecklistMsg" class="lock-msg">
-            Checklist bloqueado e finalizado por <span id="opNomeCheck"></span> em <span id="dhCheck"></span>. Aba de Pesagem Liberada!
+            Checklist bloqueado e finalizado por <span id="opNomeCheck"></span> em <span id="dhCheck"></span>. Abas de Receita e Controle de Vazões Liberadas!
           </div>
           <div style="text-align: right;" id="btnSalvarChecklistContainer">
             <button class="btn-action-tablet" style="background:linear-gradient(135deg, #0072B2, #005AB5); color:#ffffff;" onclick="finalizarChecklist()">Salvar e Travar Checklist</button>
           </div>
         </div>
 
-        <!-- ABA 2: PESAGEM -->
-        <div id="aba-materias" class="tab-content" style="margin-top: 14px;">
+        <!-- ABA 1: PESAGEM -->
+        <div id="aba-materias" class="tab-content active" style="margin-top: 14px;">
           <div class="emp-status-bar" id="empStatusBanner">
-            <div id="empStatusTexto" style="font-weight: 800; font-size: 0.90rem;">Verificando sincronização SD4 → SZ5 e empenhos WMS/Estoque...</div>
+            <div id="empStatusTexto" style="font-weight: 800; font-size: 0.90rem;">Verificando reservas (SC0) → SZ5 e saldo disponível...</div>
             <div class="emp-status-actions">
               <label class="trava-emp-toggle ativo" id="lblTravaEmpenho" title="Padrão ligado: quando marcado, exige 100% dos empenhos atendidos no WMS/Estoque para liberar a pesagem">
                 <input type="checkbox" id="chkTravaEmpenho" checked onchange="alternarTravaEmpenho(this.checked)">
                 <span id="txtTravaEmpenho">Trava Empenho 100%: ON</span>
               </label>
               <button type="button" class="btn-mini-cq" style="border-color:#0072B2; color:#0072B2;" onclick="carregarPesagemProtheus(currentOP, true)">
-                🔄 Sincronizar Empenho / WMS
+                🔄 Sincronizar Reservas (SC0)
               </button>
             </div>
           </div>
@@ -424,7 +424,7 @@
                 <tr>
                   <th>Código MP</th>
                   <th>Armazém / Endereço WMS</th>
-                  <th style="text-align: center;">Status Empenho WMS</th>
+                  <th style="text-align: center;">Status Reserva (SC0)</th>
                   <th style="text-align: right;">KG Previsto</th>
                   <th style="text-align: center;">KG Recebido</th>
                   <th style="text-align: center;">Lote Previsto</th>
@@ -436,10 +436,10 @@
             </table>
           </div>
           <div id="lockPesagemMsg" class="lock-msg" style="margin-top: 14px;">
-            Pesagem confirmada e travada<span id="infoPesagemRealizada"></span>. Abas de Receita e Controle de Vazões Liberadas!
+            Pesagem confirmada e travada<span id="infoPesagemRealizada"></span>. Aba de Checklist Pré-Operacional Liberada!
           </div>
           <div style="text-align: right; margin-top: 14px;" id="btnSalvarPesagemContainer">
-            <button id="btnConfirmarPesagem" class="btn-action-tablet" style="background:linear-gradient(135deg, #0072B2, #005AB5); color:#ffffff;" onclick="finalizarPesagem()">Confirmar e Travar Pesagem</button>
+            <button id="btnConfirmarPesagem" class="btn-action-tablet" style="background:linear-gradient(135deg, #0072B2, #005AB5); color:#ffffff;" onclick="finalizarPesagem()">Confirmar, Transferir 01 → Reator e Travar</button>
           </div>
         </div>
 
@@ -934,7 +934,7 @@
     let TIMER_POLL_CQ = null;
     let TIMER_BUSCA_PROD = null;
     let CONTEXTO_BUSCA_PROD = 'PUXADA';
-    let ABA_ATIVA = 'aba-checklist';
+    let ABA_ATIVA = 'aba-materias';
     let IDX_PUXADA_ATUAL = null;
     let IDX_ETAPA_FOCO_ATUAL = -1;
 
@@ -1202,15 +1202,18 @@
       } catch (e) { container.innerHTML = `<div style="grid-column: 1 / -1; color: #D55E00;">Erro de ligação com o REST (SZ3/SZ4).</div>`; }
     }
 
-    function aplicarBloqueioVisualChecklist(nomeOperador, dataHoraStr, navegarParaPesagem = true) {
+    function aplicarBloqueioVisualChecklist(nomeOperador, dataHoraStr, navegarParaReceita = true) {
       const form = document.getElementById('checklistForm');
       if (form) { form.style.pointerEvents = 'none'; form.style.opacity = '0.75'; }
       document.getElementById('btnSalvarChecklistContainer').style.display = 'none';
       document.getElementById('opNomeCheck').innerText = nomeOperador;
       document.getElementById('dhCheck').innerText = dataHoraStr;
       document.getElementById('lockChecklistMsg').style.display = 'block';
-      const btnMat = document.getElementById('btn-tab-materias');
-      if (btnMat) { btnMat.classList.remove('locked'); if (navegarParaPesagem) btnMat.click(); }
+      ['btn-tab-checklist', 'btn-tab-receita', 'btn-tab-vazoes'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.remove('locked'); });
+      if (navegarParaReceita) {
+        const btnRec = document.getElementById('btn-tab-receita');
+        if (btnRec) btnRec.click();
+      }
     }
 
     // ========================================================================
@@ -1254,8 +1257,8 @@
                 badgeText = divergente ? "⚠ Divergente" : "✓ Recebido";
               }
               const empBadgeHTML = isAtendido
-                ? `<span class="badge-status badge-green" style="cursor:default;">✓ Empenhado</span>`
-                : `<span class="badge-status badge-high" style="cursor:default;">⛔ Pendente</span><div style="font-size:0.72rem; color:#9a3412; font-weight:700; margin-top:3px;">${escaparHtml(item.motivo || 'Aguardando WMS')}</div>`;
+                ? `<span class="badge-status badge-green" style="cursor:default;">✓ Reservado</span>`
+                : `<span class="badge-status badge-high" style="cursor:default;">⛔ Pendente</span><div style="font-size:0.72rem; color:#9a3412; font-weight:700; margin-top:3px;">${escaparHtml(item.motivo || 'Sem reserva SC0')}</div>`;
 
               tbody.insertAdjacentHTML('beforeend', `
                 <tr style="${!isAtendido ? 'background:#fff7ed;' : ''}" data-prod="${escaparHtml(item.produto)}" data-item="${escaparHtml(item.item)}" data-nome="${escaparHtml(item.nome)}" data-ender="${escaparHtml(item.ender)}" data-local="${escaparHtml(item.local || '')}" data-perc="${escaparHtml(item.perc)}" data-kgprev="${escaparHtml(item.kgprev)}" data-lote="${escaparHtml(item.lote)}" data-atendido="${isAtendido ? 'S' : 'N'}">
@@ -1271,7 +1274,7 @@
               `);
             });
           } else {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#0369a1; font-weight:700; padding:18px;">Nenhuma matéria-prima sincronizada na SZ5 para esta OP.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#0369a1; font-weight:700; padding:18px;">Nenhuma reserva (SC0) ou empenho encontrado na SZ5 para esta OP.</td></tr>`;
           }
           if (data.jaRealizado) aplicarBloqueioVisualPesagem(data.operadorNome, data.dataHora, false);
         }
@@ -1297,14 +1300,14 @@
       if (!banner || !txt) return;
       if (totalItens === 0) {
         banner.className = TRAVA_EMPENHO_ATIVA ? 'emp-status-bar emp-pend' : 'emp-status-bar emp-info';
-        txt.innerHTML = TRAVA_EMPENHO_ATIVA ? '⛔ <strong>OP BLOQUEADA:</strong> Nenhuma MP na SZ5.' : 'ℹ️ <strong>SEM EMPENHO NA SZ5:</strong> Avanço liberado.';
-        if (btnConf) { btnConf.disabled = TRAVA_EMPENHO_ATIVA; btnConf.textContent = TRAVA_EMPENHO_ATIVA ? 'Confirmar e Travar Pesagem' : 'Avançar sem Empenho (Liberar Receita)'; }
+        txt.innerHTML = TRAVA_EMPENHO_ATIVA ? '⛔ <strong>OP BLOQUEADA:</strong> Nenhuma reserva (SC0) encontrada.' : 'ℹ️ <strong>SEM RESERVA NA SZ5:</strong> Avanço liberado.';
+        if (btnConf) { btnConf.disabled = TRAVA_EMPENHO_ATIVA; btnConf.textContent = TRAVA_EMPENHO_ATIVA ? 'Confirmar, Transferir 01 → Reator e Travar' : 'Avançar sem Reserva (Liberar Receita)'; }
         return;
       }
-      if (btnConf) btnConf.textContent = 'Confirmar e Travar Pesagem';
+      if (btnConf) btnConf.textContent = 'Confirmar, Transferir 01 → Reator e Travar';
       if (empenhoOk) {
         banner.className = 'emp-status-bar emp-ok';
-        txt.innerHTML = `✓ <strong>EMPENHO 100% ATENDIDO PELO WMS/ESTOQUE:</strong> Todas as ${totalItens} MPs disponíveis.`;
+        txt.innerHTML = `✓ <strong>RESERVAS 100% ATENDIDAS (SC0):</strong> Todas as ${totalItens} MPs reservadas. Ao salvar, o saldo do 01 será transferido para o reator.`;
         if (btnConf) btnConf.disabled = false;
         if (pill) { pill.style.display = 'inline-block'; pill.className = 'tab-pill tab-pill-ok'; pill.textContent = '100% OK'; }
       } else if (TRAVA_EMPENHO_ATIVA) {
@@ -1346,15 +1349,18 @@
       badge.innerText = divergente ? "⚠ Divergente" : "✓ Correto";
     }
 
-    function aplicarBloqueioVisualPesagem(operadorNome = "", dataHoraStr = "", navegarParaReceita = true) {
+    function aplicarBloqueioVisualPesagem(operadorNome = "", dataHoraStr = "", navegarParaChecklist = true) {
       PESAGEM_JA_SALVA = true; TRAVA_LAB_AVULSA = false;
       const tbody = document.getElementById('pesagemTbody');
       if (tbody) { tbody.style.pointerEvents = 'none'; tbody.style.opacity = '0.85'; }
       document.getElementById('btnSalvarPesagemContainer').style.display = 'none';
       if (operadorNome || dataHoraStr) document.getElementById('infoPesagemRealizada').textContent = ` por ${operadorNome || 'Operador'} em ${dataHoraStr || ''}`;
       document.getElementById('lockPesagemMsg').style.display = 'block';
-      ['btn-tab-materias', 'btn-tab-receita', 'btn-tab-vazoes'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.remove('locked'); });
-      if (navegarParaReceita) document.getElementById('btn-tab-receita').click();
+      const btnChk = document.getElementById('btn-tab-checklist');
+      if (btnChk) {
+        btnChk.classList.remove('locked');
+        if (navegarParaChecklist) btnChk.click();
+      }
     }
 
     // ========================================================================
@@ -3140,6 +3146,9 @@
         atualizarTextosProporcionaisReceita();
         await carregarVazoesProtheus(currentOP, currentCod, false);
         aplicarBloqueioVisualPesagem(document.getElementById('userNameLbl').innerText, new Date().toLocaleString('pt-BR'), true);
+        if (res.mensagem && /Transferido|Aviso|Erro transf/i.test(res.mensagem)) {
+          mostrarAlerta(res.mensagem, /Erro transf|Aviso/i.test(res.mensagem) ? "warning" : "success", "Pesagem & Transferência 01 → Reator");
+        }
       } catch (e) { mostrarAlerta("Falha ao gravar pesagem: " + e.message, "error"); }
     }
   </script>
