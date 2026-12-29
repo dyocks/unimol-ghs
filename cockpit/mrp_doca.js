@@ -215,13 +215,19 @@ function setDocaSearch(tabela, valor) {
   else if (tabela === 3) tbody.innerHTML = renderDoca3Rows(state.docaNaoSol || []);
 }
 
-function renderDoca44() {
+function renderDoca44(secao = 'all') {
   const doca = state.docaItens || [];
   const labItens = state.docaLabItens || [];
   const sols = state.docaSols || [];
   const naoSol = state.docaNaoSol || [];
   const prontosCount = doca.filter(d => d.podeValidar).length;
   const esc = (s) => String(s || '').replace(/"/g, '&quot;');
+  const sec = secao || 'all';
+  const showAll = (sec === 'all');
+  const showLab = showAll ? (labItens.length > 0 || sols.some(s => String(s.armDest) === '18')) : (sec === 'lab');
+  const showProd = showAll || sec === 'prod';
+  const showPend = showAll || sec === 'pend';
+  const showBuf = showAll || sec === 'buffer';
 
   const wmsBanner = state.docaLastWmsResp
     ? `<div style="padding:10px 14px; border-radius:10px; border:1.5px solid ${state.docaLastWmsOk ? '#86efac' : '#fca5a5'}; background:${state.docaLastWmsOk ? '#f0fdf4' : '#fef2f2'}; color:${state.docaLastWmsOk ? '#166534' : '#991b1b'}; font-size:0.8rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -260,7 +266,7 @@ function renderDoca44() {
       </div>
     </div>
 
-    ${(labItens.length > 0 || sols.some(s => String(s.armDest) === '18')) ? `
+    ${showLab ? `
     <div class="ghs-card" style="border-color:#c4b5fd;">
       <div class="ghs-card-head" style="background:#f5f3ff;">
         <div>
@@ -292,7 +298,7 @@ function renderDoca44() {
       </div>
     </div>` : ''}
 
-    <div class="ghs-card">
+    ${showProd ? `<div class="ghs-card">
       <div class="ghs-card-head">
         <div>
           <div class="ghs-card-title">1. Material na Doca Produção (Armazém 44) — Validar e Armazenar no 01</div>
@@ -321,9 +327,9 @@ function renderDoca44() {
           </tbody>
         </table>
       </div>
-    </div>
+    </div>` : ''}
 
-    <div class="ghs-card">
+    ${showPend ? `<div class="ghs-card">
       <div class="ghs-card-head">
         <div>
           <div class="ghs-card-title">2. Pendentes de Atuação da Logística (02/03/04/10 → Doca 44)</div>
@@ -351,9 +357,9 @@ function renderDoca44() {
           </tbody>
         </table>
       </div>
-    </div>
+    </div>` : ''}
 
-    <div class="ghs-card">
+    ${showBuf ? `<div class="ghs-card">
       <div class="ghs-card-head">
         <div>
           <div class="ghs-card-title">3. Ainda Não Solicitados à Logística (Falta no Armazém 01 / Buffer)</div>
@@ -381,13 +387,13 @@ function renderDoca44() {
           </tbody>
         </table>
       </div>
-    </div>
+    </div>` : ''}
   `;
 }
 
 async function loadDoca44Protheus() {
   state.docaLoading = true;
-  if (state.activeTab === 'doca') renderAll();
+  if (state.activeTab === 'doca' || state.activeTab === 'doca_prod' || state.activeTab === 'doca_buffer' || state.activeTab === 'doca_pend' || state.activeTab === 'doca_lab') renderAll();
   if (twebReady && typeof twebchannel !== 'undefined') {
     twebchannel.jsToAdvpl('LOAD_DOCA44', '{}');
     return;

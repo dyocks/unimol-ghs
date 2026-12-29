@@ -765,7 +765,16 @@
         <div class="po-subitem" data-tab="calendario" onclick="setActiveTab('calendario')">Calendário + Carteira</div>
         <div class="po-subitem" data-tab="reservas" onclick="setActiveTab('reservas')">Reservas & Empenhos</div>
         <div class="po-subitem" data-tab="romaneio" onclick="setActiveTab('romaneio')">Romaneio (Rack Produção - Reatores)</div>
-        <div class="po-subitem" data-tab="doca" onclick="setActiveTab('doca')">Doca Produção (44 → 01)</div>
+        <div class="po-subitem" id="menu-grp-docas" data-label="docas doca producao 44 buffer faltante pendentes logistica laboratorio 18" onclick="togglePoGroup('grp-docas')" style="display:flex; align-items:center; justify-content:space-between; font-weight:700;">
+          <span>Docas</span>
+          <span class="po-chev" id="chev-grp-docas" style="display:inline; font-size:0.75rem;">▾</span>
+        </div>
+        <div id="grp-docas" class="po-submenu open" style="padding-left:14px;">
+          <div class="po-subitem" data-tab="doca_prod" onclick="setActiveTab('doca_prod')" style="font-size:0.76rem; line-height:1.25;">Material na Doca Entrada Produção (Armazém 44)</div>
+          <div class="po-subitem" data-tab="doca_buffer" onclick="setActiveTab('doca_buffer')" style="font-size:0.76rem; line-height:1.25;">Material Faltante no Buffer</div>
+          <div class="po-subitem" data-tab="doca_pend" onclick="setActiveTab('doca_pend')" style="font-size:0.76rem; line-height:1.25;">Pendentes Atuação Logística</div>
+          <div class="po-subitem" data-tab="doca_lab" onclick="setActiveTab('doca_lab')" style="font-size:0.76rem; line-height:1.25;">Material na Doca Entrada Laboratório (Armazém 18)</div>
+        </div>
         <div class="po-subitem" data-tab="checklist" onclick="setActiveTab('checklist')">Checklist de Reatores</div>
         <div class="po-subitem" data-tab="receita" onclick="setActiveTab('receita')">Receitas (SZ7)</div>
       </div>
@@ -1013,7 +1022,7 @@
 
   <div id="toast-container" class="toast-box"></div>
 
-  <script src="cockpit/core.js?v=20261229_1"></script>
+  <script src="cockpit/core.js?v=20261229_2"></script>
   <script src="cockpit/inicio.js?v=20261223_18"></script>
   <script src="cockpit/mrp_sala.js?v=20261227_9"></script>
   <script src="cockpit/mrp_grade.js?v=20261228_4"></script>
@@ -1021,7 +1030,7 @@
   <script src="cockpit/mrp_calendario.js?v=20261223_9"></script>
   <script src="cockpit/mrp_reservas.js?v=20261228_5"></script>
   <script src="cockpit/mrp_romaneio.js?v=20261228_1"></script>
-  <script src="cockpit/mrp_doca.js?v=20261229_3"></script>
+  <script src="cockpit/mrp_doca.js?v=20261229_4"></script>
   <script src="cockpit/log_fiscal.js?v=20261223_9"></script>
   <script src="cockpit/log_kardex.js?v=20261229_1"></script>
   <script src="cockpit/qual_transf_cq.js?v=20261228_2"></script>

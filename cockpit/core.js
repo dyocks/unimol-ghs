@@ -208,7 +208,7 @@ function switchTab(id) {
   if (id === 'romaneio' && !state.romaneioLoaded && !state.romaneioLoading) {
     loadRomaneioProtheus();
   }
-  if (id === 'doca' && !state.docaLoading) {
+  if ((id === 'doca' || id === 'doca_prod' || id === 'doca_buffer' || id === 'doca_pend' || id === 'doca_lab') && !state.docaLoading) {
     loadDoca44Protheus();
   }
   if (id === 'cq_transf' && !state.cqTrfLoading) {
@@ -438,7 +438,11 @@ function renderAll() {
   else if (state.activeTab === 'calendario') c.innerHTML = renderCalendarioCarteira();
   else if (state.activeTab === 'reservas') c.innerHTML = renderReservasEmpenhos();
   else if (state.activeTab === 'romaneio') c.innerHTML = renderRomaneio();
-  else if (state.activeTab === 'doca') c.innerHTML = renderDoca44();
+  else if (state.activeTab === 'doca') c.innerHTML = renderDoca44('all');
+  else if (state.activeTab === 'doca_prod') c.innerHTML = renderDoca44('prod');
+  else if (state.activeTab === 'doca_buffer') c.innerHTML = renderDoca44('buffer');
+  else if (state.activeTab === 'doca_pend') c.innerHTML = renderDoca44('pend');
+  else if (state.activeTab === 'doca_lab') c.innerHTML = renderDoca44('lab');
   else if (state.activeTab === 'checklist') c.innerHTML = `<iframe id="iframe-ghs-checklist" src="checklist.html?embed=1&v=20261228_2" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
   else if (state.activeTab === 'receita') c.innerHTML = `<iframe id="iframe-ghs-receita" src="receita.html?embed=1&v=20261228_2" style="width:100%;height:100%;border:0;display:block;background:#f1f5f9;"></iframe>`;
   else if (state.activeTab === 'fiscal') c.innerHTML = renderCoberturaFiscal();
@@ -903,7 +907,7 @@ window.addEventListener('DOMContentLoaded', () => {
         } else if (codeType === 'SOL_TRANSF_RES') {
           const solRes = JSON.parse(content);
           applyOpResData(solRes, true);
-          if (state.activeTab === 'doca') {
+          if (state.activeTab === 'doca' || state.activeTab === 'doca_prod' || state.activeTab === 'doca_buffer' || state.activeTab === 'doca_pend' || state.activeTab === 'doca_lab') {
             state.docaLastWmsOk = solRes.status === 'OK';
             state.docaLastWmsResp = solRes.wmsResp || solRes.msg || '';
             loadDoca44Protheus();
