@@ -230,6 +230,23 @@
       .vazao-blocks-scroll { flex-wrap: nowrap; overflow: visible; }
       .vazao-block-card { min-width: 0; flex: 1 1 24%; box-shadow: none; }
     }
+    /* Cabeçalho fixo ao rolar a tabela de etapas da receita */
+    .receita-sticky-wrap {
+      max-height: calc(100vh - 210px);
+      overflow: auto;
+      position: relative;
+    }
+    .receita-sticky-wrap table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .receita-sticky-wrap thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #f8fafc;
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
   </style>
 </head>
 <body>
@@ -401,7 +418,7 @@
             </div>
           </div>
 
-          <div class="table-card" style="overflow-x: auto;">
+          <div class="table-card receita-sticky-wrap">
             <table>
               <thead>
                 <tr>
@@ -455,7 +472,7 @@
             </div>
           </div>
 
-          <div class="table-card" style="overflow-x: auto;">
+          <div class="table-card receita-sticky-wrap">
             <table>
               <thead>
                 <tr>
