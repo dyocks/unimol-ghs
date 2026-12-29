@@ -408,8 +408,8 @@
           <div class="emp-status-bar" id="empStatusBanner">
             <div id="empStatusTexto" style="font-weight: 800; font-size: 0.90rem;">Verificando reservas (SC0) → SZ5 e saldo disponível...</div>
             <div class="emp-status-actions">
-              <label class="trava-emp-toggle ativo" id="lblTravaEmpenho" title="Padrão ligado: quando marcado, exige 100% dos empenhos atendidos no WMS/Estoque para liberar a pesagem">
-                <input type="checkbox" id="chkTravaEmpenho" checked onchange="alternarTravaEmpenho(this.checked)">
+              <label class="trava-emp-toggle ativo" id="lblTravaEmpenho" title="Trava obrigatória: sempre ON (exige 100% atendido para liberar a pesagem)" style="cursor:not-allowed; opacity:0.9;">
+                <input type="checkbox" id="chkTravaEmpenho" checked disabled onchange="alternarTravaEmpenho(true)">
                 <span id="txtTravaEmpenho">Trava Empenho 100%: ON</span>
               </label>
               <button type="button" class="btn-mini-cq" style="border-color:#0072B2; color:#0072B2;" onclick="carregarPesagemProtheus(currentOP, true)">
@@ -439,7 +439,7 @@
             Pesagem confirmada e travada<span id="infoPesagemRealizada"></span>. Aba de Checklist Pré-Operacional Liberada!
           </div>
           <div style="text-align: right; margin-top: 14px;" id="btnSalvarPesagemContainer">
-            <button id="btnConfirmarPesagem" class="btn-action-tablet" style="background:linear-gradient(135deg, #0072B2, #005AB5); color:#ffffff;" onclick="finalizarPesagem()">Confirmar, Transferir 01 → Reator e Travar</button>
+            <button id="btnConfirmarPesagem" class="btn-action-tablet" style="background:linear-gradient(135deg, #0072B2, #005AB5); color:#ffffff;" onclick="finalizarPesagem()">Confirmar, Transferir → Reator e Travar</button>
           </div>
         </div>
 
@@ -586,31 +586,49 @@
           </div>
         </div>
 
-        <!-- CHAVE SELETORA: PESAGEM GRADUAL vs PUXADA A VÁCUO -->
+        <!-- CHAVE SELETORA: MÚLTIPLAS PUXADAS / GRADUAL vs PUXADA A VÁCUO -->
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
           <span style="font-size:0.78rem; font-weight:800; color:#334155; text-transform:uppercase;">Modo de Operação:</span>
           <div style="display:flex; gap:8px;">
-            <button type="button" id="btnModoGradual" onclick="alternarModoPuxada('GRADUAL')" style="height:36px; padding:0 16px; border-radius:8px; border:1.5px solid #0072B2; background:#0072B2; color:#ffffff; font-weight:800; font-size:0.84rem; cursor:pointer;">⚖️ Pesagem Gradual</button>
+            <button type="button" id="btnModoGradual" onclick="alternarModoPuxada('GRADUAL')" style="height:36px; padding:0 16px; border-radius:8px; border:1.5px solid #0072B2; background:#0072B2; color:#ffffff; font-weight:800; font-size:0.84rem; cursor:pointer;">⚖️ Múltiplas Puxadas (Balança)</button>
             <button type="button" id="btnModoVacuo" onclick="alternarModoPuxada('VACUO')" style="height:36px; padding:0 16px; border-radius:8px; border:1.5px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:800; font-size:0.84rem; cursor:pointer;">🌀 Puxada a Vácuo</button>
           </div>
         </div>
 
-        <div id="puxBlocoGradual" style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:14px; align-items:end;">
-          <div class="fechamento-box">
-            <label>Peso Bruto *</label>
-            <input type="number" step="0.000001" id="puxPesoBruto" placeholder="0.000000" oninput="calcularPesoAposAdicaoPuxada()">
+        <div id="puxAvisoProgressivo" style="display:none; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; padding:10px 14px; font-size:0.82rem; color:#1e3a8a; font-weight:700;"></div>
+
+        <div id="puxBlocoGradual" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
+            <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; padding:8px 12px;">
+              <div style="font-size:0.68rem; font-weight:800; color:#475569; text-transform:uppercase;">Qtd Esperada na Receita</div>
+              <div id="puxKpiEsperado" style="font-size:1.12rem; font-weight:900; color:#0f172a; margin-top:2px;">0.000000</div>
+            </div>
+            <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; padding:8px 12px;">
+              <div style="font-size:0.68rem; font-weight:800; color:#1e40af; text-transform:uppercase;">Já Puxado (Etapas Ant.)</div>
+              <div id="puxKpiAnterior" style="font-size:1.12rem; font-weight:900; color:#1d4ed8; margin-top:2px;">0.000000</div>
+            </div>
+            <div style="background:#ecfdf5; border:1.5px solid #86efac; border-radius:8px; padding:8px 12px;">
+              <div style="font-size:0.68rem; font-weight:800; color:#065f46; text-transform:uppercase;">Qtd Real Carregada</div>
+              <div id="puxKpiReal" style="font-size:1.12rem; font-weight:900; color:#047857; margin-top:2px;">0.000000</div>
+            </div>
+            <div style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:8px; padding:8px 12px;">
+              <div style="font-size:0.68rem; font-weight:800; color:#9a3412; text-transform:uppercase;">Faltante</div>
+              <div id="puxKpiFaltante" style="font-size:1.12rem; font-weight:900; color:#c2410c; margin-top:2px;">0.000000</div>
+            </div>
           </div>
-          <div class="fechamento-box">
-            <label>Adição (Valor a Adicionar) *</label>
-            <input type="number" step="0.000001" id="puxAdicao" placeholder="0.000000" oninput="calcularPesoAposAdicaoPuxada()">
+
+          <div id="puxListaContainer" style="display:flex; flex-direction:column; gap:10px; max-height:42vh; overflow-y:auto; padding-right:2px;"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-ciente btn-ciente-neutral" style="border:1.5px dashed #0072B2; color:#0072B2; background:#f0f9ff; font-weight:800;" onclick="adicionarLinhaPuxada()">➕ Adicionar Puxada</button>
+            <label style="display:flex; align-items:center; gap:8px; height:38px; font-weight:800; color:#0f172a; cursor:pointer; padding:0 12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem;">
+              <input type="checkbox" id="puxFechado" style="width:18px; height:18px; accent-color:#0072B2;" onchange="aoAlternarFechadoPuxada(this.checked)"> Embalagem FECHADA (usa esperado da etapa)
+            </label>
           </div>
-          <div class="fechamento-box">
-            <label>Peso Bruto Após Adição (Na Embalagem)</label>
-            <input type="text" id="puxPesoApos" readonly style="background:#ecfdf5; border-color:#86efac; color:#047857;">
-          </div>
-          <label style="display:flex; align-items:center; gap:8px; height:42px; font-weight:800; color:#0f172a; cursor:pointer; padding:0 10px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px;">
-            <input type="checkbox" id="puxFechado" style="width:20px; height:20px; accent-color:#0072B2;" onchange="aoAlternarFechadoPuxada(this.checked)"> FECHADO
-          </label>
+          <!-- campos ocultos de compatibilidade -->
+          <input type="hidden" id="puxPesoBruto">
+          <input type="hidden" id="puxAdicao">
+          <input type="hidden" id="puxPesoApos">
         </div>
 
         <div id="puxBlocoVacuo" style="display:none; grid-template-columns:1fr 1fr 1fr; gap:14px; align-items:end;">
@@ -1230,8 +1248,8 @@
           const itensPesagem = Array.isArray(data.pesagem) ? data.pesagem : [];
           LISTA_MPS_PESAGEM = itensPesagem;
           EMPENHO_100_OK = !!data.empenho100Ok;
-          TRAVA_EMPENHO_PROTHEUS = (data.travaEmpenho === true);
-          TRAVA_EMPENHO_ATIVA = TRAVA_EMPENHO_PROTHEUS ? true : (forcarSync ? TRAVA_EMPENHO_ATIVA : true);
+          TRAVA_EMPENHO_PROTHEUS = true;
+          TRAVA_EMPENHO_ATIVA = true;
           QTD_PENDENCIAS_EMPENHO = data.pendenciasEmpenho || 0;
           PESAGEM_JA_SALVA = !!data.jaRealizado;
 
@@ -1268,7 +1286,7 @@
                   <td style="text-align: right; font-weight: 700;">${escaparHtml(item.kgprev)} KG</td>
                   <td style="text-align: center;"><input type="number" step="0.0001" class="tablet-input inp-peso" placeholder="0.0000" value="${escaparHtml(pesoSalvo)}" oninput="verificarStatusPesagem(this)" onblur="formatarDecimalCampo(this, 4)"></td>
                   <td style="text-align: center; font-weight: 700; color: #b45309;">${escaparHtml(item.lote || '-')}</td>
-                  <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="Opcional" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
+                  <td style="text-align: center;"><input type="text" class="tablet-input inp-lote" style="width:140px; text-align:center;" placeholder="${(item.lote && String(item.lote).trim() && String(item.lote).trim() !== '-') ? 'Obrigatório' : 'Opcional'}" value="${escaparHtml(loteSalvo)}" oninput="verificarStatusPesagem(this)"></td>
                   <td style="text-align: center;"><span class="badge-status ${badgeClass} badge-dinamico">${badgeText}</span></td>
                 </tr>
               `);
@@ -1284,14 +1302,18 @@
     function sincronizarControleTravaEmpenho() {
       const chk = document.getElementById('chkTravaEmpenho'), lbl = document.getElementById('lblTravaEmpenho'), txt = document.getElementById('txtTravaEmpenho');
       if (!chk || !lbl || !txt) return;
-      chk.checked = TRAVA_EMPENHO_ATIVA; chk.disabled = TRAVA_EMPENHO_PROTHEUS;
-      lbl.classList.toggle('ativo', TRAVA_EMPENHO_ATIVA);
-      txt.textContent = TRAVA_EMPENHO_PROTHEUS ? 'Trava Empenho 100%: ON (MV_XTRVEMP)' : (TRAVA_EMPENHO_ATIVA ? 'Trava Empenho 100%: ON' : 'Trava Empenho 100%: OFF');
+      TRAVA_EMPENHO_ATIVA = true;
+      TRAVA_EMPENHO_PROTHEUS = true;
+      chk.checked = true;
+      chk.disabled = true;
+      lbl.classList.add('ativo');
+      txt.textContent = 'Trava Empenho 100%: ON';
     }
 
-    function alternarTravaEmpenho(ativo) {
-      if (TRAVA_EMPENHO_PROTHEUS && !ativo) { sincronizarControleTravaEmpenho(); return; }
-      TRAVA_EMPENHO_ATIVA = !!ativo; sincronizarControleTravaEmpenho();
+    function alternarTravaEmpenho() {
+      TRAVA_EMPENHO_ATIVA = true;
+      TRAVA_EMPENHO_PROTHEUS = true;
+      sincronizarControleTravaEmpenho();
       atualizarBannerEmpenhoWMS(EMPENHO_100_OK, QTD_PENDENCIAS_EMPENHO, LISTA_MPS_PESAGEM.length);
     }
 
@@ -1301,10 +1323,10 @@
       if (totalItens === 0) {
         banner.className = TRAVA_EMPENHO_ATIVA ? 'emp-status-bar emp-pend' : 'emp-status-bar emp-info';
         txt.innerHTML = TRAVA_EMPENHO_ATIVA ? '⛔ <strong>OP BLOQUEADA:</strong> Nenhuma reserva (SC0) encontrada.' : 'ℹ️ <strong>SEM RESERVA NA SZ5:</strong> Avanço liberado.';
-        if (btnConf) { btnConf.disabled = TRAVA_EMPENHO_ATIVA; btnConf.textContent = TRAVA_EMPENHO_ATIVA ? 'Confirmar, Transferir 01 → Reator e Travar' : 'Avançar sem Reserva (Liberar Receita)'; }
+        if (btnConf) { btnConf.disabled = TRAVA_EMPENHO_ATIVA; btnConf.textContent = TRAVA_EMPENHO_ATIVA ? 'Confirmar, Transferir → Reator e Travar' : 'Avançar sem Reserva (Liberar Receita)'; }
         return;
       }
-      if (btnConf) btnConf.textContent = 'Confirmar, Transferir 01 → Reator e Travar';
+      if (btnConf) btnConf.textContent = 'Confirmar, Transferir → Reator e Travar';
       if (empenhoOk) {
         banner.className = 'emp-status-bar emp-ok';
         txt.innerHTML = `✓ <strong>RESERVAS 100% ATENDIDAS (SC0):</strong> Todas as ${totalItens} MPs reservadas. Ao salvar, o saldo do 01 será transferido para o reator.`;
@@ -1338,8 +1360,24 @@
 
     function verificarStatusPesagem(inputElement) {
       const tr = inputElement.closest('tr');
-      const inpPeso = tr.querySelector('.inp-peso'), badge = tr.querySelector('.badge-dinamico');
+      const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote'), badge = tr.querySelector('.badge-dinamico');
+      const lotePrev = (tr.getAttribute('data-lote') || "").trim();
+      const temLotePrev = (lotePrev !== "" && lotePrev !== "-");
+      const loteConf = inpLote ? inpLote.value.trim() : "";
+      if (inpLote && temLotePrev) {
+        if (!loteConf) {
+          inpLote.style.borderColor = "#f59e0b";
+        } else if (loteConf.toUpperCase() !== lotePrev.toUpperCase()) {
+          inpLote.style.borderColor = "#dc2626";
+        } else {
+          inpLote.style.borderColor = "#16a34a";
+        }
+      }
       if (!inpPeso.value) { badge.className = "badge-status badge-wait badge-dinamico"; badge.innerText = "Pendente"; return; }
+      if (temLotePrev) {
+        if (!loteConf) { badge.className = "badge-status badge-wait badge-dinamico"; badge.innerText = "Lote Obrigatório"; return; }
+        if (loteConf.toUpperCase() !== lotePrev.toUpperCase()) { badge.className = "badge-status badge-high badge-dinamico"; badge.innerText = "⚠ Lote Divergente"; return; }
+      }
       const kgPrev = parseNumBR(tr.getAttribute('data-kgprev') || "0");
       const kgCont = parseNumBR(inpPeso.value);
       recalcularPesosSeparadosZ6DOM();
@@ -1613,14 +1651,194 @@
       return { totalOP, jaPuxadoOutros, saldoRestante, qtdEtapa };
     }
 
-    let MODO_PUXADA_ATUAL = 'VACUO';
+    let MODO_PUXADA_ATUAL = 'GRADUAL';
+    let PUXADAS_LISTA_TEMP = [];
+
+    function obterHistoricoPuxadaAnterior(idxAtual, compKey) {
+      const cod = String(compKey || '').trim().toUpperCase();
+      if (!cod) return { totalAnterior: 0, etapas: [], ultimoLote: '', ultimoPesoFinal: '' };
+      let totalAnterior = 0;
+      const etapas = [];
+      let ultimoLote = '';
+      let ultimoPesoFinal = '';
+      for (let i = 0; i < idxAtual; i++) {
+        const e = RECEITA_ETAPAS[i];
+        if (!e) continue;
+        const ec = String(e.comp || (e.puxada && e.puxada.produto) || '').trim().toUpperCase();
+        if (ec !== cod) continue;
+        const p = e.puxada || {};
+        const q = Number(p.totalCarregado !== undefined ? p.totalCarregado : (e.qtdUsada || 0)) || 0;
+        if (q > 0 || (Array.isArray(p.puxadas) && p.puxadas.length > 0)) {
+          totalAnterior += q;
+          etapas.push({ seq: e.seq || String(i + 1), qtd: q });
+          if (p.ultimoLote) ultimoLote = p.ultimoLote;
+          if (p.ultimoPesoFinal !== undefined && p.ultimoPesoFinal !== '') ultimoPesoFinal = p.ultimoPesoFinal;
+        }
+      }
+      return { totalAnterior: Number(totalAnterior.toFixed(6)), etapas, ultimoLote, ultimoPesoFinal };
+    }
+
+    function criarPuxadasIniciais(qtdEsperada, lotePadrao, brutoPadrao) {
+      const arr = [];
+      for (let i = 0; i < 1; i++) {
+        arr.push({
+          bruto: (i === 0 && brutoPadrao !== undefined && brutoPadrao !== '') ? String(brutoPadrao) : '',
+          lote: (i === 0 && lotePadrao) ? String(lotePadrao) : '',
+          pesoFinal: ''
+        });
+      }
+      return arr;
+    }
+
+    function renderizarListaPuxadas() {
+      const cont = document.getElementById('puxListaContainer');
+      if (!cont) return;
+      const esperadoReceita = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
+      const fechado = !!(document.getElementById('puxFechado') && document.getElementById('puxFechado').checked);
+      let faltanteAtual = esperadoReceita;
+      let totalReal = 0;
+
+      const html = PUXADAS_LISTA_TEMP.map((p, idx) => {
+        const brutoNum = parseNumBR(p.bruto);
+        const temBruto = (p.bruto !== '' && p.bruto !== undefined && !isNaN(brutoNum) && brutoNum > 0);
+        const finalNum = parseNumBR(p.pesoFinal);
+        const temFinal = (p.pesoFinal !== '' && p.pesoFinal !== undefined && !isNaN(finalNum));
+        const espPuxada = Math.max(0, faltanteAtual);
+        const espFinalBal = temBruto ? Math.max(0, brutoNum - espPuxada) : 0;
+        const totalPux = (temBruto && temFinal) ? Math.max(0, brutoNum - finalNum) : 0;
+        const faltanteDepois = Math.max(0, espPuxada - totalPux);
+        totalReal += totalPux;
+        faltanteAtual = faltanteDepois;
+
+        return `
+          <div style="border:1.5px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff;">
+            <div style="background:#f1f5f9; padding:5px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0;">
+              <strong style="font-size:0.78rem; color:#0f172a; text-transform:uppercase;">${idx + 1}ª PUXADA</strong>
+              <div style="display:flex; gap:8px; align-items:center;">
+                ${idx > 0 ? `<button type="button" style="border:1px solid #93c5fd; background:#eff6ff; color:#1d4ed8; font-size:0.70rem; font-weight:700; padding:2px 8px; border-radius:5px; cursor:pointer;" onclick="usarSaldoAnteriorPuxada(${idx})" title="Copia o Peso Final da ${idx}ª puxada">Usar saldo ant.</button>` : ''}
+                ${idx >= 1 ? `<button type="button" style="border:1px solid #fca5a5; background:#fef2f2; color:#dc2626; font-size:0.70rem; font-weight:700; padding:2px 7px; border-radius:5px; cursor:pointer;" onclick="removerLinhaPuxada(${idx})" title="Remover puxada">×</button>` : ''}
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1.15fr 0.95fr 0.9fr 1fr 1.15fr 0.95fr 0.9fr; gap:8px; padding:8px 10px; align-items:end;">
+              <div class="fechamento-box" style="gap:3px;">
+                <label style="font-size:0.62rem;">Bruto Balança (Inicial)</label>
+                <input type="number" step="0.000001" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.bruto)}" placeholder="0.000000" style="height:34px; font-size:0.84rem;" oninput="atualizarCampoPuxada(${idx}, 'bruto', this.value)">
+              </div>
+              <div class="fechamento-box" style="gap:3px;">
+                <label style="font-size:0.62rem;">Lote</label>
+                <input type="text" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.lote)}" placeholder="Lote..." style="height:34px; font-size:0.82rem; text-align:left;" oninput="atualizarCampoPuxada(${idx}, 'lote', this.value)">
+              </div>
+              <div class="fechamento-box" style="gap:3px;">
+                <label style="font-size:0.62rem;">Esperado Puxada</label>
+                <input type="text" readonly id="pux-row-esp-${idx}" value="${espPuxada.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#f8fafc; color:#334155;">
+              </div>
+              <div class="fechamento-box" style="gap:3px;">
+                <label style="font-size:0.62rem;">Esperado Final Bal.</label>
+                <input type="text" readonly id="pux-row-espfin-${idx}" value="${espFinalBal.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#f8fafc; color:#334155;">
+              </div>
+              <div class="fechamento-box" style="gap:3px;">
+                <label style="font-size:0.62rem;">Peso Final Balança</label>
+                <input type="number" step="0.000001" ${fechado ? 'disabled' : ''} value="${escaparHtml(p.pesoFinal)}" placeholder="0.000000" style="height:34px; font-size:0.84rem;" oninput="atualizarCampoPuxada(${idx}, 'pesoFinal', this.value)">
+              </div>
+              <div class="fechamento-box" style="gap:3px;">
+                <label style="font-size:0.62rem;">Total Puxada</label>
+                <input type="text" readonly id="pux-row-tot-${idx}" value="${totalPux.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#ecfdf5; border-color:#86efac; color:#047857;">
+              </div>
+              <div class="fechamento-box" style="gap:3px;">
+                <label style="font-size:0.62rem;">Faltante</label>
+                <input type="text" readonly id="pux-row-falt-${idx}" value="${faltanteDepois.toFixed(6)}" style="height:34px; font-size:0.82rem; background:#fff7ed; border-color:#fdba74; color:#c2410c;">
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      cont.innerHTML = html;
+
+      if (fechado) {
+        totalReal = esperadoReceita;
+        faltanteAtual = 0;
+      }
+      const elEsp = document.getElementById('puxKpiEsperado');
+      const elReal = document.getElementById('puxKpiReal');
+      const elFalt = document.getElementById('puxKpiFaltante');
+      if (elEsp) elEsp.textContent = esperadoReceita.toFixed(6);
+      if (elReal) elReal.textContent = totalReal.toFixed(6);
+      if (elFalt) elFalt.textContent = Math.max(0, faltanteAtual).toFixed(6);
+    }
+
+    function recalcularLinhaPuxadaRapido() {
+      const esperadoReceita = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
+      const fechado = !!(document.getElementById('puxFechado') && document.getElementById('puxFechado').checked);
+      let faltanteAtual = esperadoReceita;
+      let totalReal = 0;
+      PUXADAS_LISTA_TEMP.forEach((p, idx) => {
+        const brutoNum = parseNumBR(p.bruto);
+        const temBruto = (p.bruto !== '' && p.bruto !== undefined && !isNaN(brutoNum) && brutoNum > 0);
+        const finalNum = parseNumBR(p.pesoFinal);
+        const temFinal = (p.pesoFinal !== '' && p.pesoFinal !== undefined && !isNaN(finalNum));
+        const espPuxada = Math.max(0, faltanteAtual);
+        const espFinalBal = temBruto ? Math.max(0, brutoNum - espPuxada) : 0;
+        const totalPux = (temBruto && temFinal) ? Math.max(0, brutoNum - finalNum) : 0;
+        const faltanteDepois = Math.max(0, espPuxada - totalPux);
+        totalReal += totalPux;
+        faltanteAtual = faltanteDepois;
+        const f1 = document.getElementById(`pux-row-esp-${idx}`);
+        const f2 = document.getElementById(`pux-row-espfin-${idx}`);
+        const f3 = document.getElementById(`pux-row-tot-${idx}`);
+        const f4 = document.getElementById(`pux-row-falt-${idx}`);
+        if (f1) f1.value = espPuxada.toFixed(6);
+        if (f2) f2.value = espFinalBal.toFixed(6);
+        if (f3) f3.value = totalPux.toFixed(6);
+        if (f4) f4.value = faltanteDepois.toFixed(6);
+      });
+      if (fechado) { totalReal = esperadoReceita; faltanteAtual = 0; }
+      const elEsp = document.getElementById('puxKpiEsperado');
+      const elReal = document.getElementById('puxKpiReal');
+      const elFalt = document.getElementById('puxKpiFaltante');
+      if (elEsp) elEsp.textContent = esperadoReceita.toFixed(6);
+      if (elReal) elReal.textContent = totalReal.toFixed(6);
+      if (elFalt) elFalt.textContent = Math.max(0, faltanteAtual).toFixed(6);
+    }
+
+    function atualizarCampoPuxada(idx, campo, valor) {
+      if (!PUXADAS_LISTA_TEMP[idx]) return;
+      PUXADAS_LISTA_TEMP[idx][campo] = valor;
+      recalcularLinhaPuxadaRapido();
+    }
+
+    function usarSaldoAnteriorPuxada(idx) {
+      if (idx <= 0 || !PUXADAS_LISTA_TEMP[idx] || !PUXADAS_LISTA_TEMP[idx - 1]) return;
+      const ant = PUXADAS_LISTA_TEMP[idx - 1];
+      if (ant.pesoFinal !== '' && ant.pesoFinal !== undefined) {
+        PUXADAS_LISTA_TEMP[idx].bruto = ant.pesoFinal;
+      }
+      if (!PUXADAS_LISTA_TEMP[idx].lote && ant.lote) {
+        PUXADAS_LISTA_TEMP[idx].lote = ant.lote;
+      }
+      renderizarListaPuxadas();
+    }
+
+    function adicionarLinhaPuxada() {
+      const ant = PUXADAS_LISTA_TEMP[PUXADAS_LISTA_TEMP.length - 1] || {};
+      PUXADAS_LISTA_TEMP.push({
+        bruto: (ant.pesoFinal !== undefined && ant.pesoFinal !== '') ? ant.pesoFinal : '',
+        lote: ant.lote || '',
+        pesoFinal: ''
+      });
+      renderizarListaPuxadas();
+    }
+
+    function removerLinhaPuxada(idx) {
+      if (PUXADAS_LISTA_TEMP.length <= 1) return;
+      PUXADAS_LISTA_TEMP.splice(idx, 1);
+      renderizarListaPuxadas();
+    }
 
     function alternarModoPuxada(modo) {
       MODO_PUXADA_ATUAL = (modo === 'VACUO') ? 'VACUO' : 'GRADUAL';
       const isVacuo = (MODO_PUXADA_ATUAL === 'VACUO');
       const btnGrad = document.getElementById('btnModoGradual');
       const btnVac = document.getElementById('btnModoVacuo');
-      document.getElementById('puxBlocoGradual').style.display = isVacuo ? 'none' : 'grid';
+      document.getElementById('puxBlocoGradual').style.display = isVacuo ? 'none' : 'flex';
       document.getElementById('puxBlocoVacuo').style.display = isVacuo ? 'grid' : 'none';
 
       if (btnGrad && btnVac) {
@@ -1636,7 +1854,7 @@
       if (info) {
         info.textContent = isVacuo
           ? 'Puxada a Vácuo: informe o Valor Bruto e confira/ajuste o Valor Líquido (puxado da formulação) para calcular o Total da Puxada a Vácuo (Bruto - Líquido).'
-          : 'Pesagem Gradual: informe o Peso Bruto atual e a Adição desejada para ver quanto deve restar na embalagem. Ao marcar FECHADO, usa a quantidade proporcional da etapa.';
+          : 'Múltiplas Puxadas: informe Bruto Balança, Lote e Peso Final Balança em cada puxada. Ao finalizar a etapa, a reserva SC0 da quantidade puxada é transformada em empenho SD4.';
       }
 
       if (isVacuo) {
@@ -1647,7 +1865,7 @@
         }
         calcularPuxadaVacuo();
       } else {
-        aoAlternarFechadoPuxada(document.getElementById('puxFechado').checked);
+        renderizarListaPuxadas();
       }
     }
 
@@ -1679,19 +1897,40 @@
       const descInicial = (et.compDesc || pux.descricao || '').trim();
       const recebido = PESOS_SEPARADOS_Z6[compKey] || parseFloat(et.kgBaseZ6 || 0) || 0;
       const calc = calcularQtdProporcionalPuxada(idx, compKey);
+      const hist = obterHistoricoPuxadaAnterior(idx, compKey);
 
       document.getElementById('puxCodProd').value = compKey;
       document.getElementById('puxDescProd').value = descInicial;
       document.getElementById('puxQtdForm').value = calc.qtdEtapa.toFixed(6);
       document.getElementById('puxTotalLote').value = recebido.toFixed(6);
-      document.getElementById('puxPesoBruto').value = (pux.bruto !== undefined && pux.bruto !== '' && !pux.fechado) ? pux.bruto : '';
-      const adicaoSalva = (pux.adicao !== undefined && pux.adicao !== '')
-        ? pux.adicao
-        : ((pux.liquido !== undefined && pux.liquido !== '' && Number(pux.liquido) > 0 && !pux.fechado) ? pux.liquido : '');
-      const inpAdicao = document.getElementById('puxAdicao');
-      inpAdicao.value = adicaoSalva;
-      inpAdicao.placeholder = calc.qtdEtapa > 0 ? calc.qtdEtapa.toFixed(6) : '0.000000';
       document.getElementById('puxFechado').checked = !!pux.fechado;
+
+      const elAnt = document.getElementById('puxKpiAnterior');
+      if (elAnt) elAnt.textContent = hist.totalAnterior.toFixed(6);
+      const avisoProg = document.getElementById('puxAvisoProgressivo');
+      if (avisoProg) {
+        if (hist.etapas.length > 0) {
+          const resumoEt = hist.etapas.map(h => `Etapa ${h.seq}: ${h.qtd.toFixed(6)}`).join(' | ');
+          avisoProg.style.display = 'block';
+          avisoProg.innerHTML = `ℹ <strong>Continuidade Progressiva:</strong> este item já teve puxada anterior (${resumoEt})${hist.ultimoPesoFinal !== '' ? ` • Último peso final balança: <strong>${hist.ultimoPesoFinal}</strong>` : ''}${hist.ultimoLote ? ` • Lote: <strong>${escaparHtml(hist.ultimoLote)}</strong>` : ''}.`;
+        } else {
+          avisoProg.style.display = 'none';
+          avisoProg.innerHTML = '';
+        }
+      }
+
+      const mpZ5 = (LISTA_MPS_PESAGEM || []).find(m => String(m.produto || '').trim().toUpperCase() === compKey.toUpperCase());
+      const loteDefault = hist.ultimoLote || (mpZ5 ? (mpZ5.loteConf || mpZ5.lote || '') : '');
+
+      if (Array.isArray(pux.puxadas) && pux.puxadas.length > 0) {
+        PUXADAS_LISTA_TEMP = pux.puxadas.map(x => ({
+          bruto: x.bruto !== undefined ? String(x.bruto) : '',
+          lote: x.lote !== undefined ? String(x.lote) : '',
+          pesoFinal: x.pesoFinal !== undefined ? String(x.pesoFinal) : ''
+        }));
+      } else {
+        PUXADAS_LISTA_TEMP = criarPuxadasIniciais(calc.qtdEtapa, loteDefault, hist.ultimoPesoFinal);
+      }
 
       document.getElementById('puxVacuoBruto').value = (pux.vacuoBruto !== undefined && pux.vacuoBruto !== '') ? pux.vacuoBruto : '';
       const vacLiqSalvo = (pux.vacuoLiq !== undefined && pux.vacuoLiq !== '' && Number(pux.vacuoLiq) > 0)
@@ -1699,7 +1938,7 @@
         : (calc.qtdEtapa > 0 ? calc.qtdEtapa.toFixed(6) : '');
       document.getElementById('puxVacuoLiq').value = vacLiqSalvo;
 
-      alternarModoPuxada(pux.modo === 'GRADUAL' ? 'GRADUAL' : 'VACUO');
+      alternarModoPuxada(pux.modo === 'VACUO' ? 'VACUO' : 'GRADUAL');
 
       if (compKey && !descInicial) {
         buscarDescricaoProduto(compKey, 'puxDescProd', 'PUXADA');
@@ -1707,26 +1946,8 @@
       document.getElementById('modalPuxada').style.display = 'flex';
     }
 
-    function aoAlternarFechadoPuxada(fechado) {
-      const inpBruto = document.getElementById('puxPesoBruto');
-      const inpAdicao = document.getElementById('puxAdicao');
-      const inpApos = document.getElementById('puxPesoApos');
-      const qtdForm = parseNumBR(document.getElementById('puxQtdForm').value) || 0;
-
-      if (fechado) {
-        inpBruto.disabled = true;
-        inpAdicao.disabled = true;
-        inpBruto.style.background = '#f1f5f9';
-        inpAdicao.style.background = '#f1f5f9';
-        inpAdicao.value = qtdForm.toFixed(6);
-        inpApos.value = '0.000000';
-      } else {
-        inpBruto.disabled = false;
-        inpAdicao.disabled = false;
-        inpBruto.style.background = '#ffffff';
-        inpAdicao.style.background = '#ffffff';
-        calcularPesoAposAdicaoPuxada();
-      }
+    function aoAlternarFechadoPuxada() {
+      renderizarListaPuxadas();
     }
 
     async function buscarDescricaoProduto(codigo, targetDescId, contexto = 'PUXADA') {
@@ -1891,16 +2112,45 @@
         et.qtdUsada = vacuoLiq.toFixed(6);
       } else {
         const fechado = document.getElementById('puxFechado').checked;
-        const bruto = fechado ? 0 : (parseNumBR(document.getElementById('puxPesoBruto').value) || 0);
-        const adicao = fechado ? qtdForm : (parseNumBR(document.getElementById('puxAdicao').value) || 0);
-        const brutoApos = fechado ? 0 : Math.max(0, bruto - adicao);
+        let faltanteAtual = qtdForm;
+        let totalCarregado = 0;
+        let ultimoLote = '';
+        let ultimoPesoFinal = '';
+        const puxadasCalc = PUXADAS_LISTA_TEMP.map(p => {
+          const brutoNum = parseNumBR(p.bruto);
+          const temBruto = (p.bruto !== '' && p.bruto !== undefined && !isNaN(brutoNum) && brutoNum > 0);
+          const finalNum = parseNumBR(p.pesoFinal);
+          const temFinal = (p.pesoFinal !== '' && p.pesoFinal !== undefined && !isNaN(finalNum));
+          const espPuxada = Math.max(0, faltanteAtual);
+          const espFinalBal = temBruto ? Math.max(0, brutoNum - espPuxada) : 0;
+          const totalPux = (temBruto && temFinal) ? Math.max(0, brutoNum - finalNum) : 0;
+          const faltanteDepois = Math.max(0, espPuxada - totalPux);
+          totalCarregado += totalPux;
+          faltanteAtual = faltanteDepois;
+          if (p.lote && String(p.lote).trim()) ultimoLote = String(p.lote).trim();
+          if (temFinal) ultimoPesoFinal = String(p.pesoFinal);
+          return {
+            bruto: p.bruto, lote: p.lote, esperadoPuxada: Number(espPuxada.toFixed(6)),
+            esperadoFinal: Number(espFinalBal.toFixed(6)), pesoFinal: p.pesoFinal,
+            totalPuxada: Number(totalPux.toFixed(6)), faltante: Number(faltanteDepois.toFixed(6))
+          };
+        });
+
+        const totalFinal = fechado ? qtdForm : Number(totalCarregado.toFixed(6));
+        const faltanteFinal = fechado ? 0 : Number(Math.max(0, qtdForm - totalFinal).toFixed(6));
 
         et.puxada = {
-          modo: 'GRADUAL', produto, descricao,
-          bruto, adicao, brutoApos,
-          liquido: adicao, fechado
+          modo: 'MULTIPLAS', produto, descricao,
+          esperadoReceita: qtdForm,
+          puxadas: puxadasCalc,
+          totalCarregado: totalFinal,
+          faltante: faltanteFinal,
+          ultimoLote,
+          ultimoPesoFinal,
+          liquido: totalFinal,
+          fechado: fechado || (faltanteFinal <= 0.0001 && totalFinal > 0)
         };
-        et.qtdUsada = adicao.toFixed(6);
+        et.qtdUsada = totalFinal.toFixed(6);
       }
 
       const tr = document.querySelector(`#receitaTbody tr[data-index="${IDX_PUXADA_ATUAL}"]`);
@@ -2560,6 +2810,8 @@
           veloc: tr.querySelector('.inp-veloc').value || "",
           corr: tr.querySelector('.inp-corr').value || "",
           qtdUsada: parseNumBR(et.qtdUsada || (tr.querySelector('.inp-qtd-usada')?.value || '0')) || 0,
+          produtoMp: (et.comp || (et.puxada && et.puxada.produto) || '').trim(),
+          lotePuxada: (et.puxada && et.puxada.ultimoLote) ? et.puxada.ultimoLote : '',
           puxada: et.puxada ? JSON.stringify(et.puxada) : "",
           status
         });
@@ -3127,19 +3379,35 @@
       const linhas = document.querySelectorAll('#pesagemTbody tr[data-prod]');
       const pesagemItens = [];
       let pesoPendente = false;
+      const lotesInvalidos = [];
       recalcularPesosSeparadosZ6DOM();
       linhas.forEach(tr => {
         const inpPeso = tr.querySelector('.inp-peso'), inpLote = tr.querySelector('.inp-lote');
         if (!inpPeso || !inpPeso.value) pesoPendente = true;
         const prodKey = (tr.getAttribute('data-prod') || "").trim();
+        const lotePrev = (tr.getAttribute('data-lote') || "").trim();
+        const loteConf = inpLote ? inpLote.value.trim() : "";
+        if (lotePrev && lotePrev !== "-") {
+          if (!loteConf) {
+            lotesInvalidos.push(`${prodKey}: lote obrigatório (previsto: ${lotePrev})`);
+            if (inpLote) inpLote.style.borderColor = "#dc2626";
+          } else if (loteConf.toUpperCase() !== lotePrev.toUpperCase()) {
+            lotesInvalidos.push(`${prodKey}: lote informado (${loteConf}) diferente do previsto (${lotePrev})`);
+            if (inpLote) inpLote.style.borderColor = "#dc2626";
+          }
+        }
         pesagemItens.push({
           produto: prodKey, item: tr.getAttribute('data-item'), nome: tr.getAttribute('data-nome'),
           ender: tr.getAttribute('data-ender'), perc: tr.getAttribute('data-perc'),
-          kgprev: tr.getAttribute('data-kgprev'), lote: tr.getAttribute('data-lote'),
-          kgcont: inpPeso ? inpPeso.value : 0, loteConf: inpLote ? inpLote.value.trim() : ""
+          kgprev: tr.getAttribute('data-kgprev'), lote: lotePrev,
+          kgcont: inpPeso ? inpPeso.value : 0, loteConf
         });
       });
       if (pesoPendente) { mostrarAlerta("Preencha todos os pesos recebidos obrigatórios.", "error", "⚠️ Pendência Identificada"); return; }
+      if (lotesInvalidos.length > 0) {
+        mostrarAlerta("Confirmação de lote obrigatória e igual ao lote previsto:\n\n• " + lotesInvalidos.join("\n• "), "error", "⛔ Lote Inválido / Pendente");
+        return;
+      }
       try {
         const { data: res } = await fetchJsonProtheus(`${API_BASE}/pesagem`, { method: 'POST', headers: reqHeaders, body: JSON.stringify({ op: currentOP, itens: pesagemItens, operador: USUARIO_LOGADO, travaEmpenho: TRAVA_EMPENHO_ATIVA }) });
         if (res.status !== 'OK') throw new Error(res.detalhe ? `${res.mensagem}\n\nDetalhe SQL:\n${res.detalhe}` : res.mensagem);
