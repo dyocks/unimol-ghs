@@ -208,7 +208,7 @@ function switchTab(id) {
   if (id === 'romaneio' && !state.romaneioLoaded && !state.romaneioLoading) {
     loadRomaneioProtheus();
   }
-  if ((id === 'doca' || id === 'doca_prod' || id === 'doca_buffer' || id === 'doca_pend' || id === 'doca_lab') && !state.docaLoading) {
+  if ((id === 'doca' || id === 'doca_prod' || id === 'doca_buffer' || id === 'doca_pend' || id === 'doca_lab') && !state.docaLoaded && !state.docaLoading) {
     loadDoca44Protheus();
   }
   if (id === 'cq_transf' && !state.cqTrfLoading) {

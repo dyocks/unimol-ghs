@@ -72,7 +72,7 @@ function renderDoca1Rows(doca, sols) {
         <td class="num"><strong>${formatDec(d.qtd)}</strong> ${d.um || ''}</td>
         <td class="num"><strong style="color:${qtdSepWms > 0 ? '#0369a1' : '#94a3b8'};">${qtdSepWms > 0 ? formatQtd6(qtdSepWms) : '—'}</strong> ${qtdSepWms > 0 ? (d.um || '') : ''}</td>
         <td><input type="text" id="doca-op-${idx}" class="f-inp" style="width:130px; padding:4px 8px; font-size:0.78rem;" value="${defOp}" placeholder="Ex: 00039201002" ${pode ? '' : 'disabled'}></td>
-        <td class="num"><input type="number" step="0.000001" min="0.000001" max="${qtdValSug}" id="doca-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${qtdValSug.toFixed(6)}" ${pode ? '' : 'disabled'}></td>
+        <td class="num"><input type="number" step="0.000001" min="0.000001" id="doca-qtd-${idx}" class="f-inp" style="width:96px; padding:4px 8px; font-size:0.78rem;" value="${qtdValSug.toFixed(6)}" ${pode ? '' : 'disabled'}></td>
         <td>
           ${pode
             ? `<button type="button" class="btn-ghs btn-ghs-primary btn-ghs-sm" onclick="validarDoca44Item(${idx})">Validar → 01</button>`
